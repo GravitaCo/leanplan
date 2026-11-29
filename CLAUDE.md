@@ -9,7 +9,12 @@ mood and motivation come first because they decide whether someone can eat well 
 consistently. Tilo offers **general wellness guidance, never medical advice or therapy**:
 see `docs/plans/ai-platform-plan.md` §4 and the `mental-performance` agent.
 
-- **Live:** https://app.tilo.fit/ (GitHub Pages custom domain; the marketing site is Webflow
+- **The web app is deprecated (Benn, 29 Nov 2026).** All new app work goes into the native app,
+  `apps/native` (Expo/React Native; its rules in `apps/native/AGENTS.md`, food parity in
+  `apps/native/screens/food/PARITY.md`). `src/core` and `src/copy` are shared with it, so a change
+  there must keep native building (`npx tsc --noEmit` in `apps/native`). Don't build features or fixes
+  in `src/screens` or `src/ui`. The web sections below describe the old app and the shared code.
+- **Live (web, deprecated):** https://app.tilo.fit/ (GitHub Pages custom domain; the marketing site is Webflow
   on www.tilo.fit; the repo is named `leanplan` for historical reasons; the app is **Tilo**).
   Previous vanilla app is parked at `/legacy/`.
 - **Renamed from Tali to Tilo (Nov 2026):** checklist in `docs/plans/rename-tilo.md`. Internal names
