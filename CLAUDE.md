@@ -11,9 +11,13 @@ see `docs/plans/ai-platform-plan.md` §4 and the `mental-performance` agent.
 
 - **The web app is deprecated (Benn, 29 Nov 2026).** All new app work goes into the native app,
   `apps/native` (Expo/React Native; its rules in `apps/native/AGENTS.md`, food parity in
-  `apps/native/screens/food/PARITY.md`). `src/core` and `src/copy` are shared with it, so a change
-  there must keep native building (`npx tsc --noEmit` in `apps/native`). Don't build features or fixes
-  in `src/screens` or `src/ui`. The web sections below describe the old app and the shared code.
+  `apps/native/screens/food/PARITY.md`). Native imports a lot of `src/` through `@/` (see
+  `apps/native/tsconfig.json`): `src/core`, `src/copy`, `src/store`, `src/data`, the non-React model,
+  copy and logic files under `src/screens/**` (e.g. `food/foodModel.ts`, `plan/planModel.ts`) and a few
+  `src/ui` modules. Fix shared logic there, once, never by copying it into `apps/native`; any change to a
+  file native imports must keep native building (`npx tsc --noEmit` in `apps/native`). Only the web's
+  React components (screens and UI under `src/screens`, `src/ui`) are frozen: no new features or fixes
+  in them. The web sections below describe the old app and the shared code.
 - **Live (web, deprecated):** https://app.tilo.fit/ (GitHub Pages custom domain; the marketing site is Webflow
   on www.tilo.fit; the repo is named `leanplan` for historical reasons; the app is **Tilo**).
   Previous vanilla app is parked at `/legacy/`.

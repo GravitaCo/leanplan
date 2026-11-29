@@ -438,7 +438,7 @@ export function Gallery({ top, standalone = false }: { top?: number; standalone?
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 }}>
           <Radio on /><Radio on={false} />
-          <NavBtn icon="x" color={t.red} label="Remove Oats" onPress={() => {}} />
+          <NavBtn icon="x" iconSize={17} color={t.label2} label="Remove Oats" onPress={() => {}} />
         </View>
       </Sec>
 
