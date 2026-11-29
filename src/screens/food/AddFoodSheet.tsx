@@ -163,7 +163,6 @@ function SearchView({ meal, setMeal, q, setQ, go, onClose, animate }: {
   const data = useStore((s) => s.data)
   const cur = useStore((s) => s.cur)
   const logEntries = useStore((s) => s.logEntries)
-  const logRecipe = useStore((s) => s.logRecipe)
   const removeCustomFood = useStore((s) => s.removeCustomFood)
   const all = useMemo(() => allFoods(data.customFoods), [data.customFoods])
   const query = q.trim().toLowerCase()
@@ -179,7 +178,7 @@ function SearchView({ meal, setMeal, q, setQ, go, onClose, animate }: {
       {trailing ?? <span className="addc"><Icon name="plus" size={16} stroke={2.8} /></span>}
     </div>
   )
-  // Recipes: tap the row to choose servings, tap + to log your usual serving in one go.
+  // Recipes: the row and its + both open the servings step (set to your usual serving).
   const recipeRow = (ri: number) => {
     const r = data.recipes[ri]
     const per = recipePerServing(r)
@@ -190,10 +189,7 @@ function SearchView({ meal, setMeal, q, setQ, go, onClose, animate }: {
           <div className="t">{r.name}</div>
           <div className="s num">{FOOD.servings(frac(serv), serv)} · {gentle ? '' : `${fmt(per.k * serv)} kcal · `}{Math.round(per.p * serv)} g protein</div>
         </div>
-        <button className="addc" aria-label={ADD_FOOD.logServing(frac(serv), r.name)}
-          onClick={(e) => { e.stopPropagation(); logRecipe(r, serv, meal); onClose() }}>
-          <Icon name="plus" size={16} stroke={2.8} />
-        </button>
+        <span className="addc"><Icon name="plus" size={16} stroke={2.8} /></span>
       </div>
     )
   }

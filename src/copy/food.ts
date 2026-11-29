@@ -58,7 +58,6 @@ export const ADD_FOOD = {
   common: 'Common',
   foods: 'Foods',
   mine: 'Mine',
-  logServing: (serv: string, name: string) => `Log ${serv} serving of ${name}`,
   deleteFood: (name: string) => `Delete ${name}`,
   deleteFoodAsk: (name: string) => `Delete "${name}" from your foods?`,
   /** the native confirm's buttons (the web's are the browser's own) */
