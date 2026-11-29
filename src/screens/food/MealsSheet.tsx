@@ -73,7 +73,7 @@ export function MealsSheet({ onClose, initialDraft }: { onClose: () => void; ini
                 style={{ width: 72, textAlign: 'right', padding: '7px 8px' }}
                 onChange={(e) => setDraft({ ...draft, items: draft.items.map((x, j) => (j === ii ? { ...x, grams: parseFloat(e.target.value) || 0 } : x)) })} />
               <span className="muted">{it.each ? 'item' : it.ml ? 'ml' : 'g'}</span>
-              <button className="navbtn" style={{ color: 'var(--red)' }} aria-label={RECIPES.remove(it.n)}
+              <button className="navbtn" style={{ color: 'var(--label2)', width: 44, height: 44, justifyContent: 'center', margin: '-10px -14px -10px -13px' }} aria-label={RECIPES.remove(it.n)}
                 onClick={() => setDraft({ ...draft, items: draft.items.filter((_, j) => j !== ii) })}><Icon name="x" size={17} /></button>
             </div>
           )) : <div className="empty">{RECIPES.empty}</div>}

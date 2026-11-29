@@ -98,7 +98,7 @@ export const PORTION = {
   howCooked: 'How was it cooked?',
   fatAdded: "Cooking fat is the part food logs miss most, so it's added separately and you can change it.",
   fatSkipped: 'Cooking fat is the part food logs miss most. Skip it and nothing is added, we just widen the margin.',
-  addTo: (meal: string) => `Add to ${meal}`,
+  addTo: (meal: string) => `Add to ${meal.toLowerCase()}`,
   added: (name: string) => `${name} added`,
 } as const
 
@@ -178,7 +178,7 @@ export const RECIPES = {
   // logging a recipe
   add: 'Add',
   makes: (n: number) => `The recipe makes ${n} serving${n !== 1 ? 's' : ''}. It's worked out from its ingredients, so it's more accurate than a photo of the plate.`,
-  addTo: (meal: string) => `Add to ${meal}`,
+  addTo: (meal: string) => `Add to ${meal.toLowerCase()}`,
 } as const
 
 /** What can I make? */

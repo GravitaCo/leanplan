@@ -196,7 +196,8 @@ svg.chev { width: 14px; height: 14px; color: var(--label3); flex: none; }
 .hk-m { display: flex; align-items: center; gap: 4px; font-size: 15px; color: var(--label2); }
 .big { font-size: 30px; font-weight: 600; line-height: 1.1; }
 .big small { font-size: 17px; font-weight: 600; color: var(--label2); margin-left: 3px; }
-.pm { font-size: 15px; font-weight: 600; color: var(--label2); background: var(--fill); border-radius: 8px; padding: 2px 7px; margin-left: 6px; vertical-align: 1px; border: 0; }
+/* the ± margin badge: --placeholder is the lightest grey with 4.5:1 on a --fill over --card, --elev and --sheet in both modes (--label2 fell to 4.45:1 light, 3.72:1 dark) */
+.pm { font-size: 15px; font-weight: 600; color: var(--placeholder); background: var(--fill); border-radius: 8px; padding: 2px 7px; margin-left: 6px; vertical-align: 1px; border: 0; }
 .banner {
   display: flex; gap: 12px; align-items: flex-start; background: var(--card); border-radius: var(--radius);
   padding: 12px 14px; margin-bottom: 10px; font-size: 15px; line-height: 1.35; box-shadow: var(--shadow);
@@ -319,7 +320,7 @@ a.srcln:hover, a.srcln:focus-visible { text-decoration: underline; }
 .seg button.on { background: var(--segon); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { border: 0; background: var(--fill); color: var(--label); border-radius: 18px; padding: 7px 13px; font-size: 15px; line-height: 1.2; text-align: left; }
-.chip small { display: block; font-size: 12px; color: var(--label2); }
+.chip small { display: block; font-size: 12px; color: var(--placeholder); } /* the portion hints (Hands): --label2 fell to 4.01:1 on a --fill chip in a sheet */
 .chip.on { background: var(--tint); color: var(--on-tint); }
 .chip.on small { color: var(--on-tint); opacity: 0.8; }
 .scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
