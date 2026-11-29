@@ -145,7 +145,6 @@ function SearchView({ meal, setMeal, q, setQ, go, onClose, animate }: {
   const cur = useStore((s) => s.cur)
   const online = useStore((s) => s.online)
   const logEntries = useStore((s) => s.logEntries)
-  const logRecipe = useStore((s) => s.logRecipe)
   const removeCustomFood = useStore((s) => s.removeCustomFood)
   const all = useMemo(() => allFoods(data.customFoods), [data.customFoods])
   const query = q.trim().toLowerCase()
@@ -155,7 +154,7 @@ function SearchView({ meal, setMeal, q, setQ, go, onClose, animate }: {
     <Row key={f.n + idx} title={f.n} tag={isMine(idx) ? ADD_FOOD.mine : undefined} onPress={() => go({ kind: 'portion', food: f, custom: isMine(idx) })}
       sub={`${gentle ? '' : `${Math.round(headline(f).k)} kcal · `}${r1(headline(f).p)} g protein ${headline(f).per}`} right={trailing ?? <AddC />} />
   )
-  // Recipes: tap the row to choose servings, tap + to log your usual serving in one go.
+  // Recipes: the row and its + both open the servings step (set to your usual serving).
   const recipeRow = (ri: number) => {
     const r = data.recipes[ri]
     const per = recipePerServing(r)
@@ -163,7 +162,7 @@ function SearchView({ meal, setMeal, q, setQ, go, onClose, animate }: {
     return (
       <Row key={r.id} title={r.name} onPress={() => go({ kind: 'recipe', index: ri })}
         sub={`${FOOD.servings(frac(serv), serv)} · ${gentle ? '' : `${fmt(per.k * serv)} kcal · `}${Math.round(per.p * serv)} g protein`}
-        right={<AddC label={ADD_FOOD.logServing(frac(serv), r.name)} onPress={() => { logRecipe(r, serv, meal); onClose() }} />} />
+        right={<AddC />} />
     )
   }
   // the web asks with the browser's confirm; native with the system alert (lead, 13 Nov)

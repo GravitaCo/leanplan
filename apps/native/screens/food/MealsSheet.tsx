@@ -12,7 +12,7 @@ import { mealNow } from '@/core/domain/insights'
 import { allFoods, asIngredient, draftProblem, draftTotals, ingredientMatches, numIn, type RecipeDraft } from '@/screens/food/foodModel'
 import { RECIPES } from '@/copy/food'
 import { Btn, Card, List } from '../../lib/ui/kit'
-import { AddC, BackButton, NavBtn, Row, Sheet, XBtn } from '../../lib/ui/primitives'
+import { AddC, BackButton, NavBtn, Row, Sheet } from '../../lib/ui/primitives'
 import { FRow, Input, SearchBar } from '../../lib/ui/fields'
 import { Empty, Lbl, Sub } from '../../lib/ui/text'
 import { num, tx, useTokens, GLYPH_ROOM } from '../../lib/theme'
@@ -77,8 +77,10 @@ export function MealsSheet({ onClose, initialDraft }: { onClose: () => void; ini
                     onBlur={() => setAText(null)}
                     style={[num, { width: 72, textAlign: 'right', paddingVertical: 7, paddingHorizontal: 8 }]} />
                   <Text style={[tx(17), { color: t.label2 }]}>{it.each ? 'item' : it.ml ? 'ml' : 'g'}</Text>
-                  {/* TODO(N1-followup): the web's remove is a `.navbtn` ✕ in --red, not the round `.x-btn` */}
-                  <XBtn label={RECIPES.remove(it.n)} onPress={() => { setAText(null); setDraft({ ...draft, items: draft.items.filter((_, j) => j !== ii) }) }} />
+                  {/* the web's remove: a `.navbtn` ✕ in --label2 (neutral, not red) with a 44 pt target */}
+                  <NavBtn icon="x" iconSize={17} color={t.label2} label={RECIPES.remove(it.n)}
+                    style={{ width: 44, height: 44, paddingVertical: 0, justifyContent: 'center', marginVertical: -10, marginRight: -14, marginLeft: -13 }}
+                    onPress={() => { setAText(null); setDraft({ ...draft, items: draft.items.filter((_, j) => j !== ii) }) }} />
                 </View>
               } />
           )) : <Empty>{RECIPES.empty}</Empty>}

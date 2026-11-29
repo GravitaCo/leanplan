@@ -29,7 +29,7 @@ import { RecipeLogView } from './RecipeLogView'
 
 type SheetKind =
   | { k: 'add'; meal?: MealSlot; view?: 'quick' | 'create' }
-  | { k: 'recipes'; draft?: { name: string; items: RecipeItem[] } } | { k: 'edit'; i: number } | { k: 'margin' } | { k: 'suggest' } | { k: 'logRecipe'; ri: number }
+  | { k: 'recipes'; draft?: { name: string; items: RecipeItem[] } } | { k: 'edit'; i: number } | { k: 'margin' } | { k: 'suggest' } | { k: 'logRecipe'; ri: number; from?: 'suggest' }
   | { k: 'pickYesterday' } | { k: 'pickRecipe' } | null
 
 export function FoodScreen() {
@@ -37,7 +37,6 @@ export function FoodScreen() {
   const data = useStore((s) => s.data)
   const cur = useStore((s) => s.cur)
   const repeatYesterday = useStore((s) => s.repeatYesterday)
-  const logRecipe = useStore((s) => s.logRecipe)
   const [sheet, setSheet] = useState<SheetKind>(null)
   const [logMeal, setLogMeal] = useState<MealSlot>(mealNow())
 
@@ -105,7 +104,7 @@ export function FoodScreen() {
                 const serv = recipeServing(data, rc.name)
                 return (
                   <Row key={rc.id} title={rc.name} sub={`${FOOD.servings(frac(serv), serv)} · ${FOOD.addsTo(MEAL_LABEL[mealNow()])}`}
-                    onPress={() => logRecipe(rc, serv, mealNow())} right={<AddC />} />
+                    onPress={() => { setLogMeal(mealNow()); setSheet({ k: 'logRecipe', ri }) }} right={<AddC />} />
                 )
               })}
             </List>
@@ -174,8 +173,8 @@ export function FoodScreen() {
       {sheet?.k === 'margin' && <MarginSheet onClose={() => setSheet(null)} />}
       {sheet?.k === 'add' && <AddFoodSheet initialMeal={sheet.meal} initialView={sheet.view} onClose={() => setSheet(null)} />}
       {sheet?.k === 'recipes' && <MealsSheet initialDraft={sheet.draft} onClose={() => setSheet(null)} />}
-      {sheet?.k === 'suggest' && <SuggestSheet onClose={() => setSheet(null)} onLog={(ri) => { setLogMeal(mealNow()); setSheet({ k: 'logRecipe', ri }) }} onRecipes={() => setSheet({ k: 'recipes' })} />}
-      {sheet?.k === 'logRecipe' && <RecipeLogView index={sheet.ri} meal={logMeal} setMeal={setLogMeal} onBack={() => setSheet({ k: 'suggest' })} onClose={() => setSheet(null)} animate={false} />}
+      {sheet?.k === 'suggest' && <SuggestSheet onClose={() => setSheet(null)} onLog={(ri) => { setLogMeal(mealNow()); setSheet({ k: 'logRecipe', ri, from: 'suggest' }) }} onRecipes={() => setSheet({ k: 'recipes' })} />}
+      {sheet?.k === 'logRecipe' && <RecipeLogView index={sheet.ri} meal={logMeal} setMeal={setLogMeal} onBack={sheet.from ? () => setSheet({ k: 'suggest' }) : undefined} onClose={() => setSheet(null)} animate={!sheet.from} />}
       {sheet?.k === 'edit' && <EditEntrySheet index={sheet.i} onClose={() => setSheet(null)} />}
     </View>
   )

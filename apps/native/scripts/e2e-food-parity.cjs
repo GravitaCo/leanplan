@@ -347,7 +347,7 @@ async function run() {
         try {
           await row.click()
           await a.page.locator(a.app.sheet).last().getByText(food, { exact: true }).first().waitFor()
-          await btn(a, 'Add to Lunch').click()
+          await a.page.locator(a.app.sheet).last().getByRole('button', { name: 'Add to lunch', exact: true }).click()
           await sheetGone(a)
         } catch (err) { entries.push({ error: String(err).slice(0, 160) }); await close(a); continue }
         const fs0 = (await stored(a)).days[today].foods
@@ -484,6 +484,43 @@ async function run() {
     }
   }
 
+  // 5c. a saved recipe never logs on one tap: its row on Food, and its row and its + in Add food, all open
+  // the servings step (set to the usual serving), with Cancel when opened from Food (no Back); Add logs it
+  if (want('recipe')) {
+    const foods = async (a) => ((await stored(a)).days[today]?.foods ?? []).length
+    const step = async (a, how) => {
+      const before = await foods(a)
+      await how(a)
+      await sheetOpen(a)
+      await a.page.getByText('The recipe makes 4 servings', { exact: false }).waitFor({ timeout: 10000 })
+      await a.page.waitForTimeout(450)
+      return { logged: (await foods(a)) - before, cancel: await btn(a, 'Cancel').count() > 0, back: await btn(a, 'Back').count() > 0, sheet: await text(a, a.app.sheet) }
+    }
+    // the + at the row's end: a click 24 pt in from the row's right edge
+    const plus = async (a) => { const r = sheetRow(a, 'Chicken curry'); const b = await r.boundingBox(); await r.click({ position: { x: b.width - 24, y: b.height / 2 } }) }
+    {
+      const [w, n] = await pair(state(VIEWS.numbers), 'light')
+      const [, got] = await same('recipe on Food: tap opens the servings step', w, n, (a) => step(a, (x) => x.page.locator(x.app.screen).getByText('Chicken curry', { exact: true }).first().click()))
+      check('recipe on Food: the tap logs nothing, the step has Cancel and no Back', got.logged === 0 && got.cancel && !got.back, got)
+      await same('recipe on Food: "Add to lunch" logs it', w, n, async (a) => {
+        const before = await foods(a)
+        await a.page.locator(a.app.sheet).last().getByRole('button', { name: 'Add to lunch', exact: true }).click(); await sheetGone(a)
+        const f = (await stored(a)).days[today].foods
+        return { added: f.length - before, last: f.slice(-1)[0]?.n }
+      })
+      await done(w, n, 'recipe on Food')
+    }
+    for (const [label, how] of [['row', (a) => sheetRow(a, 'Chicken curry').click()], ['+', plus]]) {
+      const [w, n] = await pair(state(VIEWS.numbers), 'light')
+      const [, got] = await same(`recipe in Add food: the ${label} opens the servings step`, w, n, async (a) => {
+        await btn(a, 'Add food').click(); await sheetOpen(a); await a.page.waitForTimeout(600)
+        return step(a, how)
+      })
+      check(`recipe in Add food: the ${label} logs nothing`, got.logged === 0, got)
+      await done(w, n, `recipe in Add food ${label}`)
+    }
+  }
+
   // 7. scanning from Add food (N6's views, hosted by Add food): a typed barcode, as the camera can't run here.
   // A saved food's barcode opens its portion; an unknown one opens Create a food with the lookup's note
   // (the stand-in blocks Open Food Facts, so the lookup can't answer)
@@ -515,7 +552,7 @@ async function run() {
       const sheetText = await text(a, a.app.sheet)
       await a.page.getByLabel(a.app.search).fill('banana')
       await sheetRow(a, 'Banana (1 ~118g)').click()
-      await btn(a, 'Add to Lunch').click(); await sheetGone(a)
+      await a.page.locator(a.app.sheet).last().getByRole('button', { name: 'Add to lunch', exact: true }).click(); await sheetGone(a)
       return { sheet: sheetText, last: (await stored(a)).days[today].foods.slice(-1)[0]?.n }
     })
     await done(w, n, 'offline')

@@ -122,7 +122,7 @@ export function Chip({ title, sub, on, onPress, size, radius, tone, role = 'butt
     <Pressable accessibilityRole={role} accessibilityLabel={label} accessibilityState={state} onPress={onPress} hitSlop={slop(0, sm ? 24 : md ? 32.8 : 32)}
       style={({ pressed }) => ({ backgroundColor: bg, borderRadius: radius ?? (sm ? 12 : 18), justifyContent: 'center', paddingVertical: sm ? 5 : md ? 8 : 7, paddingHorizontal: sm ? 10 : md ? 14 : 13, opacity: pressed ? 0.7 : 1 })}>
       <Text style={[tx(sm ? 12 : md ? 14 : 15, tone === 'ink' ? 600 : sm ? 500 : 400, 1.2, BTN), GLYPH_ROOM, { color: fg }]}>{title}</Text>
-      {sub != null && <Text style={[tx(12, 400, 1.2, BTN), GLYPH_ROOM, { color: on ? t.onTint : t.label2, opacity: on ? 0.8 : 1 }]}>{sub}</Text>}
+      {sub != null && <Text style={[tx(12, 400, 1.2, BTN), GLYPH_ROOM, { color: on ? t.onTint : t.placeholder /* the Hands hints: --label2 fell to 4.01:1 on a --fill chip */, opacity: on ? 0.8 : 1 }]}>{sub}</Text>}
     </Pressable>
   )
 }
@@ -381,7 +381,8 @@ export function Big({ value, unit, pm, center, style }: { value: string; unit?: 
       {/* vertical-align: 1px on the web: the pill sits 1 pt above the baseline */}
       {pm != null && (
         <View style={{ marginLeft: 6, top: -1, backgroundColor: t.fill, borderRadius: 8, paddingVertical: 2, paddingHorizontal: 7 }}>
-          <Text style={[tx(15, 600, 1.1, 0), GLYPH_ROOM, num, { color: t.label2 }]}>{pm}</Text>
+          {/* --placeholder: 4.5:1 on --fill over --card, --elev and --sheet in both modes (--label2 fell short) */}
+          <Text style={[tx(15, 600, 1.1, 0), GLYPH_ROOM, num, { color: t.placeholder }]}>{pm}</Text>
         </View>
       )}
     </View>

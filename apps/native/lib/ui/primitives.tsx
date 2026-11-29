@@ -163,14 +163,16 @@ export function BackButton({ onPress, label = UI.back, small }: { onPress: () =>
 }
 
 /** `.navbtn`: a sheet header's Cancel or Done (`bold` is `.navbtn.b`). */
-export function NavBtn({ title, onPress, bold, disabled, icon, label, muted, color, style }: {
+export function NavBtn({ title, onPress, bold, disabled, icon, iconSize, label, muted, color, style }: {
   /** the words; an icon-only navbtn (the search bar's scan button, a row's delete ✕) gives `icon` and `label` */
   title?: string; onPress: () => void; bold?: boolean; disabled?: boolean; icon?: IconName
+  /** the icon's size where the web gives one (the recipe builder's remove ✕: 17) */
+  iconSize?: number
   /** the web's aria label */
   label?: string
   /** in --label3 (a My foods row's delete) instead of the tint */
   muted?: boolean
-  /** any other colour (the recipe builder's remove ✕ in --red) */
+  /** any other colour (the recipe builder's remove ✕ in --label2) */
   color?: string
   /** a context's own padding (`.searchbar .scanbtn`: 4 2) */
   style?: StyleProp<ViewStyle>
@@ -182,7 +184,7 @@ export function NavBtn({ title, onPress, bold, disabled, icon, label, muted, col
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={disabled} accessibilityState={{ disabled: !!disabled }}
       hitSlop={icon && !title ? slop(20, 28) : { ...slop(0, 30), left: 8, right: 8 }}
       style={({ pressed }) => [{ paddingVertical: 4, flexDirection: 'row', alignItems: 'center', opacity: pressed ? 0.7 : 1 }, style]}>
-      {icon && <Icon name={icon} color={fg} />}
+      {icon && <Icon name={icon} size={iconSize} color={fg} />}
       {title != null && <Text style={[tx(17, bold ? 600 : 400, 1.3, BTN), GLYPH_ROOM, { color: fg }]}>{title}</Text>}
     </Pressable>
   )
