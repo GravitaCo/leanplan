@@ -18,6 +18,7 @@ import { Empty, Lbl, Sub } from '../../lib/ui/text'
 import { num, tx, useTokens, GLYPH_ROOM } from '../../lib/theme'
 import { Checks } from './common'
 import { RecipeLogView } from './RecipeLogView'
+import { useFoodsRevision, useHoldFoods } from '../../lib/foods'
 
 /** `initialDraft` opens straight into the builder, e.g. "Save as recipe" from a logged meal. */
 export function MealsSheet({ onClose, initialDraft }: { onClose: () => void; initialDraft?: { name: string; items: RecipeItem[] } }) {
@@ -28,7 +29,9 @@ export function MealsSheet({ onClose, initialDraft }: { onClose: () => void; ini
   const deleteRecipe = useStore((s) => s.deleteRecipe)
   const showToast = useStore((s) => s.showToast)
   const gentle = useStore((s) => kcalHidden(s.data))
-  const all = useMemo(() => allFoods(customFoods), [customFoods])
+  useHoldFoods()
+  const foodsRev = useFoodsRevision()
+  const all = useMemo(() => allFoods(customFoods), [customFoods, foodsRev])
 
   const [draft, setDraft] = useState<RecipeDraft | null>(initialDraft ? { name: initialDraft.name, servings: '1', items: initialDraft.items } : null)
   const [logging, setLogging] = useState<number | null>(null)

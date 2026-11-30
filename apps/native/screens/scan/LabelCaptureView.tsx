@@ -19,7 +19,7 @@ import { useStore } from '@/store/store'
 import { consentLetsSync, hasCurrentConsent } from '@/data/consent'
 import { readLabel } from '@/data/labelReader'
 import { readPhotos, typedDraft } from '@/data/labelRead'
-import { FOODS } from '@/core/data/foods'
+import { allFoods } from '@/screens/food/foodModel'
 import type { ScanDraft } from '@/core/domain/barcode'
 import { QUALITY_PROMPT } from '@/core/domain/labelQuality'
 import { CONSENT, GUIDANCE, LABEL, LABEL_CAMERA_NOTE, LABEL_TITLE, SHARE_LABEL_NOTE } from '@/copy/scan'
@@ -59,7 +59,7 @@ export function LabelCaptureView({ onBack, onClose, animate = true, barcode, bas
   const isFront = step === 'front'
   const cam = useLabelCamera(isFront ? 'front' : 'panel', step === 'panel' || step === 'front')
 
-  const taken = () => FOODS.concat(customFoods || []).map((f) => f.n)
+  const taken = () => allFoods(customFoods).map((f) => f.n)
   const typeInstead = (notice?: string) => onDone(typedDraft({ barcode, base, taken: taken() }), notice)
 
   // photos live only while this view is open: every file goes when it closes

@@ -13,13 +13,16 @@ import { Btn, Card, Chip, Chips, List } from '../../lib/ui/kit'
 import { AddC, NavBtn, Row, Sheet } from '../../lib/ui/primitives'
 import { SearchBar } from '../../lib/ui/fields'
 import { Empty, Foot, Lbl } from '../../lib/ui/text'
+import { useFoodsRevision, useHoldFoods } from '../../lib/foods'
 
 export function SuggestSheet({ onClose, onLog, onRecipes }: { onClose: () => void; onLog: (recipeIndex: number) => void; onRecipes: () => void }) {
   const data = useStore((s) => s.data)
   const have = useStore((s) => s.kitchen)
   const setKitchen = useStore((s) => s.setKitchen)
   const [q, setQ] = useState('')
-  const all = useMemo(() => allFoods(data.customFoods), [data.customFoods])
+  useHoldFoods()
+  const foodsRev = useFoodsRevision()
+  const all = useMemo(() => allFoods(data.customFoods), [data.customFoods, foodsRev])
   const diet = data.profile.diet
   const gentle = kcalHidden(data)
   const dietLabel = DIETS.find(([d]) => d === diet)?.[1]

@@ -11,7 +11,8 @@
  */
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useStore } from '@/store/store'
-import { FOODS } from '@/core/data/foods'
+import { allFoods } from '@/screens/food/foodModel'
+import { useFoodsRevision } from '../../lib/foods'
 import { confirmLiveRead, normalizeBarcode } from '@/core/domain/barcode'
 import { lookupProduct } from '@/data/products'
 import { lookupShared, SHARED_PRODUCTS_ENABLED } from '@/data/sharedProducts'
@@ -50,7 +51,8 @@ export interface BarcodeScanner {
 export function useBarcodeScanner(onResult: (r: ScanOutcome) => void): BarcodeScanner {
   const customFoods = useStore((s) => s.data.customFoods)
   const linkBarcode = useStore((s) => s.linkBarcode)
-  const all = useMemo(() => FOODS.concat(customFoods || []), [customFoods])
+  const foodsRev = useFoodsRevision()
+  const all = useMemo(() => allFoods(customFoods), [customFoods, foodsRev])
   const aliveRef = useRef(true)
   const doneRef = useRef(false)
   const seenRef = useRef<{ code: string; n: number } | null>(null)

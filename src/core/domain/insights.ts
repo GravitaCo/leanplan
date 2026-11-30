@@ -14,10 +14,8 @@ import { foodView, maintenanceRange } from './foodMode'
 import { maintenanceEstimate } from './targets'
 import { sexOf } from './onboarding'
 import { fromLegacy, isBuiltin, mirroredIndex, sessionBurn, sessionNetBurn, sessionsOf, workoutsOf } from './sessions'
-import { FOODS } from '@/core/data/foods'
+import { foodByName } from '@/core/data/foodDb'
 import { aliasNames, currentName } from './duplicates'
-
-const FOOD_BY_NAME = new Map(FOODS.map((f) => [f.n, f]))
 
 export const MEALS: MealSlot[] = ['breakfast', 'lunch', 'dinner', 'snack']
 export const MEAL_LABEL: Record<MealSlot, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snacks' }
@@ -147,7 +145,7 @@ export function lastFatFor(s: AppState, name: string): FatChoice | null {
 /** A database food that's since been removed (unverified or outdated): its stored numbers are
  *  never re-served (usuals, same as yesterday). Diary history keeps what was logged. */
 export function isRemovedFood(x: LoggedFood): boolean {
-  return x.src === 'db' && !FOOD_BY_NAME.has(x.n)
+  return x.src === 'db' && !foodByName(x.n)
 }
 
 export function usualEntries(s: AppState, name: string, meal: MealSlot): LoggedFood[] {
@@ -278,7 +276,9 @@ export function relog(x: LoggedFood, meal: MealSlot, names?: Map<string, string>
     out.n = currentName(names, x)
     if (x.src === 'fat' && x.fatFor) out.fatFor = names.get(x.fatFor) ?? x.fatFor
   }
-  const food = x.src === 'db' ? FOOD_BY_NAME.get(x.n) : undefined
+  const food = x.src === 'db' ? foodByName(x.n) : undefined
+  // a built-in food renamed since (found by its old name): the new entry carries the current name
+  if (food && food.n !== x.n) out.n = food.n
   const unit = food ? unitOf(food) : undefined
   // same unit: rescale the same amount. A food now sold per item (KFC Original Recipe, once per
   // 100 g) re-logs as the same number of servings as items, at the chain's own figure.

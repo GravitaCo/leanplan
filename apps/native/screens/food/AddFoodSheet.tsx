@@ -34,6 +34,7 @@ import { RecipeLogView } from './RecipeLogView'
 import { DuplicateSheets, SameFoodView } from './DuplicateSheets'
 import type { DuplicateAnswer, DuplicateAsk } from './useDuplicateSave'
 import { CreateFoodView } from './CreateFoodView'
+import { useFoodsRevision, useHoldFoods } from '../../lib/foods'
 
 type Step =
   | { kind: 'search' }
@@ -58,6 +59,8 @@ export function AddFoodSheet({ initialMeal, initialView, onClose }: { initialMea
   const [view, setView] = useState<Step>(initialView ? { kind: initialView } : { kind: 'search' })
   const [q, setQ] = useState('')
   const [moved, setMoved] = useState(false)
+  // no food-pack swap while the sheet is open: its rows carry allFoods indexes (isMine, mineIndex)
+  useHoldFoods()
   const showToast = useStore((s) => s.showToast)
   const markFoodInOff = useStore((s) => s.markFoodInOff)
   // "Share this product" (sp-7 to sp-9): the Open Food Facts lookup a tap starts, and its answer
@@ -146,7 +149,8 @@ function SearchView({ meal, setMeal, q, setQ, go, onClose, animate }: {
   const online = useStore((s) => s.online)
   const logEntries = useStore((s) => s.logEntries)
   const removeCustomFood = useStore((s) => s.removeCustomFood)
-  const all = useMemo(() => allFoods(data.customFoods), [data.customFoods])
+  const foodsRev = useFoodsRevision()
+  const all = useMemo(() => allFoods(data.customFoods), [data.customFoods, foodsRev])
   const query = q.trim().toLowerCase()
   const gentle = kcalHidden(data)
 

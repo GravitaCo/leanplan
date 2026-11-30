@@ -6,7 +6,7 @@
  * only puts them together the way the screens do.
  */
 import type { AppState, FatChoice, Food, HandPortion, LoggedFood, MealSlot, Profile, Recipe, RecipeItem } from '@/core/types'
-import { FOODS } from '@/core/data/foods'
+import { getFoods } from '@/core/data/foodDb'
 import { shiftDay } from '@/core/domain/date'
 import { dayTotals, recipeTotals, roundAmount, unitOf } from '@/core/domain/nutrition'
 import { accuracyOf, buildEntry, combinedMargin, dayMargin, handFor, handsAllowed, isCookable, type Portion } from '@/core/domain/estimate'
@@ -20,15 +20,17 @@ import { likelyPairs } from '@/core/domain/duplicates'
 import { ingredientsFirst, isMadeFood, kitchenCandidates } from '@/core/domain/suggest'
 import { dietFit, type Swap } from '@/core/domain/diet'
 
-/** The built-in foods followed by the user's own, in that order: search and "Mine" rely on it. */
+/** The built-in foods followed by the user's own, in that order: search and "Mine" rely on it.
+ *  The built-in list can change with a food pack (core/data/foodDb.ts), but never while a food sheet
+ *  holds it, so these indexes stay right for as long as a sheet is open. */
 export function allFoods(customFoods: Food[] | undefined): Food[] {
-  return FOODS.concat(customFoods || [])
+  return getFoods().concat(customFoods || [])
 }
 
 /** A food at this index of `allFoods` is one of the user's own. */
-export const isMine = (index: number): boolean => index >= FOODS.length
+export const isMine = (index: number): boolean => index >= getFoods().length
 /** The `allFoods` index of the user's own food at this place in their list. */
-export const mineIndex = (i: number): number => FOODS.length + i
+export const mineIndex = (i: number): number => getFoods().length + i
 
 // ───────────────────────── the Food tab ─────────────────────────
 
@@ -110,7 +112,7 @@ export function browseFoods(data: AppState, all: Food[], cur: string, meal: Meal
     mine,
     /** one quiet row while two saved foods look the same (board dup-3) */
     pair: likelyPairs(mine)[0] as [Food, Food] | undefined,
-    common: !recent.length && !mine.length ? FOODS.slice(0, 8) : [],
+    common: !recent.length && !mine.length ? getFoods().slice(0, 8) : [],
   }
 }
 
