@@ -140,11 +140,9 @@ export function validateLabelRead(x: unknown): LabelRead | null {
   const f = x.front
   const front = { brand: text(f.brand, MAX_FRONT), product: text(f.product, MAX_FRONT), variety: text(f.variety, MAX_FRONT), pack_size: text(f.pack_size, MAX_CELL) }
   if (front.brand === null || front.product === null || front.variety === null || front.pack_size === null) return null
-  // the states and net weight are newer than the reader's first deploy: absent means unknown, but a
-  // value of the wrong shape still fails the read
-  const state = (v: unknown) => (v === undefined ? 'unknown' : oneOf(v, STATES))
-  const per100State = state(x.per100_state), servingState = state(x.serving_state)
-  const net = x.net_text === undefined ? '' : text(x.net_text, MAX_CELL)
-  if (!per100State || !servingState || net === null) return null
+  // the states and net weight are newer than the reader's first deploy, and only ever narrow what the
+  // app trusts: anything missing or unexpected reads as unknown (or no net weight), never a failed read
+  const per100State = oneOf(x.per100_state, STATES) ?? 'unknown', servingState = oneOf(x.serving_state, STATES) ?? 'unknown'
+  const net = text(x.net_text, MAX_CELL) ?? ''
   return { readable: x.readable, basis, serving_text: serving, ri_basis: riBasis, per100_state: per100State, serving_state: servingState, net_text: net, rows, front: front as LabelRead['front'] }
 }

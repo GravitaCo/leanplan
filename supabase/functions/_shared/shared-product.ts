@@ -14,7 +14,7 @@
  *
  * Pure TS; imports only its _shared neighbours, so Deno and the app load it as is.
  */
-import { frontName, parseCell, parseServing, type LabelCellField } from './label-parse.ts'
+import { frontName, parseCell, parseNet, parseServing, type LabelCellField } from './label-parse.ts'
 import type { LabelRead } from './label-read.ts'
 
 /** Tables that hold the shared list, not anyone's rows: never in USER_TABLES, the consent
@@ -189,8 +189,13 @@ export function valuesFlags(v: SharedValues): 'salt'[] {
 export function valuesFromRead(read: LabelRead): SharedValues | null {
   if (!read.readable || (read.basis !== '100g' && read.basis !== '100ml')) return null
   if (read.rows.alcohol.per100.text) return null
-  // figures for the food made up aren't the product as sold, and the list keeps no state: not shared
+  // figures for the food prepared aren't the product as sold, and the list keeps no state: not shared.
+  // Nor a prepared portion beside a per-100 column not confirmed as sold, or a serving bigger than the
+  // pack (a prepared weight on a dry pack)
   if (read.per100_state === 'prepared') return null
+  if (read.serving_state === 'prepared' && read.per100_state !== 'as_sold') return null
+  const servG = parseServing(read.serving_text), netG = parseNet(read.net_text)
+  if (servG !== undefined && netG !== undefined && servG > netG * 1.02) return null
   // the kJ and kcal figures of the per-100 column must agree (label.ts labelIssues, rule 1)
   const kjText = read.rows.kj.per100.text
   const name = cleanName(frontName(read.front))

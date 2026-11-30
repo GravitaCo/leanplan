@@ -98,6 +98,18 @@ export function parseServing(text: string | undefined): number | undefined {
   return x > 0 && x <= 5000 ? x : undefined
 }
 
+/** The pack size in g or ml from a net weight as printed ("℮ 50 g", "Net weight: 1.5kg"); not a
+ *  multipack's ("4 x 22g"), which names one unit, not the pack. */
+export function parseNet(text: string | undefined): number | undefined {
+  const t = text || ''
+  if (/\d\s*[x×*]\s*\d/i.test(t)) return undefined
+  const m = t.match(/(\d+(?:[.,]\d+)?)\s*(kg|g|ml|cl|l)\b/i)
+  if (!m) return undefined
+  const u = m[2].toLowerCase()
+  const x = parseFloat(m[1].replace(',', '.')) * (u === 'kg' || u === 'l' ? 1000 : u === 'cl' ? 10 : 1)
+  return x > 0 && x <= 5000 ? Math.round(x) : undefined
+}
+
 /** Longest product name built from the front of the pack (barcode.ts MAX_NAME). */
 export const FRONT_NAME_MAX = 120
 

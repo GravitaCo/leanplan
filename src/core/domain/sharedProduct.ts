@@ -141,8 +141,10 @@ export function sameAsFound(info: Pick<SharedInfo, 'values' | 'ml'>, values: Lab
  * have the barcode, the name is the one read from the front of the pack (untouched), and every
  * figure is exactly what the reader read (no typed or corrected value).
  */
-export function shareEligible(d: Pick<ScanDraft, 'share' | 'offMissing' | 'name' | 'baseName' | 'barcode'>, confirmed: { name: string; values: LabelValues; ml: boolean }): boolean {
+export function shareEligible(d: Pick<ScanDraft, 'share' | 'offMissing' | 'name' | 'baseName' | 'barcode' | 'prepared'>, confirmed: { name: string; values: LabelValues; ml: boolean }): boolean {
   const t: ShareToken | undefined = d.share
+  // figures for the food prepared aren't the product as sold, and the list keeps no state
+  if (d.prepared) return false
   if (!t || !d.offMissing || !d.barcode || gtin14(d.barcode) !== t.barcode) return false
   if (confirmed.name.trim() !== d.name.trim() || t.values.name !== d.baseName.trim()) return false
   if (confirmed.ml !== t.values.ml) return false

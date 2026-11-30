@@ -14,8 +14,8 @@
  *
  * No DOM, no network, so a native build (on-device text recognition) can reuse it unchanged.
  */
-import { checkLabel, multipackUnit, NO_SERVING_NOTE, packFromQuantity, PREPARED_NOTE, servingOverPackNote, uniqueName, type FoodKind, type LabelField, type LabelProblem, type LabelValues, type ScanDraft } from './barcode'
-import { frontName, parseCell, parseServing, type Col, type Parsed } from '../../../supabase/functions/_shared/label-parse'
+import { checkLabel, NO_SERVING_NOTE, packFromQuantity, servingOverPackNote, uniqueName, type FoodKind, type LabelField, type LabelProblem, type LabelValues, type ScanDraft } from './barcode'
+import { frontName, parseCell, parseNet, parseServing, type Col, type Parsed } from '../../../supabase/functions/_shared/label-parse'
 import { LABEL_ROWS, type LabelRead, type LabelRowKey } from '../../../supabase/functions/_shared/label-read'
 
 export { validateLabelRead, type LabelRead } from '../../../supabase/functions/_shared/label-read'
@@ -375,7 +375,7 @@ export function draftFromLabel(read: LabelRead, opts: { barcode?: string; base?:
   const { base } = opts
   const ml = read.basis === '100ml' ? true : read.basis === '100g' ? false : !!base?.ml
   const texts = textsFromRead(read, ml)
-  // a portion column on the other basis from the per-100 one (as sold beside made up): the two can't
+  // a portion column on the other basis from the per-100 one (as sold beside prepared): the two can't
   // be paired, so its figures and its serving aren't used (audit 30 Nov 2026)
   const per100State = read.per100_state ?? 'unknown', servState = read.serving_state ?? 'unknown'
   const hasServCol = LABEL_ROWS.some((row) => !!read.rows[row].serving.text)
@@ -405,18 +405,22 @@ export function draftFromLabel(read: LabelRead, opts: { barcode?: string; base?:
   const kind: FoodKind = base?.kind ?? 'cook'
   const serv = g !== undefined ? Math.round(g * 10) / 10 : undefined
   const pack = packFromNet(read.net_text) ?? packFromQuantity(read.front.pack_size) ?? base?.pack
-  const overPack = serv !== undefined && pack !== undefined && serv > pack * 1.02
-  // figures for the food made up: the label says so, or (when it doesn't say) the serving outweighs
-  // the pack or Open Food Facts' figures looked made up. Then a dry weight is never the default
-  const prepared = per100State === 'prepared' || (per100State === 'unknown' && (overPack || !!base?.prepared))
-  const fallback = (k: FoodKind) => (prepared ? undefined : base?.serving[k])
+  // a portion bigger than the pack, on a label that doesn't say it's prepared: the serving isn't used
+  const overPack = per100State !== 'prepared' && serv !== undefined && pack !== undefined && serv > pack * 1.02
+  const labelServ = overPack ? undefined : serv
+  // figures for the food prepared: the label says so, or (when it doesn't say) Open Food Facts'
+  // figures looked prepared. Then a dry weight is never the default
+  const labelSays = per100State === 'prepared'
+  const prepared = labelSays || (per100State === 'unknown' && !!base?.prepared)
+  const fallback = (k: FoodKind) => (prepared || overPack ? undefined : base?.serving[k])
   const notes: LabelProblem[] = []
-  if (mixed) notes.push({ field: 'serving', kind: 'odd', msg: SERVING_OTHER_BASIS })
+  if (mixed) notes.push({ field: 'serving', kind: 'odd', msg: servingOtherBasis(per100State === 'as_sold') })
   else if (servingNeeded) notes.push({ field: 'serving', kind: 'odd', msg: SERVING_NEEDED })
-  else if (overPack && per100State !== 'prepared') notes.push({ field: 'serving', kind: 'odd', msg: servingOverPackNote(serv!, pack!, ml ? 'ml' : 'g') })
-  else if (serv === undefined && (prepared || base?.serving[kind] === undefined)) notes.push({ field: 'serving', kind: 'odd', msg: NO_SERVING_NOTE })
-  if (per100State === 'prepared') notes.push({ field: 'k', kind: 'odd', msg: LABEL_PREPARED_NOTE, keep: true })
-  else if (prepared) notes.push({ field: 'k', kind: 'odd', msg: PREPARED_NOTE, keep: true })
+  else if (overPack) notes.push({ field: 'serving', kind: 'odd', msg: servingOverPackNote(serv!, pack!, ml ? 'ml' : 'g') })
+  // the prepared note already asks for the prepared weight: no second note when the label gives no serving
+  else if (labelServ === undefined && !labelSays && (prepared || base?.serving[kind] === undefined)) notes.push({ field: 'serving', kind: 'odd', msg: NO_SERVING_NOTE })
+  if (labelSays) notes.push({ field: 'k', kind: 'odd', msg: labelServ !== undefined ? LABEL_PREPARED_SERVING_NOTE : LABEL_PREPARED_NOTE, keep: true })
+  else if (prepared) notes.push(...base!.notes.filter((n) => n.keep))
   return {
     barcode: opts.barcode ?? base?.barcode ?? '',
     name: baseName ? uniqueName(baseName, opts.taken) : '',
@@ -427,8 +431,8 @@ export function draftFromLabel(read: LabelRead, opts: { barcode?: string; base?:
     kind,
     meal: base?.meal ?? false,
     cat: base?.cat,
-    // never an invented 100 g: the label's serving, else Open Food Facts' (not with made-up figures), else typed
-    serving: servingNeeded ? { eat: undefined, cook: undefined } : { eat: serv ?? fallback('eat'), cook: serv ?? fallback('cook') },
+    // never an invented 100 g: the label's serving, else Open Food Facts' (not with prepared figures), else typed
+    serving: servingNeeded ? { eat: undefined, cook: undefined } : { eat: labelServ ?? fallback('eat'), cook: labelServ ?? fallback('cook') },
     pack,
     wholePack: false,
     liquid: ml || !!base?.liquid,
@@ -436,23 +440,24 @@ export function draftFromLabel(read: LabelRead, opts: { barcode?: string; base?:
     notes,
     usLabel: false,
     source: 'label',
-    ...(prepared ? { prepared: true } : {}),
+    ...(labelSays ? { prepared: true, preparedWhy: 'label' as const } : prepared ? { prepared: true, preparedWhy: base!.preparedWhy, preparedBelow: base!.preparedBelow } : {}),
     label: { texts, suggestion: suggestFix(texts, lowConf), lowConf, marks, nameFromFront: !!fromFront },
   }
 }
 
 export const SERVING_NEEDED = 'The label has a per-serving column, but its serving size couldn’t be read. Add it from the pack.'
-/** The label's per-serving column and its per-100 column aren't on the same basis (as sold, made up). */
-export const SERVING_OTHER_BASIS = 'The label’s per-serving column isn’t on the same basis as its per 100 column (one is for the food made up), so it isn’t used. Add the serving from the pack.'
-/** The label itself says its figures are for the food prepared (the ** column). */
-export const LABEL_PREPARED_NOTE = 'Your label gives these figures for the food made up, not as sold. Enter the made-up weight as the serving, not the dry weight.'
+/** The label's per-serving column and its per-100 column aren't on the same basis (as sold, prepared).
+ *  `asSold`: the per-100 column is for it as sold, so the serving to add is without the water or milk. */
+export const SERVING_OTHER_BASIS = 'The label’s per-serving and per-100 figures don’t match up (one is for the food prepared or with milk), so the serving isn’t used. Add the serving size from the pack.'
+export const servingOtherBasis = (asSold: boolean) =>
+  asSold ? SERVING_OTHER_BASIS.replace(/\.$/, ', without the water or milk.') : SERVING_OTHER_BASIS
+/** The label itself says its figures are for the food prepared (the ** column), with no serving read. */
+export const LABEL_PREPARED_NOTE = 'Your label gives these figures for the food prepared, not as sold. Enter the prepared weight as the serving, not the dry weight.'
+/** The same, when the serving is already filled in from the label's prepared portion. */
+export const LABEL_PREPARED_SERVING_NOTE = 'Your label gives these figures for the food prepared, not as sold. The serving is the prepared weight, not the dry weight.'
 
 /** The pack size from a net weight as printed ("℮ 50 g", "Net weight: 1.5kg"); not a multipack's. */
-export function packFromNet(t: string | undefined): number | undefined {
-  if (!t || multipackUnit(t).multi) return undefined
-  const m = t.match(/(\d+(?:[.,]\d+)?)\s*(kg|g|ml|cl|l)\b/i)
-  return m ? packFromQuantity(m[1] + ' ' + m[2]) : undefined
-}
+export const packFromNet = parseNet
 
 /**
  * The pack's own per-serving figures, to save with the food as its `ref` so one serving logs

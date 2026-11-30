@@ -89,7 +89,7 @@ export const OFF_FIELDS = [
   // top-level fields only: naming a nutrient here (e.g. energy-kcal_serving) makes the API
   // return an empty nutriments. nutriments already carries the _100g and _serving lines.
   'nutriments', 'categories_tags', 'countries_tags', 'nutrition_data_per', 'last_modified_t',
-  // the prepared ("made up with water") lines arrive inside nutriments as *_prepared_100g; asking for
+  // the prepared ("prepared with water") lines arrive inside nutriments as *_prepared_100g; asking for
   // them by name would empty nutriments like any nutrient name (checked 30 Nov 2026), so only the
   // top-level flags are named: whether OFF holds prepared data, and OFF's own quality warnings
   'nutrition_data_prepared', 'data_quality_warnings_tags',
@@ -109,7 +109,7 @@ export interface OffProduct {
   categories_tags?: string[]
   countries_tags?: string[]
   nutrition_data_per?: string
-  /** 'on' when OFF holds figures for the food prepared (made up) */
+  /** 'on' when OFF holds figures for the food prepared */
   nutrition_data_prepared?: string
   /** OFF's own checks, e.g. 'en:nutrition-value-very-low-for-category-energy' */
   data_quality_warnings_tags?: string[]
@@ -182,10 +182,16 @@ export interface ScanDraft {
   offMissing?: boolean
   /** found on Tilo's shared list: its tier and counts (core/domain/sharedProduct.ts) */
   shared?: SharedInfo
-  /** the figures look like (or the label says they are) the food made up, not the pack as sold
-   *  (docs/audits/2026-11-30-barcode-serving-audit.md): never "consistent", and the pack's dry
-   *  weight is never offered as servings of these figures */
+  /** the figures look like (or the label says they are) the food prepared, not as sold
+   *  (docs/audits/2026-11-30-barcode-serving-audit.md): not "consistent" while the calories still look
+   *  prepared (preparedNow), and the pack's dry weight is never offered as servings of these figures */
   prepared?: boolean
+  /** why it was flagged ('serving': only an oversized serving, which isn't `prepared`) */
+  preparedWhy?: PreparedWhy | 'label'
+  /** calories under this still look prepared once edited (the low-energy rule's limit, where it applies) */
+  preparedBelow?: number
+  /** sauces, stock, gravy, condiments, seasonings: high salt is usual, not questioned */
+  salty?: boolean
 }
 
 const KJ_PER_KCAL = 4.184
@@ -404,54 +410,74 @@ const serving = (v: unknown) => { const n = num(v); return n && n > 0 && n <= 50
 
 /** The note when there's no serving Tilo can stand behind: the user gives it from the pack. */
 export const NO_SERVING_NOTE = 'No serving size is listed for this pack. Check the pack for one.'
-/** The note when the figures look like the food made up (with water or milk), not the pack as sold. */
-export const PREPARED_NOTE = 'These figures look like the food made up with water or milk, not the pack as sold. Check your pack’s label: if it gives them as prepared, the serving is the made-up weight, not the dry weight.'
+/** The figures look like the food prepared (with water or milk), not as sold. */
+export const PREPARED_NOTE = 'These figures look like they’re for the food prepared with water or milk, not as sold. If your label says so too, enter the prepared weight as the serving, not the dry weight. If it gives them as sold, use those, and the serving is the dry weight.'
+/** Open Food Facts holds only the prepared figures; its as-sold fields are empty. */
+export const preparedOnlyNote = (u: string) => `Open Food Facts only has figures for this prepared. If your label has a per 100 ${u} column as sold, copy that.`
+/** Squash and cordial: OFF can't say whether the figures are for it undiluted or diluted. */
+export const SQUASH_NOTE = 'Squash figures can be for it undiluted or diluted. Check which your pack gives.'
 export const servingOverPackNote = (s: number, pack: number, u: string) =>
-  `The serving (${s} ${u}) is bigger than the pack (${pack} ${u}), so it may be the made-up weight. Check the serving size on the pack.`
+  `The serving (${s} ${u}) is bigger than the pack (${pack} ${u}), so it may be the prepared weight. Check the serving size on the pack.`
 export const servingInMlNote = 'Open Food Facts gives the serving in ml, but these figures are per 100 g. Check the serving size on the pack.'
 export const bareServingNote = (s: number) => `Open Food Facts gives the serving as “${s}” with no unit. Check it’s ${s} g on the pack.`
+export const wholePackNote = (n: number, u: string) => `Open Food Facts lists no serving, so this is the whole pack (${n} ${u}). Check the pack.`
 
 /**
- * Below this many kcal per 100 g, a product that's sold dry and made up with water or milk
+ * Below this many kcal per 100 g, a product that's sold dry and prepared with water or milk
  * (porridge pots, pot noodles, cup soups, instant mash, gravy granules, drinks powders) is
- * carrying the made-up figures. Provisional: set from 46 UK records (dry 339–436, made up 36–137;
- * audit §5), to be widened before it's called a rule.
+ * carrying the prepared figures. Provisional: set from 46 UK records (dry 339–436, prepared 36–137;
+ * audit §5), to be widened before it's called a rule. Squash and cordial are left out: their
+ * energy can't tell undiluted from diluted.
  */
 export const PREPARED_KCAL_MAX = 250
 
-/** OFF categories of products sold dry and made up before eating (slugs, language prefix dropped). */
+/** OFF categories of products sold dry and prepared before eating (slugs, language prefix dropped).
+ *  Plain "porridge" isn't one: it holds chilled ready-to-eat pots as well as dry oats. */
 const REHYDRATE_CATEGORIES = new Set([
-  'dried-products-to-be-rehydrated', 'instant-porridges', 'instant-porridges-with-milk-powder', 'porridge', 'porridges',
+  'dried-products-to-be-rehydrated', 'instant-porridges', 'instant-porridges-with-milk-powder',
   'instant-noodles', 'instant-noodle-soups', 'pot-noodles', 'dehydrated-soups', 'instant-soups', 'cup-soups', 'soup-mixes',
   'instant-mashed-potatoes', 'dehydrated-sauces', 'gravy-granules', 'instant-chocolate-powders', 'cocoa-and-chocolate-powders',
-  'chocolate-powders', 'instant-beverages', 'beverage-preparations', 'cordials', 'squashes', 'fruit-squashes',
+  'chocolate-powders', 'instant-beverages', 'beverage-preparations',
 ])
-/** Drinks categories: squash and cordial are rehydrated only as drinks ("butternut squash" soup isn't). */
+/** Drinks categories: squash and cordial count only as drinks ("butternut squash" soup isn't one). */
 const DRINK_CATEGORIES = new Set([
   'beverages', 'drinks', 'cordials', 'squashes', 'fruit-squashes', 'syrups', 'flavoured-syrups', 'plant-based-beverages', 'fruit-based-beverages',
   'juices-and-nectars', 'fruit-juices', 'soft-drinks', 'non-alcoholic-beverages', 'sweetened-beverages', 'artificially-sweetened-beverages',
 ])
-/** Names of products sold dry and made up before eating, where OFF's categories don't say so. */
+/** Names of products sold dry and prepared before eating, where OFF's categories don't say so. */
 const REHYDRATE_NAME = [
-  /\bporridge\b/i, /\binstant\s+oats?\b/i,
+  // porridge only as a pot, sachet, instant or oats: not a chilled ready-to-eat porridge
+  /\binstant\b.*\bporridge\b/i, /\bporridge\b.*\b(?:pots?|sachets?|oats)\b/i, /\binstant\s+oats?\b/i,
   /\b(?:pot|cup|instant)\s+noodles?\b/i, /\bnoodles?\b.*\b(?:pot|cup)\b/i,
   /\bcup[\s-]*a[\s-]*soup\b/i, /\bcup\s+soup\b/i, /\bsoup\s+(?:mix|sachets?)\b/i,
-  /\binstant\s+mash/i, /\bgravy\s+granules\b/i, /\bgranules\b/i,
+  /\binstant\s+mash/i,
+  // granules only for gravy and stock (not coffee)
+  /\b(?:gravy|stock|bouillon)\b.*\bgranules\b|\bgranules\b.*\b(?:gravy|stock|bouillon)\b/i,
   /\b(?:hot|drinking)\s+chocolate\b.*\b(?:powder|instant)\b|\b(?:powder|instant)\b.*\b(?:hot|drinking)\s+chocolate\b/i,
 ]
+/** Salty by nature: over 10 g salt per 100 g is usual here, so OFF's figure isn't questioned. */
+const SALTY_CATEGORIES = ['sauces', 'stocks', 'broths', 'bouillons', 'stock-cubes', 'gravy', 'gravies', 'gravy-granules', 'dehydrated-sauces',
+  'condiments', 'seasonings', 'spices', 'salts', 'yeast-extracts', 'yeast-extract-spreads', 'soy-sauces', 'fish-sauces']
+const SALTY_NAME = /\b(?:sauce|stock|broth|bouillon|gravy|seasoning|salt|yeast extract|marmite|bovril|soy|soya|miso)\b/i
 
-/** A product sold dry (or concentrated) and made up with water or milk before it's eaten or drunk. */
+/** A product sold dry (or as a powder) and prepared with water or milk before it's eaten or drunk. */
 export function isRehydrated(p: Pick<OffProduct, 'product_name' | 'categories_tags'>): boolean {
   const s = slugs(p.categories_tags)
-  const drink = [...s].some((t) => DRINK_CATEGORIES.has(t))
-  for (const t of s) {
-    if (!REHYDRATE_CATEGORIES.has(t)) continue
-    // a squash or cordial tag means a drink; the others stand on their own
-    if (['cordials', 'squashes', 'fruit-squashes'].includes(t) ? drink : true) return true
-  }
-  const name = p.product_name || ''
-  if (REHYDRATE_NAME.some((re) => re.test(name))) return true
-  return drink && /\b(?:squash|cordial)\b/i.test(name)
+  for (const t of s) if (REHYDRATE_CATEGORIES.has(t)) return true
+  return REHYDRATE_NAME.some((re) => re.test(p.product_name || ''))
+}
+
+/** Squash or cordial, as a drink: diluted before drinking, but its energy can't say which way it's given. */
+export function isSquash(p: Pick<OffProduct, 'product_name' | 'categories_tags'>): boolean {
+  const s = slugs(p.categories_tags)
+  if (!['cordials', 'squashes', 'fruit-squashes'].some((t) => s.has(t)) && !/\b(?:squash|cordial)\b/i.test(p.product_name || '')) return false
+  return [...s].some((t) => DRINK_CATEGORIES.has(t))
+}
+
+/** Sauces, stock, gravy, condiments, seasonings, yeast extract, soy sauce. */
+export function isSaltyKind(p: Pick<OffProduct, 'product_name' | 'categories_tags'>): boolean {
+  const s = slugs(p.categories_tags)
+  return SALTY_CATEGORIES.some((t) => s.has(t)) || SALTY_NAME.test(p.product_name || '')
 }
 
 const sameLine = (a: number | undefined, b: number | undefined) => a === undefined || b === undefined || Math.abs(a - b) <= Math.max(0.5, 0.02 * Math.max(a, b))
@@ -480,37 +506,59 @@ export function bareServing(servingSize: string | undefined): number | undefined
   return m ? serving(m[1]) : undefined
 }
 
-export interface PreparedSignals {
-  /** any sign the figures (or the serving) are for the food made up */
-  prepared: boolean
-  /** the per-100 energy itself looks made up (low for a rehydrated product, or OFF says very low) */
-  valuesLookPrepared: boolean
-}
+/** Why a draft's figures were flagged as prepared: they look prepared ('values'), OFF holds only
+ *  prepared figures ('only'), or only the serving is oversized ('serving': the serving note alone). */
+export type PreparedWhy = 'values' | 'only' | 'serving'
 
 /**
- * Signs that OFF's figures are for the food made up, not the pack as sold (audit §4 fix 2): OFF holds
- * prepared lines; the serving is bigger than the pack (a made-up serving); a product sold dry has
- * under PREPARED_KCAL_MAX kcal per 100 g; or OFF's own check says the energy is very low for its category.
+ * Signs that OFF's figures are for the food prepared, not as sold (audit §4 fix 2), or undefined:
+ * - 'only': OFF holds prepared lines and its as-sold energy is empty;
+ * - 'values': the as-sold energy equals the prepared energy (within 2%: the prepared column copied
+ *   into both), or a product sold dry has under PREPARED_KCAL_MAX kcal per 100 g, or OFF's own check
+ *   says its energy is very low for its category;
+ * - 'serving': the serving is bigger than the pack, for a rehydrated product or one OFF holds
+ *   prepared lines for (any other product just has a wrong serving).
+ * A prepared column beside a different as-sold one (Weetabix "with milk") is no sign at all.
  */
-export function preparedSignals(p: OffProduct, k: number | undefined, given: number | undefined, pack: number | undefined): PreparedSignals {
+export function preparedSignals(p: OffProduct, k: number | undefined, given: number | undefined, pack: number | undefined): PreparedWhy | undefined {
   const n = p.nutriments || {}
-  const preparedLines = (p.nutrition_data_prepared || '').trim().toLowerCase() === 'on'
-    || Object.keys(n).some((key) => /_prepared_(?:100g|serving)$/.test(key) && num(n[key]) !== undefined)
+  const preparedKeys = Object.keys(n).filter((key) => /_prepared_(?:100g|serving)$/.test(key) && num(n[key]) !== undefined)
+  const preparedLines = preparedKeys.length > 0 || (p.nutrition_data_prepared || '').trim().toLowerCase() === 'on'
+  const kPrepared = num(n['energy-kcal_prepared_100g']) ?? (num(n['energy-kj_prepared_100g']) !== undefined ? num(n['energy-kj_prepared_100g'])! / KJ_PER_KCAL : undefined)
+  if (preparedLines && k === undefined) return 'only'
+  if (k !== undefined && kPrepared !== undefined && Math.abs(k - kPrepared) <= 0.02 * Math.max(k, kPrepared)) return 'values'
+  const rehydrated = isRehydrated(p)
+  if (rehydrated && k !== undefined && k < PREPARED_KCAL_MAX) return 'values'
+  if (rehydrated && slugs(p.data_quality_warnings_tags).has('nutrition-value-very-low-for-category-energy')) return 'values'
   const overPack = given !== undefined && pack !== undefined && given > pack * 1.02
-  const lowForKind = k !== undefined && k < PREPARED_KCAL_MAX && isRehydrated(p)
-  const offLow = slugs(p.data_quality_warnings_tags).has('nutrition-value-very-low-for-category-energy')
-  return { prepared: preparedLines || overPack || lowForKind || offLow, valuesLookPrepared: k !== undefined && (lowForKind || offLow) }
+  if (overPack && (rehydrated || preparedLines)) return 'serving'
+  return undefined
 }
 
-/** Salt is 2.5 × sodium. A note when OFF's two lines disagree by more than 10% (and 0.02 g). */
+/** A draft still carries prepared figures with calories `k` as they stand now: unchanged, still
+ *  empty, or (for a product where the low-energy rule applies) still under its limit. Typing the
+ *  as-sold figures (Crown Field: 376 kcal) brings the view back to normal. */
+export function preparedNow(d: Pick<ScanDraft, 'prepared' | 'preparedBelow' | 'values'>, k: number | undefined): boolean {
+  if (!d.prepared) return false
+  return k === undefined || k === d.values.k || (d.preparedBelow !== undefined && k < d.preparedBelow)
+}
+
+/** Salt is 2.5 × sodium. A note when OFF's two lines disagree by more than 10% (and 0.03 g). */
 export function saltSodiumNote(nutriments: OffProduct['nutriments'], ml = false): LabelProblem | undefined {
   const n = nutriments || {}
   const salt = num(n['salt_100g']), sodium = num(n['sodium_100g'])
-  if (salt === undefined || sodium === undefined || salt < 0 || sodium < 0) return undefined
+  if (salt === undefined || sodium === undefined || salt <= 0 || sodium < 0) return undefined
   const expected = 2.5 * sodium
-  if (Math.abs(salt - expected) <= Math.max(0.1 * Math.max(salt, expected), 0.02)) return undefined
-  const g = (x: number) => String(Math.round(x * 100) / 100)
-  return { field: 'salt', kind: 'odd', msg: `Salt (${g(salt)} g) doesn’t match sodium (${g(sodium)} g) per 100 ${ml ? 'ml' : 'g'}: salt is 2.5 times sodium, about ${g(expected)} g here. Check the salt on your pack.` }
+  if (Math.abs(salt - expected) <= Math.max(0.1 * Math.max(salt, expected), 0.03)) return undefined
+  return { field: 'salt', kind: 'odd', msg: `Salt (${saltText(salt)} g) and sodium (${saltText(sodium)} g) per 100 ${ml ? 'ml' : 'g'} don’t match. Salt should be about ${saltText(expected)} g. Check the salt on your pack.` }
+}
+
+/** A salt figure in plain decimals, never exponent form: 2 decimals, or 2 significant figures when smaller. */
+export function saltText(x: number): string {
+  if (!Number.isFinite(x)) return ''
+  if (x === 0 || Math.abs(x) >= 0.01) return String(Math.round(x * 100) / 100)
+  const dp = Math.min(12, 1 - Math.floor(Math.log10(Math.abs(x))))
+  return x.toFixed(dp).replace(/0+$/, '').replace(/\.$/, '')
 }
 
 export const MAX_NAME = 120
@@ -549,36 +597,48 @@ export function draftFromOff(barcode: string, raw: unknown, taken: Iterable<stri
   const packKind: PackKind = meal ? 'meal' : liquid ? 'drink' : 'other'
   const pack = serving(p.product_quantity) ?? packFromQuantity(p.quantity)
   const u = ml ? 'ml' : 'g'
+  const kind = classifyProduct(p.categories_tags)
   const notes = servingNotes(p, ml)
-  const servingNote = (msg: string) => notes.push({ field: 'serving', kind: 'odd', msg })
+  const servingNote = (msg: string, onlyFor?: FoodKind) => notes.push({ field: 'serving', kind: 'odd', msg, ...(onlyFor ? { onlyFor } : {}) })
   let given = serving(p.serving_quantity)
   // a serving that isn't one (audit fix 1, 4): OFF's 100 g placeholder, or one given in ml for figures per 100 g
   const placeholder = isPlaceholderServing(p, given, pack)
   const inMl = given !== undefined && servingInMl(p.serving_size, ml)
   if (placeholder || inMl) given = undefined
-  // "36" with no unit: grams, only when it fits in the pack, and the user is asked to check it
+  // "36" with no unit: grams, only when it fits in the pack and isn't a sliver of it ("4" on a 400 g
+  // pack), and the user is asked to check it
   const bare = given === undefined && !placeholder && !inMl ? bareServing(p.serving_size) : undefined
-  if (bare !== undefined && pack !== undefined && bare <= pack) { given = bare; servingNote(bareServingNote(bare)) }
+  if (bare !== undefined && pack !== undefined && bare <= pack && bare >= Math.max(5, pack / 100)) { given = bare; servingNote(bareServingNote(bare)) }
   const wholePack = servingIsWholePack(given, pack, packKind)
-  // the figures may be for the food made up (audit fix 2). A made-up serving is kept only with
-  // made-up figures; otherwise no default, so a dry weight never meets made-up figures (or the reverse)
-  const sig = preparedSignals(p, values.k, given, pack)
   const overPack = given !== undefined && pack !== undefined && given > pack * 1.02
-  const keepMadeUp = sig.prepared && overPack && sig.valuesLookPrepared
-  const serv = wholePack || (sig.prepared && !keepMadeUp) ? undefined : given
-  // no serving from OFF: one unit of a multipack, or a small pack whole; never on made-up figures
-  // (the pack is a dry weight) and never an invented 100 g
-  const fallback = sig.prepared || wholePack ? undefined
-    : multi.multi ? serving(multi.unit)
-    : pack !== undefined && singleServe(pack, packKind) ? pack : undefined
-  const def = serv ?? fallback
+  // prepared figures (audit fix 2). A prepared serving is kept only beside figures that look prepared;
+  // an oversized serving is otherwise dropped, so a dry weight never meets prepared figures (or the reverse)
+  const why = preparedSignals(p, values.k, given, pack)
+  const prepared = why === 'values' || why === 'only'
+  const serv = wholePack ? undefined : why === 'values' ? (overPack ? given : undefined) : why || overPack ? undefined : given
+  // no serving from OFF, for something eaten as it is: one unit of a multipack, or a small pack whole
+  // (not a soup over 300 g, which is usually two). Never for cooking, never on prepared figures (the
+  // pack is a dry weight), never an invented 100 g
+  const soup = [...slugs(p.categories_tags)].some((t) => t.includes('soup'))
+  const unit = multi.multi ? serving(multi.unit) : undefined
+  const whole = !multi.multi && pack !== undefined && singleServe(pack, packKind) && !(soup && pack > 300) ? pack : undefined
+  const eatFallback = serv !== undefined || kind !== 'eat' || prepared || wholePack || overPack || inMl ? undefined : unit ?? whole
+  const eat = serv ?? eatFallback
   if (wholePack) servingNote('Open Food Facts lists the whole pack as one serving. Check the serving size on the pack.')
   else if (overPack) servingNote(servingOverPackNote(given!, pack!, u))
   else if (inMl) servingNote(servingInMlNote)
-  else if (def === undefined && !sig.prepared) servingNote(NO_SERVING_NOTE)
-  if (sig.prepared) notes.push({ field: 'k', kind: 'odd', msg: PREPARED_NOTE, keep: true })
-  // salt as OFF holds it: the confirm view shows 2 decimals, so a 0.000225 g slip would read as 0 there
-  notes.push(...checkLabel({ salt: values.salt }, { ml }).filter((x) => x.field === 'salt' && x.kind === 'odd'))
+  else if (serv === undefined && !prepared) {
+    if (whole !== undefined && eat === whole) servingNote(wholePackNote(whole, u), 'eat')
+    // for cooking there's no default at all; eaten as is, only when the pack gave none either
+    servingNote(NO_SERVING_NOTE, eat === undefined ? undefined : 'cook')
+  }
+  if (why === 'values') notes.push({ field: 'k', kind: 'odd', msg: PREPARED_NOTE, keep: true })
+  else if (why === 'only') notes.push({ field: 'k', kind: 'odd', msg: preparedOnlyNote(u), keep: true })
+  if (isSquash(p)) notes.push({ field: 'k', kind: 'odd', msg: SQUASH_NOTE })
+  // salt as OFF holds it: the confirm view shows 2 decimals, so a 0.000225 g slip would read as 0 there.
+  // Over 10 g isn't questioned for sauces, stock, gravy, condiments and seasonings
+  const salty = isSaltyKind(p)
+  notes.push(...checkLabel(values, { ml, salty }).filter((x) => x.field === 'salt' && x.kind === 'odd'))
   const salt = saltSodiumNote(p.nutriments, ml)
   if (salt) notes.push(salt)
   return {
@@ -588,15 +648,18 @@ export function draftFromOff(barcode: string, raw: unknown, taken: Iterable<stri
     values,
     kcalFromKj,
     ml,
-    kind: classifyProduct(p.categories_tags),
+    kind,
     meal,
     cat,
-    // the pack's serving; else one unit of a multipack; else a small pack whole. With no evidence
-    // (a sharing bag, no pack size, made-up figures) it's left for the user to type from the pack
-    serving: { eat: def, cook: def },
+    // the pack's serving; eaten as is, else one unit of a multipack or a small pack whole. With no
+    // evidence (a sharing bag, no pack size, prepared figures, for cooking) the user types it from the pack
+    serving: { eat, cook: serv },
     pack,
     wholePack,
-    ...(sig.prepared ? { prepared: true } : {}),
+    ...(why ? { preparedWhy: why } : {}),
+    ...(prepared ? { prepared: true } : {}),
+    ...(prepared && isRehydrated(p) ? { preparedBelow: PREPARED_KCAL_MAX } : {}),
+    ...(salty ? { salty: true } : {}),
     liquid,
     vague: isVagueName(p),
     notes,
@@ -638,8 +701,11 @@ export interface LabelProblem {
   /** 'missing' blocks Save (required field empty); 'odd' is a nudge to check the pack */
   kind: 'missing' | 'odd'
   msg: string
-  /** a product note that stays up after the field is edited (made-up figures: what the serving means) */
+  /** a product note that stays up after the field is edited, while the figures still look prepared
+   *  (preparedNow): it says what the serving means */
   keep?: boolean
+  /** shown only while this reading is picked (the whole-pack default exists only for eat as is) */
+  onlyFor?: FoodKind
 }
 
 /** Rounding slack for "part ≤ whole" checks (labels round to 0.1 g). */
@@ -657,7 +723,7 @@ const SALT_MAX = 10
  * Problems with a set of per-100 label values, each naming the field to look at. Empty = the
  * numbers hang together. Never blocks except for missing required fields.
  */
-export function checkLabel(v: LabelValues, opts: { ml?: boolean; name?: string; usLabel?: boolean; serving?: number } = {}): LabelProblem[] {
+export function checkLabel(v: LabelValues, opts: { ml?: boolean; name?: string; usLabel?: boolean; serving?: number; salty?: boolean } = {}): LabelProblem[] {
   const { ml = false, name, usLabel = false } = opts
   const out: LabelProblem[] = []
   const has = (x: number | undefined): x is number => x !== undefined && Number.isFinite(x)
@@ -698,12 +764,15 @@ export function checkLabel(v: LabelValues, opts: { ml?: boolean; name?: string; 
     out.push({ field: biggest, kind: 'odd', msg: `Protein, carbs, fat, fibre and salt add up to ${Math.round(total)} g in 100 ${ml ? 'ml' : 'g'}. These may be per-serving numbers: use the per 100 ${ml ? 'ml' : 'g'} column.` })
   }
 
-  // salt: labels print it to 0.01 g, so a figure above 0 but under half that is a unit slip (mg as g,
-  // or sodium worked out twice); over 10 g is usual only for seasonings and stock
-  if (has(v.salt) && v.salt > 0 && v.salt < SALT_MIN) {
-    out.push({ field: 'salt', kind: 'odd', msg: `Salt reads ${+v.salt.toPrecision(2)} g per 100 ${ml ? 'ml' : 'g'}, less than a label prints. Check the salt on your pack.` })
-  } else if (has(v.salt) && v.salt > SALT_MAX) {
-    out.push({ field: 'salt', kind: 'odd', msg: `Salt reads ${Math.round(v.salt * 100) / 100} g per 100 ${ml ? 'ml' : 'g'}. That’s usual only for seasonings and stock: check against the pack.` })
+  // salt: labels print it to 0.01 g, so a figure above 0 but under half that, in a food with more
+  // than 1 g of protein or carbs, is a unit slip (mg as g, or sodium worked out twice). Waters and
+  // other near-zero-calorie drinks are left alone. Over 10 g is usual only for seasonings and stock
+  const food = (has(v.p) && v.p > 1) || (has(v.c) && v.c > 1)
+  const someKcal = !has(v.k) || v.k >= 5
+  if (has(v.salt) && v.salt > 0 && v.salt < SALT_MIN && food && someKcal) {
+    out.push({ field: 'salt', kind: 'odd', msg: `Salt reads ${saltText(v.salt)} g per 100 ${ml ? 'ml' : 'g'}, lower than labels usually show. Check the salt on your pack.` })
+  } else if (has(v.salt) && v.salt > SALT_MAX && !opts.salty) {
+    out.push({ field: 'salt', kind: 'odd', msg: `Salt reads ${saltText(v.salt)} g per 100 ${ml ? 'ml' : 'g'}. That’s usual only for seasonings and stock: check against the pack.` })
   }
   return out
 }
