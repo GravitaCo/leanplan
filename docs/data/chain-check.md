@@ -15,9 +15,17 @@
 - It never merges, publishes or retries a block. A food-data PR still needs `nutrition-accuracy` and
   `ship-critic`; merging it publishes the pack through `deploy.yml`.
 - Each fetch sends the user agent `TiloChainCheck/1.0 (+https://www.tilo.fit; weekly nutrition check)`
-  (never a browser's) and reads robots.txt first. A 401, 403 or 429 stops that chain for the week. It
-  runs once a week per chain and fetches the nutrition figures only. The job uses only `GITHUB_TOKEN`,
-  and only in the steps that open the PR or issues.
+  (never a browser's) and reads robots.txt first. Under RFC 9309, a 5xx, an unreachable host or a
+  redirect away counts as disallowed. A 401, 403 or 429 stops that chain for the week and is reported
+  as "skipped (blocked)", including when the importer's own fetch meets it. No redirect to another
+  host is followed (the importers' curl follows none), and same-host redirects are re-checked against
+  robots.txt. It runs once a week per chain and fetches the nutrition figures only.
+- **Two jobs.** `check` (read-only) fetches, imports, runs `food:record` and every check, then hands
+  over a patch limited to `src/core/data` and `docs/data` plus the PR and issue texts. `publish` (the
+  only job that can write) runs no repo code and installs nothing. It refuses a patch touching other
+  paths, symlinks or file modes, applies it with `git apply`, commits with hooks off, pushes
+  `chain-check/<date>` and opens the PR or issues from the prepared files. Fetched text in those
+  bodies sits in code spans or blocks, with `@` mentions broken. Only `GITHUB_TOKEN` is used.
 
 ## Per chain (checked 30 Nov 2026)
 
@@ -33,7 +41,7 @@ robots.txt, and records it here and in the file in the same change.
 | Slim Chickens | feed (Ten Kites menu) | menus.tenkites.com allows `/brg/` | no website terms found on slimchickens.co.uk; Ten Kites' terms not reviewed | unchecked: skipped |
 | Pret | feed (pret.co.uk pages) | allows `/en-GB/` | 7.2: "None of the content may be downloaded, copied, reproduced, transmitted, stored ... without our prior written consent"; personal, non-commercial use only | restricts: skipped (ask the solicitor, register item 6) |
 | Caffè Nero | feed (PDF guide) | caffenero.com allows; the blob host has none | caffenero.com/uk/legal/website-terms-of-use (Nov 2026) s.10.1: "You shall not conduct, facilitate, authorise or permit any text or data mining or web scraping in relation to our Site" | **forbids: never fetched**; import by hand |
-| Toby Carvery | feed (M&B allergen guide) | tobycarvery.co.uk allows; allergens.mbplc.io returns 404 for robots.txt | the guide and the terms page answer **403** to an honest user agent | **blocked: never fetched**; import by hand |
+| Toby Carvery | feed (M&B allergen guide) | tobycarvery.co.uk allows; allergens.mbplc.io returns 404 for robots.txt | the guide and the terms page answered **403** to this check's fetch (curl with the same user agent got 200, so probably bot protection); the terms couldn't be read | **blocked: never fetched** (not worked around); import by hand |
 | Greggs | watch (nutrition PDF link) | allows `/nutrition` | greggs.com/legals/terms-and-conditions: no clause against automated access | ok: watched |
 | Starbucks | watch (allergen book PDF links) | allows `/nutrition` | starbucks.co.uk/termsandconditions: the "automated" clauses cover prize draws only | ok: watched |
 | Costa | watch (guide PDF links) | allows `/nutrition` | costa.co.uk/terms-and-conditions: the "automated" clause covers promotions only | ok: watched |

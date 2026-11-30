@@ -3,19 +3,22 @@ name: Weekly chain check
 # docs/plans/food-data-pack.md §3 and docs/data/chain-check.md. Once a week (or by hand) this fetches
 # the chains whose terms allow it and runs their importers, and checks the other chains' published
 # guides for changes. A food-data change becomes a PR (label food-data) with the importers' report,
-# after food:record, check:foods, check:pack and the tests pass here; a failure or a changed guide
+# after food:record, check:foods, check:pack and the tests pass; a failure or a changed guide
 # becomes an issue. It never merges or publishes: the PR goes through nutrition-accuracy and
-# ship-critic like any food change. Only GITHUB_TOKEN is used, and only in the steps that need it.
+# ship-critic like any food change.
+#
+# Two jobs. `check` runs everything that touches fetched data and the dependency tree, with a
+# read-only token. `publish` is the only job that can write: it installs nothing and runs no code
+# from the repo; it checks the patch `check` made (only src/core/data and docs/data, plain files),
+# applies it, commits with hooks off, pushes chain-check/<date> and opens the PR or issues from the
+# texts `check` prepared (fetched text already in code spans or blocks, @ mentions broken).
 
 on:
   schedule:
     - cron: '17 5 * * 1' # Mondays, 05:17 UTC
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
-  issues: write
+permissions: {}
 
 concurrency:
   group: chain-check
@@ -25,8 +28,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: read
     steps:
-      # full history so origin/main is there for food:record; no token left in .git for later steps
+      # full history so origin/main is there for food:record; no token left in .git
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
@@ -38,7 +43,9 @@ jobs:
       - run: npm ci
 
       - name: Fetch, import and watch
-        run: python3 -I scripts/import/fetch/chain_check.py "$RUNNER_TEMP/chain-check"
+        run: |
+          mkdir -p "$RUNNER_TEMP/chain-check"
+          python3 -I scripts/import/fetch/chain_check.py "$RUNNER_TEMP/chain-check"
 
       - name: Did the food data change?
         id: diff
@@ -62,63 +69,109 @@ jobs:
           } > "$RUNNER_TEMP/chain-check/checks.log" 2>&1
           status=$?
           tail -c 20000 "$RUNNER_TEMP/chain-check/checks.log"
-          echo "ok=$([ $status -eq 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          if [ $status -eq 0 ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
 
-      - name: Open a food-data PR
-        if: steps.diff.outputs.changed == 'true' && steps.checks.outputs.ok == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          day=$(date -u +%F)
-          branch="chain-check/$day"
-          gh auth setup-git
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "$branch"
-          git add -A src/core/data docs/data
-          git commit -m "Weekly chain check $day: food data from the chains' feeds" -m "Automated by .github/workflows/chain-check.yml. Needs nutrition-accuracy and ship-critic before merging."
-          git push origin "$branch"
-          gh label create food-data --color 87CF59 --description "Food data change" 2>/dev/null || true
-          {
-            cat "$RUNNER_TEMP/chain-check/report.md"
-            echo
-            echo "food:record, check:foods, check:pack and npm test passed in the workflow. A PR opened with GITHUB_TOKEN doesn't trigger checks.yml, so push any fix to this branch to run them again."
-          } > "$RUNNER_TEMP/chain-check/pr.md"
-          gh pr create --base main --head "$branch" --label food-data \
-            --title "Weekly chain check $day: food data changes" --body-file "$RUNNER_TEMP/chain-check/pr.md"
-
-      - name: Issues for failures and changed guides
+      - name: The patch, the PR text and the issues
         if: always()
         env:
-          GH_TOKEN: ${{ github.token }}
+          CHANGED: ${{ steps.diff.outputs.changed }}
           CHECKS_OK: ${{ steps.checks.outputs.ok }}
-          JOB_STATUS: ${{ job.status }}
+        run: |
+          dir="$RUNNER_TEMP/chain-check"
+          mkdir -p "$dir"
+          checks=skipped
+          if [ "$CHANGED" = "true" ]; then
+            if [ "$CHECKS_OK" = "true" ]; then checks=ok; else checks=failed; fi
+          fi
+          if [ "$checks" = "ok" ]; then
+            git add -A -- src/core/data docs/data
+            git diff --cached --binary -- src/core/data docs/data > "$dir/patch.diff"
+          fi
+          python3 -I scripts/import/fetch/chain_check.py --finish "$dir" "${CHANGED:-false}" "$checks"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: chain-check
+          path: ${{ runner.temp }}/chain-check
+          retention-days: 7
+
+  publish:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        continue-on-error: true
+        with:
+          name: chain-check
+          path: ${{ runner.temp }}/chain-check
+
+      - name: Open the PR or the issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           dir="$RUNNER_TEMP/chain-check"
           day=$(date -u +%F)
           # an issue once per exact title, open or closed
           issue() {
-            if ! gh issue list --state all --search "in:title \"$1\"" --json title --jq '.[].title' | grep -Fxq "$1"; then
+            titles=$(gh issue list --state all --limit 100 --search "in:title \"$1\"" --json title --jq '.[].title')
+            if ! printf '%s\n' "$titles" | grep -Fxq -- "$1"; then
               gh issue create --title "$1" --body-file "$2"
             fi
           }
-          failed=""
-          if [ -f "$dir/result.json" ]; then failed=$(jq -r '.failed | join(", ")' "$dir/result.json"); fi
-          if [ ! -f "$dir/result.json" ] || [ -n "$failed" ] || [ "$CHECKS_OK" = "false" ] || [ "$JOB_STATUS" = "failure" ]; then
-            {
-              echo "The weekly chain check didn't finish cleanly on $day (run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
-              echo
-              if [ -n "$failed" ]; then echo "Failed: $failed"; echo; fi
-              if [ "$CHECKS_OK" = "false" ]; then echo "The imported data failed food:record, check:foods, check:pack or the tests: no PR was opened."; echo; fi
-              if [ -f "$dir/checks.log" ]; then echo '```'; tail -c 15000 "$dir/checks.log"; echo '```'; echo; fi
-              if [ -f "$dir/report.md" ]; then cat "$dir/report.md"; fi
-            } > "$dir/failure.md"
-            issue "Chain check failed: $day" "$dir/failure.md"
+
+          if [ ! -f "$dir/issues.json" ]; then
+            printf 'The weekly chain check stopped before it wrote its report on %s.\n\nRun: %s\n' "$day" "$RUN_URL" > "$RUNNER_TEMP/failed.md"
+            issue "Chain check failed: $day" "$RUNNER_TEMP/failed.md"
+            exit 0
           fi
-          if [ -f "$dir/result.json" ]; then
-            n=$(jq '.changed | length' "$dir/result.json")
-            for i in $(seq 0 $((n - 1))); do
-              jq -r ".changed[$i].body" "$dir/result.json" > "$dir/changed-$i.md"
-              issue "$(jq -r ".changed[$i].title" "$dir/result.json")" "$dir/changed-$i.md"
-            done
+
+          patch="$dir/patch.diff"
+          if [ -s "$patch" ] && [ -f "$dir/pr.md" ]; then
+            # only plain files under src/core/data/ and docs/data/: no other path, mode, symlink, rename or copy
+            bad=0
+            if grep -E '^(old mode|new mode|rename from|rename to|copy from|copy to|similarity index) ' "$patch"; then bad=1; fi
+            if grep -E '^(new|deleted) file mode ' "$patch" | grep -vxE '(new|deleted) file mode 100644'; then bad=1; fi
+            if grep -E '^diff --git ' "$patch" | grep -vxE 'diff --git a/((src/core/data|docs/data)/[A-Za-z0-9._@+/-]+) b/\1'; then bad=1; fi
+            if grep -E '^diff --git ' "$patch" | grep -F '..'; then bad=1; fi
+            if [ "$bad" -eq 0 ]; then
+              git apply --numstat -- "$patch" | cut -f3 | while read -r path; do
+                case "$path" in src/core/data/*|docs/data/*) ;; *) echo "outside: $path"; exit 1 ;; esac
+              done || bad=1
+            fi
+            if [ "$bad" -eq 0 ]; then git apply --check -- "$patch" || bad=1; fi
+            if [ "$bad" -ne 0 ]; then
+              printf 'The weekly chain check made a patch outside src/core/data and docs/data (or with modes, links or renames), so it was not applied on %s.\n\nRun: %s\n' "$day" "$RUN_URL" > "$RUNNER_TEMP/refused.md"
+              issue "Chain check: patch refused $day" "$RUNNER_TEMP/refused.md"
+            else
+              branch="chain-check/$day"
+              gh auth setup-git
+              git switch -c "$branch"
+              git apply --index -- "$patch"
+              git -c core.hooksPath=/dev/null -c user.name="github-actions[bot]" \
+                -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                commit --no-verify -m "Weekly chain check $day: food data from the chains' feeds" \
+                -m "Automated by .github/workflows/chain-check.yml. Needs nutrition-accuracy and ship-critic before merging."
+              git push origin "$branch"
+              gh label create food-data --color 87CF59 --description "Food data change" 2>/dev/null || true
+              gh pr create --base main --head "$branch" --label food-data \
+                --title "$(head -n1 "$dir/pr-title.txt")" --body-file "$dir/pr.md"
+            fi
           fi
+
+          n=$(jq 'length' "$dir/issues.json")
+          for i in $(seq 0 $((n - 1))); do
+            jq -r ".[$i].body" "$dir/issues.json" > "$RUNNER_TEMP/issue-$i.md"
+            issue "$(jq -r ".[$i].title" "$dir/issues.json" | head -n1)" "$RUNNER_TEMP/issue-$i.md"
+          done
