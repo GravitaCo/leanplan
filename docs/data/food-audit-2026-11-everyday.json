@@ -1,0 +1,2482 @@
+[
+ {
+  "n": "Toast, white",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-1001",
+   "name": "Bread, white, toasted",
+   "k": 267.0,
+   "p": 9.7,
+   "c": 56.2,
+   "f": 2.0
+  },
+  "status": "new",
+  "serving_g": 31,
+  "serving_estimate": true,
+  "note": "Default 31 g = one 36 g slice of white bread toasted (CoFID water 37.3 g raw vs 27.6 g toasted per 100 g) (an estimate, not a published portion)."
+ },
+ {
+  "n": "Toast, wholemeal",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-982",
+   "name": "Bread, wholemeal, toasted",
+   "k": 255.0,
+   "p": 11.2,
+   "c": 49.2,
+   "f": 2.9
+  },
+  "status": "new",
+  "serving_g": 31,
+  "serving_estimate": true,
+  "note": "Default 31 g = one 36 g slice toasted, as Toast, white (an estimate, not a published portion)."
+ },
+ {
+  "n": "Crumpet, toasted",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-989",
+   "name": "Crumpets, toasted",
+   "k": 207.0,
+   "p": 6.9,
+   "c": 45.4,
+   "f": 1.0
+  },
+  "status": "new",
+  "serving_g": 55,
+  "serving_estimate": true,
+  "note": "Default 55 g = one standard crumpet (an estimate, not a published portion)."
+ },
+ {
+  "n": "Bran flakes",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-763",
+   "name": "Breakfast cereal, bran flakes, fortified",
+   "k": 333.0,
+   "p": 9.6,
+   "c": 73.3,
+   "f": 2.2
+  },
+  "status": "new",
+  "serving_g": 30,
+  "serving_estimate": false,
+  "note": "Default 30 g, the same serving as \"Cornflakes\"."
+ },
+ {
+  "n": "Shredded wheat",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-775",
+   "name": "Breakfast cereal, shredded wheat type, unfortified",
+   "k": 333.0,
+   "p": 10.9,
+   "c": 71.2,
+   "f": 2.5
+  },
+  "status": "new",
+  "serving_g": 45,
+  "serving_estimate": true,
+  "note": "Default 45 g = two biscuits (about 22.5 g each) (an estimate, not a published portion)."
+ },
+ {
+  "n": "Crisped rice cereal",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-750",
+   "name": "Breakfast cereal, rice, toasted/crisp, fortified",
+   "k": 374.0,
+   "p": 5.7,
+   "c": 91.2,
+   "f": 1.0
+  },
+  "status": "new",
+  "serving_g": 30,
+  "serving_estimate": false,
+  "note": "Default 30 g, the same serving as \"Cornflakes\"."
+ },
+ {
+  "n": "Frosted cornflakes",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-749",
+   "name": "Breakfast cereal, cornflakes, frosted, fortified",
+   "k": 350.0,
+   "p": 4.7,
+   "c": 87.0,
+   "f": 0.5
+  },
+  "status": "new",
+  "serving_g": 30,
+  "serving_estimate": false,
+  "note": "Default 30 g, the same serving as \"Cornflakes\"."
+ },
+ {
+  "n": "Honey nut cornflakes",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-746",
+   "name": "Breakfast cereal, cornflakes, crunchy / honey nut coated, fortified",
+   "k": 384.0,
+   "p": 5.3,
+   "c": 86.6,
+   "f": 4.2
+  },
+  "status": "new",
+  "serving_g": 30,
+  "serving_estimate": false,
+  "note": "Default 30 g, the same serving as \"Cornflakes\"."
+ },
+ {
+  "n": "Malted wheat squares",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-761",
+   "name": "Breakfast cereal, malted wheat, fortified",
+   "k": 339.0,
+   "p": 8.7,
+   "c": 75.7,
+   "f": 2.3
+  },
+  "status": "new",
+  "serving_g": 40,
+  "serving_estimate": true,
+  "note": "Default 40 g = 40 g bowl, the usual pack serving for this cereal (an estimate, not a published portion)."
+ },
+ {
+  "n": "Crisped rice cereal, chocolate",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-753",
+   "name": "Breakfast cereal, rice, chocolate flavoured, fortified",
+   "k": 375.0,
+   "p": 4.6,
+   "c": 89.6,
+   "f": 2.3
+  },
+  "status": "new",
+  "serving_g": 30,
+  "serving_estimate": false,
+  "note": "Default 30 g, the same serving as \"Cornflakes\"."
+ },
+ {
+  "n": "Multigrain hoops",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-1019",
+   "name": "Breakfast cereal, multigrain hoops, fortified",
+   "k": 368.0,
+   "p": 7.9,
+   "c": 80.7,
+   "f": 3.8
+  },
+  "status": "new",
+  "serving_g": 30,
+  "serving_estimate": false,
+  "note": "Default 30 g, the same serving as \"Cornflakes\"."
+ },
+ {
+  "n": "Instant porridge, flavoured, made with milk",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-795",
+   "name": "Breakfast cereal, Oat, instant, flavoured, unfortified, made up with semi-skimmed milk",
+   "k": 98.0,
+   "p": 4.4,
+   "c": 15.6,
+   "f": 2.4
+  },
+  "status": "new",
+  "serving_g": 230,
+  "serving_estimate": true,
+  "note": "Default 230 g = one sachet (about 36 g) made up with 180 ml milk (an estimate, not a published portion)."
+ },
+ {
+  "n": "Hot cross bun",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-1084",
+   "name": "Hot cross buns, homemade",
+   "k": 312.0,
+   "p": 7.3,
+   "c": 58.3,
+   "f": 5.8
+  },
+  "status": "new",
+  "serving_g": 70,
+  "serving_estimate": true,
+  "note": "Default 70 g = one bun (an estimate, not a published portion)."
+ },
+ {
+  "n": "Teacake (currant bun)",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-1009",
+   "name": "Currant buns, retail",
+   "k": 280.0,
+   "p": 8.0,
+   "c": 52.6,
+   "f": 5.6
+  },
+  "status": "new",
+  "serving_g": 60,
+  "serving_estimate": true,
+  "note": "Default 60 g = one bun (an estimate, not a published portion)."
+ },
+ {
+  "n": "Scone, plain",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-827",
+   "name": "Scones, plain, retail",
+   "k": 346.0,
+   "p": 7.2,
+   "c": 55.2,
+   "f": 12.3
+  },
+  "status": "new",
+  "serving_g": 60,
+  "serving_estimate": true,
+  "note": "Default 60 g = one scone (an estimate, not a published portion)."
+ },
+ {
+  "n": "Scone, fruit",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-993",
+   "name": "Scones, fruit, retail",
+   "k": 338.0,
+   "p": 6.5,
+   "c": 56.2,
+   "f": 11.2
+  },
+  "status": "new",
+  "serving_g": 60,
+  "serving_estimate": true,
+  "note": "Default 60 g = one scone (an estimate, not a published portion)."
+ },
+ {
+  "n": "Bread roll, white, soft",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-1006",
+   "name": "Bread rolls, white, soft",
+   "k": 254.0,
+   "p": 9.3,
+   "c": 51.5,
+   "f": 2.6
+  },
+  "status": "new",
+  "serving_g": 60,
+  "serving_estimate": true,
+  "note": "Default 60 g = one soft roll (an estimate, not a published portion)."
+ },
+ {
+  "n": "Bread roll, white, crusty",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-985",
+   "name": "Bread rolls, white, crusty",
+   "k": 262.0,
+   "p": 9.2,
+   "c": 54.9,
+   "f": 2.2
+  },
+  "status": "new",
+  "serving_g": 60,
+  "serving_estimate": true,
+  "note": "Default 60 g = one roll (an estimate, not a published portion)."
+ },
+ {
+  "n": "Bread roll, wholemeal",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-986",
+   "name": "Bread rolls, wholemeal",
+   "k": 244.0,
+   "p": 10.4,
+   "c": 46.1,
+   "f": 3.3
+  },
+  "status": "new",
+  "serving_g": 60,
+  "serving_estimate": true,
+  "note": "Default 60 g = one roll (an estimate, not a published portion)."
+ },
+ {
+  "n": "Seeded bread (slice)",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-947",
+   "name": "Bread, seeded",
+   "k": 270.0,
+   "p": 9.9,
+   "c": 43.8,
+   "f": 7.4
+  },
+  "status": "new",
+  "serving_g": 44,
+  "serving_estimate": true,
+  "note": "Default 44 g = one slice from a large seeded loaf (an estimate, not a published portion)."
+ },
+ {
+  "n": "Malted wheat bread (slice)",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-972",
+   "name": "Bread, malted wheat",
+   "k": 237.0,
+   "p": 9.6,
+   "c": 47.4,
+   "f": 2.3
+  },
+  "status": "new",
+  "serving_g": 40,
+  "serving_estimate": true,
+  "note": "Default 40 g = one slice (an estimate, not a published portion)."
+ },
+ {
+  "n": "Malt loaf",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-462",
+   "name": "Bread, malt, fruited",
+   "k": 295.0,
+   "p": 7.8,
+   "c": 64.9,
+   "f": 2.3
+  },
+  "status": "new",
+  "serving_g": 45,
+  "serving_estimate": true,
+  "note": "Default 45 g = two slices (an estimate, not a published portion)."
+ },
+ {
+  "n": "Chapati, made with fat",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-987",
+   "name": "Chapatis, made with fat, retail",
+   "k": 328.0,
+   "p": 8.1,
+   "c": 48.3,
+   "f": 12.8
+  },
+  "status": "new",
+  "serving_g": 55,
+  "serving_estimate": true,
+  "note": "Default 55 g = one chapati (an estimate, not a published portion)."
+ },
+ {
+  "n": "Milk, 1% fat",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-512",
+   "name": "Milk, 1% fat, pasteurised",
+   "k": 41.0,
+   "p": 3.5,
+   "c": 4.8,
+   "f": 1.0
+  },
+  "status": "new",
+  "serving_g": 200,
+  "serving_estimate": false,
+  "note": "Default 200 g, the same serving as \"Milk, semi-skimmed\"."
+ },
+ {
+  "n": "Cheddar, 30% less fat",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-548",
+   "name": "Cheese, Cheddar type, '30% less fat'",
+   "k": 314.0,
+   "p": 27.9,
+   "c": 0.8,
+   "f": 22.1
+  },
+  "status": "new",
+  "serving_g": 30,
+  "serving_estimate": false,
+  "note": "Default 30 g, the same serving as \"Cheddar cheese\"."
+ },
+ {
+  "n": "Processed cheese slices",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-527",
+   "name": "Cheese, processed, plain",
+   "k": 297.0,
+   "p": 17.8,
+   "c": 5.0,
+   "f": 23.0
+  },
+  "status": "new",
+  "serving_g": 20,
+  "serving_estimate": true,
+  "note": "Default 20 g = one slice (an estimate, not a published portion)."
+ },
+ {
+  "n": "Cheese spread",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-540",
+   "name": "Cheese spread, plain",
+   "k": 237.0,
+   "p": 11.3,
+   "c": 6.5,
+   "f": 18.6
+  },
+  "status": "new",
+  "serving_g": 20,
+  "serving_estimate": true,
+  "note": "Default 20 g = one triangle or a thin spread (an estimate, not a published portion)."
+ },
+ {
+  "n": "Cream cheese, light",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-538",
+   "name": "Cheese, spreadable, medium fat, soft, white",
+   "k": 153.0,
+   "p": 9.8,
+   "c": 3.5,
+   "f": 11.2
+  },
+  "status": "new",
+  "serving_g": 30,
+  "serving_estimate": false,
+  "note": "Default 30 g, the same serving as \"Cream cheese\"."
+ },
+ {
+  "n": "Cottage cheese, reduced fat",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-550",
+   "name": "Cheese, cottage, plain, reduced fat",
+   "k": 68.0,
+   "p": 10.6,
+   "c": 3.3,
+   "f": 1.5
+  },
+  "status": "new",
+  "serving_g": 100,
+  "serving_estimate": false,
+  "note": "Default 100 g, the same serving as \"Cottage cheese\"."
+ },
+ {
+  "n": "Edam",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-355",
+   "name": "Cheese, Edam",
+   "k": 341.0,
+   "p": 26.7,
+   "c": 0.0,
+   "f": 26.0
+  },
+  "status": "new",
+  "serving_g": 30,
+  "serving_estimate": false,
+  "note": "Default 30 g, the same serving as \"Cheddar cheese\"."
+ },
+ {
+  "n": "Stilton",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-367",
+   "name": "Cheese, Stilton, blue",
+   "k": 410.0,
+   "p": 23.7,
+   "c": 0.1,
+   "f": 35.0
+  },
+  "status": "new",
+  "serving_g": 30,
+  "serving_estimate": false,
+  "note": "Default 30 g, the same serving as \"Cheddar cheese\"."
+ },
+ {
+  "n": "Goats cheese, soft",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-357",
+   "name": "Cheese, goats milk, full fat, soft, white rind",
+   "k": 320.0,
+   "p": 21.1,
+   "c": 1.0,
+   "f": 25.8
+  },
+  "status": "new",
+  "serving_g": 30,
+  "serving_estimate": false,
+  "note": "Default 30 g, the same serving as \"Cheddar cheese\"."
+ },
+ {
+  "n": "Yogurt, fat free, fruit",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-532",
+   "name": "Yogurt, virtually fat free/diet, fruit",
+   "k": 59.0,
+   "p": 4.8,
+   "c": 10.1,
+   "f": 0.2
+  },
+  "status": "new",
+  "serving_g": 125,
+  "serving_estimate": false,
+  "note": "Default 125 g, the same serving as \"Low-fat fruit yogurt\"."
+ },
+ {
+  "n": "Yogurt, low fat, plain",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-379",
+   "name": "Yogurt, low fat, plain",
+   "k": 57.0,
+   "p": 4.8,
+   "c": 7.8,
+   "f": 1.0
+  },
+  "status": "new",
+  "serving_g": 125,
+  "serving_estimate": false,
+  "note": "Default 125 g, the same serving as \"Low-fat fruit yogurt\"."
+ },
+ {
+  "n": "Greek-style yogurt, plain",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-555",
+   "name": "Yogurt, Greek style, plain",
+   "k": 133.0,
+   "p": 5.7,
+   "c": 4.8,
+   "f": 10.2
+  },
+  "status": "new",
+  "serving_g": 170,
+  "serving_estimate": false,
+  "note": "Default 170 g, the same serving as \"Greek yogurt, 5% fat\"."
+ },
+ {
+  "n": "Yogurt, whole milk, fruit",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-375",
+   "name": "Yogurt, whole milk, fruit",
+   "k": 109.0,
+   "p": 4.0,
+   "c": 17.7,
+   "f": 3.0
+  },
+  "status": "new",
+  "serving_g": 125,
+  "serving_estimate": false,
+  "note": "Default 125 g, the same serving as \"Low-fat fruit yogurt\"."
+ },
+ {
+  "n": "Clotted cream",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-592",
+   "name": "Cream, fresh, clotted",
+   "k": 586.0,
+   "p": 1.6,
+   "c": 2.3,
+   "f": 63.5
+  },
+  "status": "new",
+  "serving_g": 30,
+  "serving_estimate": false,
+  "note": "Default 30 g, the same serving as \"Double cream\"."
+ },
+ {
+  "n": "Spread, reduced fat (vegetable, 41-62% fat)",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-504",
+   "name": "Fat spread, reduced fat (41-62%), not polyunsaturated",
+   "k": 552.0,
+   "p": 0.4,
+   "c": 1.3,
+   "f": 60.6
+  },
+  "status": "new",
+  "serving_g": 10,
+  "serving_estimate": false,
+  "note": "Default 10 g, the same serving as \"Butter\"."
+ },
+ {
+  "n": "Custard, made with semi-skimmed milk",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-519",
+   "name": "Custard, made up with semi-skimmed milk",
+   "k": 95.0,
+   "p": 4.0,
+   "c": 16.4,
+   "f": 2.0
+  },
+  "status": "new",
+  "serving_g": 120,
+  "serving_estimate": false,
+  "note": "Default 120 g, the same serving as \"Custard\"."
+ },
+ {
+  "n": "Satsuma / clementine",
+  "ref": {
+   "source": "CoFID",
+   "code": "14-326",
+   "name": "Citrus fruit, soft/easy peelers, flesh only",
+   "k": 41.0,
+   "p": 0.7,
+   "c": 9.6,
+   "f": 0.2
+  },
+  "status": "new",
+  "serving_g": 60,
+  "serving_estimate": true,
+  "note": "Default 60 g = one fruit, peeled (an estimate, not a published portion)."
+ },
+ {
+  "n": "Prunes, ready-to-eat",
+  "ref": {
+   "source": "CoFID",
+   "code": "14-391",
+   "name": "Prunes, ready-to-eat, semi-dried",
+   "k": 149.0,
+   "p": 2.3,
+   "c": 36.5,
+   "f": 0.3
+  },
+  "status": "new",
+  "serving_g": 30,
+  "serving_estimate": false,
+  "note": "Default 30 g, the same serving as \"Dried apricots\"."
+ },
+ {
+  "n": "Peaches, canned in juice",
+  "ref": {
+   "source": "CoFID",
+   "code": "14-188",
+   "name": "Peaches, canned in juice, whole contents",
+   "k": 39.0,
+   "p": 0.6,
+   "c": 9.7,
+   "f": 0.0
+  },
+  "status": "new",
+  "serving_g": 120,
+  "serving_estimate": true,
+  "note": "Default 120 g = half a 410 g can, drained weight about 120 g with juice (an estimate, not a published portion)."
+ },
+ {
+  "n": "Broccoli, boiled",
+  "ref": {
+   "source": "CoFID",
+   "code": "13-503",
+   "name": "Broccoli, green, boiled in unsalted water",
+   "k": 28.0,
+   "p": 3.3,
+   "c": 2.8,
+   "f": 0.5
+  },
+  "status": "new",
+  "serving_g": 80,
+  "serving_estimate": false,
+  "note": "Default 80 g, the same serving as \"Broccoli\"."
+ },
+ {
+  "n": "Carrots, boiled",
+  "ref": {
+   "source": "CoFID",
+   "code": "13-497",
+   "name": "Carrots, old, boiled in unsalted water",
+   "k": 29.0,
+   "p": 0.5,
+   "c": 6.0,
+   "f": 0.5
+  },
+  "status": "new",
+  "serving_g": 80,
+  "serving_estimate": false,
+  "note": "Default 80 g, the same serving as \"Carrots\"."
+ },
+ {
+  "n": "Cauliflower, boiled",
+  "ref": {
+   "source": "CoFID",
+   "code": "13-513",
+   "name": "Cauliflower, boiled in unsalted water",
+   "k": 29.0,
+   "p": 1.9,
+   "c": 3.5,
+   "f": 0.9
+  },
+  "status": "new",
+  "serving_g": 80,
+  "serving_estimate": false,
+  "note": "Default 80 g, the same serving as \"Cauliflower\"."
+ },
+ {
+  "n": "Cabbage, boiled",
+  "ref": {
+   "source": "CoFID",
+   "code": "13-581",
+   "name": "Cabbage, average, boiled in unsalted water",
+   "k": 17.0,
+   "p": 1.1,
+   "c": 2.8,
+   "f": 0.2
+  },
+  "status": "new",
+  "serving_g": 80,
+  "serving_estimate": false,
+  "note": "Default 80 g, the same serving as \"Cabbage\"."
+ },
+ {
+  "n": "Brussels sprouts, boiled",
+  "ref": {
+   "source": "CoFID",
+   "code": "13-630",
+   "name": "Brussels sprouts, boiled in unsalted water",
+   "k": 32.0,
+   "p": 3.1,
+   "c": 4.2,
+   "f": 0.4
+  },
+  "status": "new",
+  "serving_g": 80,
+  "serving_estimate": false,
+  "note": "Default 80 g, the same serving as \"Brussels sprouts\"."
+ },
+ {
+  "n": "Green beans, boiled",
+  "ref": {
+   "source": "CoFID",
+   "code": "13-515",
+   "name": "Beans, green, boiled in unsalted water",
+   "k": 26.0,
+   "p": 2.1,
+   "c": 4.0,
+   "f": 0.3
+  },
+  "status": "new",
+  "serving_g": 80,
+  "serving_estimate": false,
+  "note": "Default 80 g, the same serving as \"Green beans\"."
+ },
+ {
+  "n": "Parsnips, roasted",
+  "ref": {
+   "source": "CoFID",
+   "code": "13-632",
+   "name": "Parsnip, roasted in rapeseed oil",
+   "k": 158.0,
+   "p": 2.4,
+   "c": 28.8,
+   "f": 4.5
+  },
+  "status": "new",
+  "serving_g": 80,
+  "serving_estimate": false,
+  "note": "Default 80 g, the same serving as \"Parsnip\"."
+ },
+ {
+  "n": "Mushrooms, fried",
+  "ref": {
+   "source": "CoFID",
+   "code": "13-507",
+   "name": "Mushrooms, white, fried in rapeseed oil",
+   "k": 106.0,
+   "p": 1.4,
+   "c": 0.4,
+   "f": 11.0
+  },
+  "status": "new",
+  "serving_g": 80,
+  "serving_estimate": false,
+  "note": "Default 80 g, the same serving as \"Mushrooms\"."
+ },
+ {
+  "n": "Onions, fried",
+  "ref": {
+   "source": "CoFID",
+   "code": "13-591",
+   "name": "Onions, fried in rapeseed oil",
+   "k": 95.0,
+   "p": 1.2,
+   "c": 11.2,
+   "f": 5.3
+  },
+  "status": "new",
+  "serving_g": 40,
+  "serving_estimate": true,
+  "note": "Default 40 g = about half an onion fried (an estimate, not a published portion)."
+ },
+ {
+  "n": "Tomato, grilled",
+  "ref": {
+   "source": "CoFID",
+   "code": "13-518",
+   "name": "Tomatoes, standard, grilled, flesh and seeds only",
+   "k": 17.0,
+   "p": 0.6,
+   "c": 3.4,
+   "f": 0.2
+  },
+  "status": "new",
+  "serving_g": 80,
+  "serving_estimate": false,
+  "note": "Default 80 g, the same serving as \"Tomato\"."
+ },
+ {
+  "n": "Cauliflower cheese",
+  "ref": {
+   "source": "CoFID",
+   "code": "15-639",
+   "name": "Cauliflower cheese, made with semi-skimmed milk, homemade",
+   "k": 97.0,
+   "p": 5.3,
+   "c": 6.2,
+   "f": 5.9
+  },
+  "status": "new",
+  "serving_g": 150,
+  "serving_estimate": true,
+  "note": "Default 150 g = a side portion (an estimate, not a published portion)."
+ },
+ {
+  "n": "Swede, boiled",
+  "ref": {
+   "source": "CoFID",
+   "code": "13-650",
+   "name": "Swede, flesh only, boiled in unsalted water",
+   "k": 26.0,
+   "p": 0.7,
+   "c": 5.8,
+   "f": 0.1
+  },
+  "status": "new",
+  "serving_g": 80,
+  "serving_estimate": false,
+  "note": "Default 80 g, the same serving as \"Swede, raw\"."
+ },
+ {
+  "n": "Corn on the cob, boiled (weighed with cob)",
+  "ref": {
+   "source": "CoFID",
+   "code": "13-606",
+   "name": "Sweetcorn, kernels, boiled 'on the cob' in unsalted water, weighed with core",
+   "k": 39.0,
+   "p": 2.1,
+   "c": 5.6,
+   "f": 1.1
+  },
+  "status": "new",
+  "serving_g": 150,
+  "serving_estimate": false,
+  "note": "Default 150 g, the same serving as \"Corn on the cob, raw, weighed with core\"."
+ },
+ {
+  "n": "New potatoes, boiled",
+  "ref": {
+   "source": "CoFID",
+   "code": "13-495",
+   "name": "Potatoes, new and salad, boiled in unsalted water, flesh and skin",
+   "k": 68.0,
+   "p": 1.8,
+   "c": 14.9,
+   "f": 0.1
+  },
+  "status": "new",
+  "serving_g": 175,
+  "serving_estimate": true,
+  "note": "Default 175 g = five or six small potatoes (an estimate, not a published portion)."
+ },
+ {
+  "n": "Potato waffle",
+  "ref": {
+   "source": "CoFID",
+   "code": "13-533",
+   "name": "Potato products, shaped, frozen, baked",
+   "k": 190.0,
+   "p": 2.5,
+   "c": 28.1,
+   "f": 8.3
+  },
+  "status": "new",
+  "serving_g": 57,
+  "serving_estimate": true,
+  "note": "Default 57 g = one waffle (an estimate, not a published portion)."
+ },
+ {
+  "n": "Pork sausage, fried",
+  "ref": {
+   "source": "CoFID",
+   "code": "19-512",
+   "name": "Sausages, pork, chilled, fried in vegetable oil",
+   "k": 308.0,
+   "p": 13.9,
+   "c": 9.9,
+   "f": 23.9
+  },
+  "status": "new",
+  "serving_g": 50,
+  "serving_estimate": false,
+  "note": "Default 50 g, the same serving as \"Pork sausage, cooked (1 ~50g)\"."
+ },
+ {
+  "n": "Pork sausage, reduced fat, grilled",
+  "ref": {
+   "source": "CoFID",
+   "code": "19-511",
+   "name": "Sausages, pork, reduced fat, grilled",
+   "k": 160.0,
+   "p": 16.2,
+   "c": 10.7,
+   "f": 6.1
+  },
+  "status": "new",
+  "serving_g": 50,
+  "serving_estimate": false,
+  "note": "Default 50 g, the same serving as \"Pork sausage, cooked (1 ~50g)\"."
+ },
+ {
+  "n": "Pork sausage, premium, grilled",
+  "ref": {
+   "source": "CoFID",
+   "code": "19-513",
+   "name": "Sausages, premium, grilled",
+   "k": 275.0,
+   "p": 19.0,
+   "c": 2.3,
+   "f": 21.1
+  },
+  "status": "new",
+  "serving_g": 50,
+  "serving_estimate": false,
+  "note": "Default 50 g, the same serving as \"Pork sausage, cooked (1 ~50g)\"."
+ },
+ {
+  "n": "Vegetarian sausage, grilled",
+  "ref": {
+   "source": "CoFID",
+   "code": "15-658",
+   "name": "Sausages, vegetarian, baked/grilled",
+   "k": 179.0,
+   "p": 14.9,
+   "c": 9.2,
+   "f": 9.4
+  },
+  "status": "new",
+  "serving_g": 50,
+  "serving_estimate": false,
+  "note": "Default 50 g, the same serving as \"Pork sausage, cooked (1 ~50g)\"."
+ },
+ {
+  "n": "Bacon, back, fried",
+  "ref": {
+   "source": "CoFID",
+   "code": "19-498",
+   "name": "Bacon rashers, back, dry-fried",
+   "k": 295.0,
+   "p": 24.2,
+   "c": 0.0,
+   "f": 22.0
+  },
+  "status": "new",
+  "serving_g": 50,
+  "serving_estimate": false,
+  "note": "Default 50 g, the same serving as \"Bacon, grilled\"."
+ },
+ {
+  "n": "Bacon, streaky, grilled",
+  "ref": {
+   "source": "CoFID",
+   "code": "19-018",
+   "name": "Bacon rashers, streaky, grilled",
+   "k": 337.0,
+   "p": 23.8,
+   "c": 0.0,
+   "f": 26.9
+  },
+  "status": "new",
+  "serving_g": 30,
+  "serving_estimate": true,
+  "note": "Default 30 g = two rashers (an estimate, not a published portion)."
+ },
+ {
+  "n": "Pork, roast",
+  "ref": {
+   "source": "CoFID",
+   "code": "18-517",
+   "name": "Pork, leg joint, roasted, lean and fat",
+   "k": 261.0,
+   "p": 29.6,
+   "c": 0.0,
+   "f": 15.9
+  },
+  "status": "new",
+  "serving_g": 150,
+  "serving_estimate": false,
+  "note": "Default 150 g, the same serving as \"Beef, roast\"."
+ },
+ {
+  "n": "Lamb, roast",
+  "ref": {
+   "source": "CoFID",
+   "code": "18-480",
+   "name": "Lamb, leg, whole, roasted, lean and fat",
+   "k": 240.0,
+   "p": 28.1,
+   "c": 0.0,
+   "f": 14.2
+  },
+  "status": "new",
+  "serving_g": 150,
+  "serving_estimate": false,
+  "note": "Default 150 g, the same serving as \"Beef, roast\"."
+ },
+ {
+  "n": "Turkey, roast (meat only)",
+  "ref": {
+   "source": "CoFID",
+   "code": "18-361",
+   "name": "Turkey, meat, average, roasted",
+   "k": 166.0,
+   "p": 31.2,
+   "c": 0.0,
+   "f": 4.6
+  },
+  "status": "new",
+  "serving_g": 150,
+  "serving_estimate": false,
+  "note": "Default 150 g, the same serving as \"Beef, roast\"."
+ },
+ {
+  "n": "Chicken, roast (meat only)",
+  "ref": {
+   "source": "CoFID",
+   "code": "18-331",
+   "name": "Chicken, meat, average, roasted",
+   "k": 177.0,
+   "p": 27.3,
+   "c": 0.0,
+   "f": 7.5
+  },
+  "status": "new",
+  "serving_g": 150,
+  "serving_estimate": false,
+  "note": "Default 150 g, the same serving as \"Chicken, roast (with skin)\"."
+ },
+ {
+  "n": "Gammon, roast or boiled joint",
+  "ref": {
+   "source": "CoFID",
+   "code": "19-021",
+   "name": "Ham, gammon joint, boiled",
+   "k": 204.0,
+   "p": 23.3,
+   "c": 0.0,
+   "f": 12.3
+  },
+  "status": "new",
+  "serving_g": 150,
+  "serving_estimate": false,
+  "note": "Default 150 g, the same serving as \"Gammon / ham steak, cooked\"."
+ },
+ {
+  "n": "Sirloin steak, grilled",
+  "ref": {
+   "source": "CoFID",
+   "code": "18-071",
+   "name": "Beef, sirloin steak, grilled medium-rare, lean and fat",
+   "k": 213.0,
+   "p": 24.8,
+   "c": 0.0,
+   "f": 12.6
+  },
+  "status": "new",
+  "serving_g": 200,
+  "serving_estimate": false,
+  "note": "Default 200 g, the same serving as \"Beef sirloin steak, raw\". Cooked without added fat, so flagged cook for the cooking-fat question."
+ },
+ {
+  "n": "Chicken slices (sandwich meat)",
+  "ref": {
+   "source": "CoFID",
+   "code": "19-538",
+   "name": "Chicken slices",
+   "k": 114.0,
+   "p": 23.2,
+   "c": 2.0,
+   "f": 1.5
+  },
+  "status": "new",
+  "serving_g": 40,
+  "serving_estimate": false,
+  "note": "Default 40 g, the same serving as \"Ham, sliced\"."
+ },
+ {
+  "n": "Turkey slices (sandwich meat)",
+  "ref": {
+   "source": "CoFID",
+   "code": "19-543",
+   "name": "Turkey slices",
+   "k": 114.0,
+   "p": 23.0,
+   "c": 1.2,
+   "f": 1.9
+  },
+  "status": "new",
+  "serving_g": 40,
+  "serving_estimate": false,
+  "note": "Default 40 g, the same serving as \"Ham, sliced\"."
+ },
+ {
+  "n": "Pork pie",
+  "ref": {
+   "source": "CoFID",
+   "code": "19-467",
+   "name": "Pork pie, individual",
+   "k": 370.0,
+   "p": 9.9,
+   "c": 25.7,
+   "f": 26.0
+  },
+  "status": "new",
+  "serving_g": 140,
+  "serving_estimate": true,
+  "note": "Default 140 g = one individual pie (an estimate, not a published portion)."
+ },
+ {
+  "n": "Cornish pasty",
+  "ref": {
+   "source": "CoFID",
+   "code": "19-466",
+   "name": "Cornish pasty, retail",
+   "k": 278.0,
+   "p": 7.0,
+   "c": 24.0,
+   "f": 17.8
+  },
+  "status": "new",
+  "serving_g": 200,
+  "serving_estimate": true,
+  "note": "Default 200 g = one shop pasty (an estimate, not a published portion)."
+ },
+ {
+  "n": "Fishcake, breaded, baked",
+  "ref": {
+   "source": "CoFID",
+   "code": "16-407",
+   "name": "Fishcakes, white fish, coated in breadcrumbs, baked",
+   "k": 206.0,
+   "p": 9.3,
+   "c": 22.6,
+   "f": 9.4
+  },
+  "status": "new",
+  "serving_g": 90,
+  "serving_estimate": true,
+  "note": "Default 90 g = one fishcake (an estimate, not a published portion)."
+ },
+ {
+  "n": "Fish pie",
+  "ref": {
+   "source": "CoFID",
+   "code": "16-410",
+   "name": "Pie, fish, white fish, retail, baked",
+   "k": 124.0,
+   "p": 6.6,
+   "c": 14.4,
+   "f": 4.8
+  },
+  "status": "new",
+  "serving_g": 350,
+  "serving_estimate": true,
+  "note": "Default 350 g = a ready meal (an estimate, not a published portion)."
+ },
+ {
+  "n": "Mackerel, smoked",
+  "ref": {
+   "source": "CoFID",
+   "code": "16-414",
+   "name": "Mackerel, flesh only, smoked",
+   "k": 301.0,
+   "p": 21.1,
+   "c": 0.0,
+   "f": 24.1
+  },
+  "status": "new",
+  "serving_g": 80,
+  "serving_estimate": true,
+  "note": "Default 80 g = one fillet (an estimate, not a published portion)."
+ },
+ {
+  "n": "Chilli con carne, homemade",
+  "ref": {
+   "source": "CoFID",
+   "code": "19-478",
+   "name": "Chilli con carne, homemade",
+   "k": 120.0,
+   "p": 9.2,
+   "c": 4.4,
+   "f": 7.5
+  },
+  "status": "new",
+  "serving_g": 300,
+  "serving_estimate": true,
+  "note": "Default 300 g = a plated portion, without rice (an estimate, not a published portion)."
+ },
+ {
+  "n": "Beef stew",
+  "ref": {
+   "source": "CoFID",
+   "code": "19-473",
+   "name": "Stew, beef, homemade",
+   "k": 105.0,
+   "p": 11.9,
+   "c": 4.8,
+   "f": 4.6
+  },
+  "status": "new",
+  "serving_g": 300,
+  "serving_estimate": true,
+  "note": "Default 300 g = a bowl (an estimate, not a published portion)."
+ },
+ {
+  "n": "Bolognese sauce, homemade",
+  "ref": {
+   "source": "CoFID",
+   "code": "19-476",
+   "name": "Bolognese sauce (with meat), homemade",
+   "k": 161.0,
+   "p": 11.8,
+   "c": 2.8,
+   "f": 11.6
+  },
+  "status": "new",
+  "serving_g": 200,
+  "serving_estimate": true,
+  "note": "Default 200 g = sauce for one plate of pasta (an estimate, not a published portion)."
+ },
+ {
+  "n": "Quiche Lorraine",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-936",
+   "name": "Quiche, Lorraine, shortcrust pastry, retail",
+   "k": 269.0,
+   "p": 9.1,
+   "c": 19.7,
+   "f": 17.6
+  },
+  "status": "new",
+  "serving_g": 120,
+  "serving_estimate": true,
+  "note": "Default 120 g = one slice (a sixth of a 20 cm quiche) (an estimate, not a published portion)."
+ },
+ {
+  "n": "Homemade chicken curry (jar sauce)",
+  "ref": {
+   "source": "CoFID",
+   "code": "19-534",
+   "name": "Curry, chicken, made with cook-in sauce",
+   "k": 144.0,
+   "p": 18.6,
+   "c": 5.5,
+   "f": 5.4
+  },
+  "status": "new",
+  "serving_g": 300,
+  "serving_estimate": true,
+  "note": "Default 300 g = a plated portion, without rice (an estimate, not a published portion)."
+ },
+ {
+  "n": "Veggie burger, grilled",
+  "ref": {
+   "source": "CoFID",
+   "code": "15-656",
+   "name": "Vegeburger, retail, grilled",
+   "k": 161.0,
+   "p": 16.6,
+   "c": 8.0,
+   "f": 7.2
+  },
+  "status": "new",
+  "serving_g": 90,
+  "serving_estimate": true,
+  "note": "Default 90 g = one burger (an estimate, not a published portion)."
+ },
+ {
+  "n": "Filled pasta (cheese), cooked",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-728",
+   "name": "Pasta, egg, fresh, filled with cheese only, boiled in unsalted water",
+   "k": 216.0,
+   "p": 10.5,
+   "c": 30.2,
+   "f": 6.7
+  },
+  "status": "new",
+  "serving_g": 200,
+  "serving_estimate": true,
+  "note": "Default 200 g = half a 250 g pack, cooked (an estimate, not a published portion)."
+ },
+ {
+  "n": "Microwave rice, plain",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-884",
+   "name": "Rice, ready-cooked, \"plain\", re-heated",
+   "k": 161.0,
+   "p": 4.1,
+   "c": 33.9,
+   "f": 1.9
+  },
+  "status": "new",
+  "serving_g": 125,
+  "serving_estimate": true,
+  "note": "Default 125 g = half a 250 g pouch (an estimate, not a published portion)."
+ },
+ {
+  "n": "Spaghetti in tomato sauce, canned",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-735",
+   "name": "Pasta, spaghetti, canned, in tomato sauce",
+   "k": 72.0,
+   "p": 2.1,
+   "c": 16.2,
+   "f": 0.3
+  },
+  "status": "new",
+  "serving_g": 200,
+  "serving_estimate": true,
+  "note": "Default 200 g = half a 410 g can (an estimate, not a published portion)."
+ },
+ {
+  "n": "Pasta with meat and tomato sauce",
+  "ref": {
+   "source": "CoFID",
+   "code": "19-483",
+   "name": "Pasta with meat and tomato sauce, homemade",
+   "k": 140.0,
+   "p": 6.6,
+   "c": 20.4,
+   "f": 4.1
+  },
+  "status": "new",
+  "serving_g": 350,
+  "serving_estimate": false,
+  "note": "Default 350 g, the same serving as \"Spaghetti bolognese\"."
+ },
+ {
+  "n": "Toad in the hole",
+  "ref": {
+   "source": "CoFID",
+   "code": "19-635",
+   "name": "Toad in the hole, homemade",
+   "k": 285.0,
+   "p": 12.0,
+   "c": 20.2,
+   "f": 17.9
+  },
+  "status": "new",
+  "serving_g": 250,
+  "serving_estimate": true,
+  "note": "Default 250 g = a plated portion (an estimate, not a published portion)."
+ },
+ {
+  "n": "Sausage casserole",
+  "ref": {
+   "source": "CoFID",
+   "code": "19-484",
+   "name": "Casserole, sausage, homemade",
+   "k": 165.0,
+   "p": 11.9,
+   "c": 5.2,
+   "f": 10.9
+  },
+  "status": "new",
+  "serving_g": 300,
+  "serving_estimate": true,
+  "note": "Default 300 g = a bowl (an estimate, not a published portion)."
+ },
+ {
+  "n": "Cheese on toast (Welsh rarebit)",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-602",
+   "name": "Welsh rarebit, homemade",
+   "k": 398.0,
+   "p": 13.9,
+   "c": 23.1,
+   "f": 28.4
+  },
+  "status": "new",
+  "serving_g": 120,
+  "serving_estimate": true,
+  "note": "Default 120 g = one slice of toast with topping (an estimate, not a published portion)."
+ },
+ {
+  "n": "Sandwich, egg mayonnaise",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-966",
+   "name": "Sandwich, white bread, egg mayonnaise",
+   "k": 243.0,
+   "p": 8.8,
+   "c": 28.5,
+   "f": 11.2
+  },
+  "status": "new",
+  "serving_g": 170,
+  "serving_estimate": true,
+  "note": "Default 170 g = one shop sandwich (two slices) (an estimate, not a published portion)."
+ },
+ {
+  "n": "Sandwich, tuna mayonnaise",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-967",
+   "name": "Sandwich, white bread, tuna mayonnaise",
+   "k": 237.0,
+   "p": 12.5,
+   "c": 25.3,
+   "f": 10.2
+  },
+  "status": "new",
+  "serving_g": 170,
+  "serving_estimate": true,
+  "note": "Default 170 g = one shop sandwich (an estimate, not a published portion)."
+ },
+ {
+  "n": "Sandwich, cheese and pickle",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-963",
+   "name": "Sandwich, white bread, cheddar cheese and pickle",
+   "k": 282.0,
+   "p": 12.0,
+   "c": 27.7,
+   "f": 14.4
+  },
+  "status": "new",
+  "serving_g": 150,
+  "serving_estimate": true,
+  "note": "Default 150 g = one shop sandwich (an estimate, not a published portion)."
+ },
+ {
+  "n": "Sandwich, BLT",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-955",
+   "name": "Sandwich, white bread, bacon, lettuce and tomato",
+   "k": 230.0,
+   "p": 8.2,
+   "c": 24.1,
+   "f": 11.9
+  },
+  "status": "new",
+  "serving_g": 170,
+  "serving_estimate": true,
+  "note": "Default 170 g = one shop sandwich (an estimate, not a published portion)."
+ },
+ {
+  "n": "Sandwich, chicken salad",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-964",
+   "name": "Sandwich, white bread, chicken salad",
+   "k": 172.0,
+   "p": 10.7,
+   "c": 22.5,
+   "f": 4.9
+  },
+  "status": "new",
+  "serving_g": 190,
+  "serving_estimate": true,
+  "note": "Default 190 g = one shop sandwich (an estimate, not a published portion)."
+ },
+ {
+  "n": "Sandwich, ham salad",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-965",
+   "name": "Sandwich, white bread, ham salad",
+   "k": 163.0,
+   "p": 8.2,
+   "c": 25.0,
+   "f": 4.1
+  },
+  "status": "new",
+  "serving_g": 180,
+  "serving_estimate": true,
+  "note": "Default 180 g = one shop sandwich (an estimate, not a published portion)."
+ },
+ {
+  "n": "Stuffing, sage and onion (from a mix)",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-372",
+   "name": "Stuffing mix, dried, assorted flavours, made up",
+   "k": 97.0,
+   "p": 2.8,
+   "c": 19.3,
+   "f": 1.5
+  },
+  "status": "new",
+  "serving_g": 60,
+  "serving_estimate": true,
+  "note": "Default 60 g = two stuffing balls (an estimate, not a published portion)."
+ },
+ {
+  "n": "Bread sauce",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-664",
+   "name": "Bread sauce, made with semi-skimmed milk, HOMEMADE",
+   "k": 97.0,
+   "p": 4.0,
+   "c": 15.6,
+   "f": 2.5
+  },
+  "status": "new",
+  "serving_g": 45,
+  "serving_estimate": true,
+  "note": "Default 45 g = 3 tbsp (an estimate, not a published portion)."
+ },
+ {
+  "n": "Apple sauce",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-851",
+   "name": "Apple sauce, homemade",
+   "k": 79.0,
+   "p": 0.3,
+   "c": 20.2,
+   "f": 0.2
+  },
+  "status": "new",
+  "serving_g": 20,
+  "serving_estimate": true,
+  "note": "Default 20 g = 1 heaped tbsp (an estimate, not a published portion)."
+ },
+ {
+  "n": "Mince pie",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-848",
+   "name": "Mince pies, retail",
+   "k": 377.0,
+   "p": 3.8,
+   "c": 60.7,
+   "f": 14.9
+  },
+  "status": "new",
+  "serving_g": 55,
+  "serving_estimate": true,
+  "note": "Default 55 g = one shop pie (an estimate, not a published portion)."
+ },
+ {
+  "n": "Christmas pudding",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-1022",
+   "name": "Pudding, Christmas, retail",
+   "k": 285.0,
+   "p": 3.0,
+   "c": 56.3,
+   "f": 6.9
+  },
+  "status": "new",
+  "serving_g": 100,
+  "serving_estimate": true,
+  "note": "Default 100 g = one portion (an estimate, not a published portion)."
+ },
+ {
+  "n": "Salad cream",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-703",
+   "name": "Salad cream",
+   "k": 326.0,
+   "p": 1.5,
+   "c": 21.2,
+   "f": 26.7
+  },
+  "status": "new",
+  "serving_g": 15,
+  "serving_estimate": false,
+  "note": "Default 15 g, the same serving as \"Mayonnaise\"."
+ },
+ {
+  "n": "Sweet pickle",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-718",
+   "name": "Pickle, sweet",
+   "k": 111.0,
+   "p": 0.6,
+   "c": 28.0,
+   "f": 0.1
+  },
+  "status": "new",
+  "serving_g": 15,
+  "serving_estimate": false,
+  "note": "Default 15 g, the same serving as \"Jam\"."
+ },
+ {
+  "n": "Pasta sauce, tomato (jar)",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-619",
+   "name": "Sauce, pasta, tomato based, napoletana",
+   "k": 65.0,
+   "p": 1.5,
+   "c": 6.5,
+   "f": 3.8
+  },
+  "status": "new",
+  "serving_g": 125,
+  "serving_estimate": true,
+  "note": "Default 125 g = a quarter of a 500 g jar (an estimate, not a published portion)."
+ },
+ {
+  "n": "Bolognese sauce (jar)",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-618",
+   "name": "Sauce, pasta, tomato based, for bolognese",
+   "k": 44.0,
+   "p": 1.5,
+   "c": 6.9,
+   "f": 1.3
+  },
+  "status": "new",
+  "serving_g": 125,
+  "serving_estimate": true,
+  "note": "Default 125 g = a quarter of a 500 g jar (an estimate, not a published portion)."
+ },
+ {
+  "n": "Cook-in sauce, korma or tikka masala (jar)",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-626",
+   "name": "Sauce, Indian cook in, korma/tikka masala",
+   "k": 133.0,
+   "p": 1.7,
+   "c": 10.9,
+   "f": 9.5
+  },
+  "status": "new",
+  "serving_g": 125,
+  "serving_estimate": true,
+  "note": "Default 125 g = a quarter of a 500 g jar (an estimate, not a published portion)."
+ },
+ {
+  "n": "Cheese sauce, homemade",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-665",
+   "name": "Cheese sauce, made with semi-skimmed milk, homemade",
+   "k": 182.0,
+   "p": 8.2,
+   "c": 9.0,
+   "f": 12.8
+  },
+  "status": "new",
+  "serving_g": 60,
+  "serving_estimate": true,
+  "note": "Default 60 g = 4 tbsp (an estimate, not a published portion)."
+ },
+ {
+  "n": "Vegetable soup, canned",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-712",
+   "name": "Soup, vegetable, canned",
+   "k": 39.0,
+   "p": 1.4,
+   "c": 7.4,
+   "f": 0.6
+  },
+  "status": "new",
+  "serving_g": 300,
+  "serving_estimate": false,
+  "note": "Default 300 g, the same serving as \"Tomato soup\"."
+ },
+ {
+  "n": "Lentil soup, canned",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-698",
+   "name": "Soup, lentil, canned",
+   "k": 46.0,
+   "p": 3.1,
+   "c": 8.5,
+   "f": 0.2
+  },
+  "status": "new",
+  "serving_g": 300,
+  "serving_estimate": false,
+  "note": "Default 300 g, the same serving as \"Tomato soup\"."
+ },
+ {
+  "n": "Carrot and coriander soup",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-634",
+   "name": "Soup, carrot and coriander, carton, chilled",
+   "k": 45.0,
+   "p": 0.9,
+   "c": 4.7,
+   "f": 2.6
+  },
+  "status": "new",
+  "serving_g": 300,
+  "serving_estimate": false,
+  "note": "Default 300 g, the same serving as \"Tomato soup\"."
+ },
+ {
+  "n": "Leek and potato soup",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-831",
+   "name": "Soup, potato and leek, homemade",
+   "k": 56.0,
+   "p": 1.5,
+   "c": 6.2,
+   "f": 2.2
+  },
+  "status": "new",
+  "serving_g": 300,
+  "serving_estimate": false,
+  "note": "Default 300 g, the same serving as \"Tomato soup\"."
+ },
+ {
+  "n": "Minestrone soup, canned",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-711",
+   "name": "Soup, minestrone, canned",
+   "k": 31.0,
+   "p": 1.1,
+   "c": 6.6,
+   "f": 0.2
+  },
+  "status": "new",
+  "serving_g": 300,
+  "serving_estimate": false,
+  "note": "Default 300 g, the same serving as \"Tomato soup\"."
+ },
+ {
+  "n": "Mushroom soup, canned",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-713",
+   "name": "Soup, mushroom, cream of, canned",
+   "k": 46.0,
+   "p": 1.1,
+   "c": 3.9,
+   "f": 3.0
+  },
+  "status": "new",
+  "serving_g": 300,
+  "serving_estimate": false,
+  "note": "Default 300 g, the same serving as \"Tomato soup\"."
+ },
+ {
+  "n": "Instant soup, made up",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-660",
+   "name": "Soup, instant, dried, as served",
+   "k": 37.0,
+   "p": 0.6,
+   "c": 6.2,
+   "f": 1.3
+  },
+  "status": "new",
+  "serving_g": 250,
+  "serving_estimate": true,
+  "note": "Default 250 g = one mug (an estimate, not a published portion)."
+ },
+ {
+  "n": "Popcorn, salted",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-692",
+   "name": "Popcorn, salted, retail",
+   "k": 470.0,
+   "p": 9.0,
+   "c": 59.3,
+   "f": 23.5
+  },
+  "status": "new",
+  "serving_g": 25,
+  "serving_estimate": false,
+  "note": "Default 25 g, the same serving as \"Crisps (bag ~25g)\"."
+ },
+ {
+  "n": "Stackable crisps",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-642",
+   "name": "Potato snacks, pringle-type, fried in vegetable oil",
+   "k": 519.0,
+   "p": 4.3,
+   "c": 57.4,
+   "f": 31.8
+  },
+  "status": "new",
+  "serving_g": 30,
+  "serving_estimate": false,
+  "note": "Default 30 g, the same serving as \"Tortilla chips\"."
+ },
+ {
+  "n": "Potato rings",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-643",
+   "name": "Potato rings",
+   "k": 480.0,
+   "p": 3.6,
+   "c": 70.5,
+   "f": 22.4
+  },
+  "status": "new",
+  "serving_g": 25,
+  "serving_estimate": false,
+  "note": "Default 25 g, the same serving as \"Crisps (bag ~25g)\"."
+ },
+ {
+  "n": "Corn snacks (cheese puffs)",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-645",
+   "name": "Corn snacks",
+   "k": 526.0,
+   "p": 6.0,
+   "c": 60.8,
+   "f": 30.4
+  },
+  "status": "new",
+  "serving_g": 20,
+  "serving_estimate": true,
+  "note": "Default 20 g = one small bag (an estimate, not a published portion)."
+ },
+ {
+  "n": "Peanuts, roasted and salted",
+  "ref": {
+   "source": "CoFID",
+   "code": "14-834",
+   "name": "Peanuts, roasted and salted",
+   "k": 602.0,
+   "p": 24.7,
+   "c": 7.1,
+   "f": 53.0
+  },
+  "status": "new",
+  "serving_g": 25,
+  "serving_estimate": false,
+  "note": "Default 25 g, the same serving as \"Peanuts\"."
+ },
+ {
+  "n": "Peanuts, dry roasted",
+  "ref": {
+   "source": "CoFID",
+   "code": "14-878",
+   "name": "Peanuts, dry roasted",
+   "k": 590.0,
+   "p": 25.7,
+   "c": 10.3,
+   "f": 49.8
+  },
+  "status": "new",
+  "serving_g": 25,
+  "serving_estimate": false,
+  "note": "Default 25 g, the same serving as \"Peanuts\"."
+ },
+ {
+  "n": "Cereal bar (fruit and nut)",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-819",
+   "name": "Cereal bars, with fruit and/or nuts, no chocolate, unfortified",
+   "k": 354.0,
+   "p": 5.6,
+   "c": 62.9,
+   "f": 10.7
+  },
+  "status": "new",
+  "serving_g": 30,
+  "serving_estimate": true,
+  "note": "Default 30 g = one bar (an estimate, not a published portion)."
+ },
+ {
+  "n": "Ginger nut biscuit",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-798",
+   "name": "Biscuits, ginger nuts",
+   "k": 443.0,
+   "p": 4.8,
+   "c": 75.3,
+   "f": 15.7
+  },
+  "status": "new",
+  "serving_g": 10,
+  "serving_estimate": true,
+  "note": "Default 10 g = one biscuit (an estimate, not a published portion)."
+ },
+ {
+  "n": "Cream sandwich biscuit",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-813",
+   "name": "Biscuits, sandwich, cream",
+   "k": 477.0,
+   "p": 5.0,
+   "c": 65.8,
+   "f": 23.3
+  },
+  "status": "new",
+  "serving_g": 12,
+  "serving_estimate": true,
+  "note": "Default 12 g = one biscuit (an estimate, not a published portion)."
+ },
+ {
+  "n": "Wafer bar, chocolate-covered",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-812",
+   "name": "Chocolate covered wafer biscuit",
+   "k": 509.0,
+   "p": 5.5,
+   "c": 61.1,
+   "f": 28.6
+  },
+  "status": "new",
+  "serving_g": 21,
+  "serving_estimate": true,
+  "note": "Default 21 g = two fingers (an estimate, not a published portion)."
+ },
+ {
+  "n": "Caramel biscuit fingers, chocolate-covered",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-657",
+   "name": "Chocolate covered caramel and biscuit fingers",
+   "k": 495.0,
+   "p": 5.0,
+   "c": 70.0,
+   "f": 23.6
+  },
+  "status": "new",
+  "serving_g": 25,
+  "serving_estimate": true,
+  "note": "Default 25 g = one finger (an estimate, not a published portion)."
+ },
+ {
+  "n": "Mars bar (or similar)",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-668",
+   "name": "Mars bar and own brand equivalents",
+   "k": 404.0,
+   "p": 4.1,
+   "c": 66.6,
+   "f": 15.3
+  },
+  "status": "new",
+  "serving_g": 51,
+  "serving_estimate": true,
+  "note": "Default 51 g = one standard bar (an estimate, not a published portion)."
+ },
+ {
+  "n": "Snickers (or similar)",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-670",
+   "name": "Topic/Snickers and own brand equivalents",
+   "k": 479.0,
+   "p": 7.5,
+   "c": 52.1,
+   "f": 28.2
+  },
+  "status": "new",
+  "serving_g": 48,
+  "serving_estimate": true,
+  "note": "Default 48 g = one standard bar (an estimate, not a published portion)."
+ },
+ {
+  "n": "Sugar-coated chocolate sweets",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-096",
+   "name": "Smartie-type sweets",
+   "k": 456.0,
+   "p": 5.4,
+   "c": 73.9,
+   "f": 17.5
+  },
+  "status": "new",
+  "serving_g": 38,
+  "serving_estimate": true,
+  "note": "Default 38 g = one tube or bag (an estimate, not a published portion)."
+ },
+ {
+  "n": "Victoria sponge",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-831",
+   "name": "Cake, sponge, with jam and butter cream, retail",
+   "k": 354.0,
+   "p": 3.7,
+   "c": 55.1,
+   "f": 14.8
+  },
+  "status": "new",
+  "serving_g": 70,
+  "serving_estimate": true,
+  "note": "Default 70 g = one slice (an estimate, not a published portion)."
+ },
+ {
+  "n": "Chocolate cake",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-830",
+   "name": "Cake, chocolate, with filling and icing, retail",
+   "k": 413.0,
+   "p": 4.5,
+   "c": 48.6,
+   "f": 23.7
+  },
+  "status": "new",
+  "serving_g": 70,
+  "serving_estimate": true,
+  "note": "Default 70 g = one slice (an estimate, not a published portion)."
+ },
+ {
+  "n": "Carrot cake",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-836",
+   "name": "Cake, carrot, iced, retail",
+   "k": 374.0,
+   "p": 4.2,
+   "c": 46.8,
+   "f": 20.2
+  },
+  "status": "new",
+  "serving_g": 80,
+  "serving_estimate": true,
+  "note": "Default 80 g = one slice (an estimate, not a published portion)."
+ },
+ {
+  "n": "Banana bread",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-1029",
+   "name": "Banana bread, homemade",
+   "k": 331.0,
+   "p": 4.4,
+   "c": 53.9,
+   "f": 12.4
+  },
+  "status": "new",
+  "serving_g": 70,
+  "serving_estimate": true,
+  "note": "Default 70 g = one slice (an estimate, not a published portion)."
+ },
+ {
+  "n": "Doughnut, jam",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-849",
+   "name": "Doughnuts, with jam",
+   "k": 321.0,
+   "p": 5.4,
+   "c": 48.4,
+   "f": 13.1
+  },
+  "status": "new",
+  "serving_g": 75,
+  "serving_estimate": true,
+  "note": "Default 75 g = one doughnut (an estimate, not a published portion)."
+ },
+ {
+  "n": "Doughnut, ring, iced",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-850",
+   "name": "Doughnuts, ring, iced",
+   "k": 413.0,
+   "p": 5.8,
+   "c": 42.3,
+   "f": 25.7
+  },
+  "status": "new",
+  "serving_g": 60,
+  "serving_estimate": true,
+  "note": "Default 60 g = one doughnut (an estimate, not a published portion)."
+ },
+ {
+  "n": "Muffin, chocolate",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-737",
+   "name": "Muffins, American, chocolate, retail",
+   "k": 436.0,
+   "p": 5.5,
+   "c": 49.5,
+   "f": 25.4
+  },
+  "status": "new",
+  "serving_g": 100,
+  "serving_estimate": true,
+  "note": "Default 100 g = one shop muffin (an estimate, not a published portion)."
+ },
+ {
+  "n": "Cheesecake",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-542",
+   "name": "Cheesecake, fruit, individual",
+   "k": 264.0,
+   "p": 6.1,
+   "c": 34.5,
+   "f": 12.3
+  },
+  "status": "new",
+  "serving_g": 100,
+  "serving_estimate": true,
+  "note": "Default 100 g = one individual cheesecake or slice (an estimate, not a published portion)."
+ },
+ {
+  "n": "Loaf cake (e.g. lemon drizzle)",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-833",
+   "name": "Cake, loaf, retail",
+   "k": 323.0,
+   "p": 3.3,
+   "c": 56.2,
+   "f": 11.0
+  },
+  "status": "new",
+  "serving_g": 50,
+  "serving_estimate": true,
+  "note": "Default 50 g = one slice (an estimate, not a published portion)."
+ },
+ {
+  "n": "Chocolate Swiss roll (mini roll)",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-834",
+   "name": "Cake, Swiss rolls, chocolate covered and filled, retail",
+   "k": 414.0,
+   "p": 4.5,
+   "c": 51.0,
+   "f": 22.7
+  },
+  "status": "new",
+  "serving_g": 27,
+  "serving_estimate": true,
+  "note": "Default 27 g = one mini roll (an estimate, not a published portion)."
+ },
+ {
+  "n": "Apple pie",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-921",
+   "name": "Pie, apple, pastry, double crust, retail",
+   "k": 245.0,
+   "p": 3.8,
+   "c": 30.3,
+   "f": 12.9
+  },
+  "status": "new",
+  "serving_g": 110,
+  "serving_estimate": true,
+  "note": "Default 110 g = one slice (a sixth of a family pie) (an estimate, not a published portion)."
+ },
+ {
+  "n": "Apple crumble",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-1055",
+   "name": "Crumble, apple, homemade",
+   "k": 201.0,
+   "p": 1.7,
+   "c": 35.0,
+   "f": 6.4
+  },
+  "status": "new",
+  "serving_g": 170,
+  "serving_estimate": true,
+  "note": "Default 170 g = a bowl (an estimate, not a published portion)."
+ },
+ {
+  "n": "Jelly",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-237",
+   "name": "Jelly, made with water",
+   "k": 61.0,
+   "p": 1.2,
+   "c": 15.1,
+   "f": 0.0
+  },
+  "status": "new",
+  "serving_g": 150,
+  "serving_estimate": true,
+  "note": "Default 150 g = one pot (an estimate, not a published portion)."
+ },
+ {
+  "n": "Trifle",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-409",
+   "name": "Trifle, fruit, retail",
+   "k": 164.0,
+   "p": 2.6,
+   "c": 19.5,
+   "f": 9.0
+  },
+  "status": "new",
+  "serving_g": 150,
+  "serving_estimate": true,
+  "note": "Default 150 g = one bowl (an estimate, not a published portion)."
+ },
+ {
+  "n": "Choc ice",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-510",
+   "name": "Ice cream bars/choc ices, chocolate coated, luxury",
+   "k": 336.0,
+   "p": 3.9,
+   "c": 34.9,
+   "f": 21.1
+  },
+  "status": "new",
+  "serving_g": 60,
+  "serving_estimate": true,
+  "note": "Default 60 g = one bar (an estimate, not a published portion)."
+ },
+ {
+  "n": "Lager, premium (about 5%)",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-751",
+   "name": "Lager, premium",
+   "k": 29.0,
+   "p": 0.3,
+   "c": 0.0,
+   "f": 0.0
+  },
+  "status": "new",
+  "serving_g": 568,
+  "serving_estimate": true,
+  "note": "Default 568 ml = one pint (an estimate, not a published portion). CoFID gives drinks per 100 g; stored per 100 ml as the other drinks are (density about 1)."
+ },
+ {
+  "n": "Bitter (ale)",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-506",
+   "name": "Beer, bitter, average (<4% ABV)",
+   "k": 30.0,
+   "p": 0.3,
+   "c": 2.2,
+   "f": 0.0
+  },
+  "status": "new",
+  "serving_g": 568,
+  "serving_estimate": true,
+  "note": "Default 568 ml = one pint (an estimate, not a published portion). CoFID gives drinks per 100 g; stored per 100 ml as the other drinks are (density about 1)."
+ },
+ {
+  "n": "Stout (Guinness)",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-767",
+   "name": "Stout, Guinness",
+   "k": 37.0,
+   "p": 0.4,
+   "c": 3.2,
+   "f": 0.0
+  },
+  "status": "new",
+  "serving_g": 568,
+  "serving_estimate": true,
+  "note": "Default 568 ml = one pint (an estimate, not a published portion). CoFID gives drinks per 100 g; stored per 100 ml as the other drinks are (density about 1)."
+ },
+ {
+  "n": "Cider, dry",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-222",
+   "name": "Cider, dry",
+   "k": 36.0,
+   "p": 0.0,
+   "c": 2.6,
+   "f": 0.0
+  },
+  "status": "new",
+  "serving_g": 568,
+  "serving_estimate": true,
+  "note": "Default 568 ml = one pint (an estimate, not a published portion). CoFID gives drinks per 100 g; stored per 100 ml as the other drinks are (density about 1)."
+ },
+ {
+  "n": "Cider, sweet",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-224",
+   "name": "Cider, sweet",
+   "k": 42.0,
+   "p": 0.0,
+   "c": 4.3,
+   "f": 0.0
+  },
+  "status": "new",
+  "serving_g": 568,
+  "serving_estimate": true,
+  "note": "Default 568 ml = one pint (an estimate, not a published portion). CoFID gives drinks per 100 g; stored per 100 ml as the other drinks are (density about 1)."
+ },
+ {
+  "n": "Rosé wine",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-754",
+   "name": "Wine, rose, medium",
+   "k": 79.0,
+   "p": 0.1,
+   "c": 2.5,
+   "f": 0.0
+  },
+  "status": "new",
+  "serving_g": 175,
+  "serving_estimate": false,
+  "note": "Default 175 ml, the same serving as \"Red wine\". CoFID gives drinks per 100 g; stored per 100 ml as the other drinks are (density about 1)."
+ },
+ {
+  "n": "Lager, alcohol-free",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-212",
+   "name": "Lager, alcohol-free",
+   "k": 7.0,
+   "p": 0.4,
+   "c": 1.5,
+   "f": 0.0
+  },
+  "status": "new",
+  "serving_g": 330,
+  "serving_estimate": true,
+  "note": "Default 330 ml = one 330 ml bottle (an estimate, not a published portion). CoFID gives drinks per 100 g; stored per 100 ml as the other drinks are (density about 1)."
+ },
+ {
+  "n": "Cream liqueur",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-768",
+   "name": "Liqueurs, cream",
+   "k": 305.0,
+   "p": 3.0,
+   "c": 21.8,
+   "f": 13.0
+  },
+  "status": "new",
+  "serving_g": 50,
+  "serving_estimate": true,
+  "note": "Default 50 ml = a 50 ml measure (an estimate, not a published portion). CoFID gives drinks per 100 g; stored per 100 ml as the other drinks are (density about 1)."
+ },
+ {
+  "n": "Latte or cappuccino",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-632",
+   "name": "Coffee, cappuccino, latte",
+   "k": 27.0,
+   "p": 2.0,
+   "c": 3.2,
+   "f": 0.8
+  },
+  "status": "new",
+  "serving_g": 300,
+  "serving_estimate": true,
+  "note": "Default 300 ml = a regular 300 ml cup (an estimate, not a published portion). CoFID gives drinks per 100 g; stored per 100 ml as the other drinks are (density about 1)."
+ },
+ {
+  "n": "Coffee, instant, with semi-skimmed milk",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-161",
+   "name": "Coffee, instant, made up with water and semi-skimmed milk",
+   "k": 7.0,
+   "p": 0.6,
+   "c": 0.7,
+   "f": 0.2
+  },
+  "status": "new",
+  "serving_g": 240,
+  "serving_estimate": false,
+  "note": "Default 240 ml, the same serving as \"Coffee, black\". CoFID gives drinks per 100 g; stored per 100 ml as the other drinks are (density about 1)."
+ },
+ {
+  "n": "Green tea",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-171",
+   "name": "Tea, green, infusion",
+   "k": 0.0,
+   "p": 0.1,
+   "c": 0.0,
+   "f": 0.0
+  },
+  "status": "new",
+  "serving_g": 240,
+  "serving_estimate": false,
+  "note": "Default 240 ml, the same serving as \"Tea, no milk\". CoFID gives drinks per 100 g; stored per 100 ml as the other drinks are (density about 1)."
+ },
+ {
+  "n": "Herbal tea",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-172",
+   "name": "Tea, herbal, infusion",
+   "k": 1.0,
+   "p": 0.0,
+   "c": 0.2,
+   "f": 0.0
+  },
+  "status": "new",
+  "serving_g": 240,
+  "serving_estimate": false,
+  "note": "Default 240 ml, the same serving as \"Tea, no milk\". CoFID gives drinks per 100 g; stored per 100 ml as the other drinks are (density about 1)."
+ },
+ {
+  "n": "Squash, no added sugar, diluted",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-846",
+   "name": "Fruit juice drink/squash, no sugar added, diluted",
+   "k": 1.0,
+   "p": 0.0,
+   "c": 0.3,
+   "f": 0.0
+  },
+  "status": "new",
+  "serving_g": 250,
+  "serving_estimate": false,
+  "note": "Default 250 ml, the same serving as \"Squash, diluted\". CoFID gives drinks per 100 g; stored per 100 ml as the other drinks are (density about 1)."
+ }
+]

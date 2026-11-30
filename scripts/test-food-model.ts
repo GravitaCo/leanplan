@@ -50,7 +50,14 @@ export function foodModelSuite(): number {
   check('search: my food found, with its index', searchFoods(st(), all, 'whopper').foods.some((o) => o.f === mine && isMine(o.i)))
   check('search: at most 50', searchFoods(st(), all, 'chicken').foods.length === 50)
   for (const [q, n] of [['fried egg', 'Egg, fried'], ['scrambled eggs', 'Egg, scrambled with milk and butter'], ['boiled egg', 'Egg, boiled'],
-    ['poached egg', 'Egg, poached'], ['oyster sauce', 'Blue Dragon Oyster sauce']] as const)
+    ['poached egg', 'Egg, poached'], ['oyster sauce', 'Blue Dragon Oyster sauce'],
+    // everyday foods batch 1 (docs/data/missing-foods-2026-11.md), and the one-word queries it must not take over
+    ['toast', 'Toast, white'], ['crumpet', 'Crumpet, toasted'], ['beer', 'Lager'], ['pint of bitter', 'Bitter (ale)'],
+    ['boiled broccoli', 'Broccoli, boiled'], ['satsuma', 'Satsuma / clementine'], ['roast pork', 'Pork, roast'],
+    ['stuffing', 'Stuffing, sage and onion (from a mix)'], ['frosties', 'Frosted cornflakes'], ['salad cream', 'Salad cream'],
+    ['hot cross bun', 'Hot cross bun'], ['mince pie', 'Mince pie'], ['steak', 'Sirloin steak, grilled'], ['latte', 'Latte or cappuccino'],
+    ['cheese', 'Cheddar cheese'], ['rice', 'White rice, cooked'], ['sausage', 'Pork sausage, cooked (1 ~50g)'],
+    ['chocolate', 'Milk chocolate (small bar ~45g)'], ['chicken curry', 'Chicken curry, Indian (takeaway)']] as const)
     check(`search: "${q}" finds ${n} first`, searchFoods(st(), all, q).foods[0]?.f.n === n)
   check('search: "yorkshire pudding" lists the frozen and homemade puddings first', searchFoods(st(), all, 'yorkshire pudding').foods.slice(0, 5)
     .every((o) => /^Aunt Bessie's|^Yorkshire pudding, homemade$/.test(o.f.n)))
