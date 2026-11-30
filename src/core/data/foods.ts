@@ -1422,6 +1422,7 @@ const BASE: Food[] = [
   },
   {
     "n": "White bread (slice ~36g)",
+    "aka": ["bread"],
     "k": 236,
     "p": 8.7,
     "c": 48.7,
@@ -1933,6 +1934,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Jacket potato, baked",
+    "aka": ["potato"],
     "k": 97,
     "p": 2.5,
     "c": 22.6,
@@ -1943,6 +1945,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Mashed potato",
+    "aka": ["potato"],
     "k": 102,
     "p": 1.9,
     "c": 15.9,

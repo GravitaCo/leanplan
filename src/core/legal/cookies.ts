@@ -50,7 +50,7 @@ export function cookiePolicy({ onboarding = false, mind = false, products = fals
                 // the food data pack (docs/plans/food-data-pack.md): files under the app's documents folder,
                 // food-pack/ (current, previous, incoming, and meta.json: which update each file is and when the
                 // app last checked; no ETag or anything else the server hands out). PECR reg. 6(4)(b).
-                `food-pack (iPhone app only): the latest update to Tilo's food list and the one before it, downloaded from our site so food search stays up to date and works with no connection, with a note of which update it is. The same for everyone: nothing about you or what you logged. Replaced when a newer update arrives, and deleted when you delete the app.`,
+                `food-pack (iPhone app only): the latest update to Tilo's food list and the one before it, downloaded from our site so food search stays up to date and works with no connection, with a note of which update it is and when the app last checked for one. The same for everyone: nothing about you or what you logged. Replaced when a newer update arrives, and deleted when you delete the app.`,
                 ...(mind
                   ? [`tali-notify (iPhone app only, with a short list the app's notification extension keeps until the app next opens): when a Tilo check-in, wind-down or plan check-in reminder arrived and whether you opened it or swiped it away, so Tilo can send one less often if you don't. No message text and nothing you logged. Never synced. Deleted when you remove this device's log, delete your account or delete the app.`]
                   : []),

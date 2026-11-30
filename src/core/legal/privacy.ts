@@ -209,7 +209,7 @@ export function privacyPolicy({ onboarding = false, mind = false, suppNames = fa
           native
             ? `GitHub Pages: hosts the app's files and the food data updates the iPhone app downloads, and sees technical request data. ` +
               `The iPhone app checks our site (app.tilo.fit) for an update to Tilo's food list about once a day, whether or not you're signed in. ` +
-              `It's the same file for everyone, and the request carries only what any web request does (your IP address, the app and phone type, and the time): no account, device number or anything you logged.`
+              `It's the same file for everyone, and the request carries only what any web request does (your IP address, the app and iPhone software version, and the time): no account, device number or anything you logged.`
             : `GitHub Pages: hosts the app's files and sees technical request data.`,
           `Webflow: hosts the website and stores early access sign-ups. The site is delivered through Cloudflare, which also runs the bot check, and some of Webflow's page code loads from Amazon CloudFront.`,
           `Bunny.net: delivers the exercise demo videos and their preview images, and sees technical request data (such as your IP address and which video or image is requested) when the app shows or plays them.`,

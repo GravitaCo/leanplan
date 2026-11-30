@@ -62,6 +62,8 @@ export function foodModelSuite(): number {
     ['cheese', 'Cheddar cheese'], ['rice', 'White rice, cooked'], ['sausage', 'Pork sausage, cooked (1 ~50g)'],
     ['chocolate', 'Milk chocolate (small bar ~45g)'], ['chicken curry', 'Chicken curry, Indian (takeaway)']] as const)
     check(`search: "${q}" finds ${n} first`, searchFoods(st(), all, q).foods[0]?.f.n === n)
+  check('search: "bread" finds a slice of white bread first', searchFoods(st(), all, 'bread').foods[0]?.f.n === 'White bread (slice ~36g)')
+  check('search: "potato" keeps boiled, jacket and mashed in the top four', ['Potato, boiled', 'Jacket potato, baked', 'Mashed potato'].every((n) => searchFoods(st(), all, 'potato').foods.slice(0, 4).some((o) => o.f.n === n)))
   check('search: "yorkshire pudding" lists the frozen and homemade puddings first', searchFoods(st(), all, 'yorkshire pudding').foods.slice(0, 5)
     .every((o) => /^Aunt Bessie's|^Yorkshire pudding, homemade$/.test(o.f.n)))
   const withRecipe = st({ recipes: [{ id: 'r1', name: 'Chicken curry', servings: 4, items: [asIngredient(food('Chicken breast, raw, skinless'))] }] })

@@ -58,5 +58,15 @@
     "minApp": 1,
     "revoked": [],
     "disable": false
+  },
+  {
+    "seq": 7,
+    "version": 7,
+    "created": "2026-11-30",
+    "content": "491d7439e4912fdc74b1111feb17d752690dca2ec755a2e638a1c2a3477b4bf2",
+    "schema": 1,
+    "minApp": 1,
+    "revoked": [],
+    "disable": false
   }
 ]
