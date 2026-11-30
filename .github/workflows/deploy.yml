@@ -17,6 +17,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # The food pack signing key (FOOD_PACK_SIGNING_KEY) is a secret of this environment, which only
+    # `main` may use (docs/food-pack-signing.md).
+    environment: food-pack
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,6 +31,8 @@ jobs:
       # maths has no rounding drift (see CLAUDE.md, "Food data & offline").
       - run: npm test
       - run: npm run check:foods
+      # the food pack phones download: re-parsed and re-checked, names ledger, version bumped with the data
+      - run: npm run check:pack
       # the legal texts must name a real controller and contact before they go live
       - run: npm run check:legal
       - run: npm run build
@@ -37,6 +42,18 @@ jobs:
           mkdir -p _site/legacy
           cp -r dist/* _site/
           cp -r legacy/* _site/legacy/
+      # The signed food data pack at app.tilo.fit/packs/ (docs/plans/food-data-pack.md). The same data
+      # gives the same bytes, so a deploy with no food change republishes an identical pack. With no
+      # key set, nothing is published and phones keep the foods they were built with.
+      - name: Food data pack
+        env:
+          FOOD_PACK_SIGNING_KEY: ${{ secrets.FOOD_PACK_SIGNING_KEY }}
+        run: |
+          if [ -z "$FOOD_PACK_SIGNING_KEY" ]; then
+            echo "::warning::FOOD_PACK_SIGNING_KEY is not set, so no food pack is published (docs/food-pack-signing.md)"
+          else
+            npm run -s build:pack -- --out _site/packs
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
