@@ -9483,7 +9483,7 @@
    "energy-gap-explained-alcohol",
    "ml-item"
   ],
-  "note": "CoFID standard lager (<4.5% ABV) 24 kcal (alcohol 3.2 g, carbs 'Tr'); premium 17-751 = 29. Tali 43 = USDA US beer. CoFID's trace carbs look low; ABV drives kcal. kcal gap vs macros is explained by alcohol (7 kcal/g). Re-added 30 Nov 2026 (everyday foods batch 1, docs/data/missing-foods-2026-11.md) with exactly these 17-749 values, per 100 ml; default 568 ml = one pint (an estimate)."
+  "note": "CoFID standard lager (<4.5% ABV) 24 kcal (alcohol 3.2 g, carbs 'Tr'); premium 17-751 = 29. Tali 43 = USDA US beer. CoFID's trace carbs look low; ABV drives kcal. kcal gap vs macros is explained by alcohol (7 kcal/g)."
  },
  {
   "n": "Red wine",

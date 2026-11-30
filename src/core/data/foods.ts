@@ -332,14 +332,15 @@ const BASE: Food[] = [
     "src": "cofid:19-513"
   },
   {
-    "n": "Bacon, back, fried",
-    "aka": ["fried bacon"],
+    "n": "Bacon, back, dry-fried",
+    "aka": ["fried bacon", "dry fried bacon"],
     "k": 295,
     "p": 24.2,
     "c": 0.0,
     "f": 22.0,
     "g": 50,
     "cat": "meat",
+    "cook": true,
     "src": "cofid:19-498"
   },
   {
@@ -387,8 +388,8 @@ const BASE: Food[] = [
     "src": "cofid:18-331"
   },
   {
-    "n": "Gammon, roast or boiled joint",
-    "aka": ["gammon", "roast ham", "boiled ham"],
+    "n": "Gammon joint, boiled",
+    "aka": ["gammon", "boiled ham", "gammon joint"],
     "k": 204,
     "p": 23.3,
     "c": 0.0,
@@ -404,7 +405,7 @@ const BASE: Food[] = [
     "p": 24.8,
     "c": 0.0,
     "f": 12.6,
-    "g": 200,
+    "g": 175,
     "cat": "meat",
     "cook": true,
     "src": "cofid:18-071"
@@ -1172,7 +1173,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Yogurt, fat free, fruit",
-    "aka": ["fat free yogurt", "fat free fruit yogurt", "diet yogurt", "light yogurt", "muller light"],
+    "aka": ["fat free yogurt", "fat free fruit yogurt", "diet yogurt", "light yogurt"],
     "k": 59,
     "p": 4.8,
     "c": 10.1,
@@ -1216,7 +1217,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Cheese spread",
-    "aka": ["dairylea", "spreadable cheese triangle"],
+    "aka": ["spreadable cheese triangle"],
     "k": 237,
     "p": 11.3,
     "c": 6.5,
@@ -1259,7 +1260,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Yogurt, whole milk, fruit",
-    "aka": ["fruit yogurt", "fruit corner"],
+    "aka": ["fruit yogurt"],
     "k": 109,
     "p": 4.0,
     "c": 17.7,
@@ -1724,7 +1725,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Crisped rice cereal",
-    "aka": ["rice krispies", "ricicles", "rice pops"],
+    "aka": ["rice pops"],
     "k": 374,
     "p": 5.7,
     "c": 91.2,
@@ -1735,7 +1736,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Frosted cornflakes",
-    "aka": ["frosties", "frosted flakes"],
+    "aka": ["frosted flakes"],
     "k": 350,
     "p": 4.7,
     "c": 87.0,
@@ -1746,7 +1747,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Honey nut cornflakes",
-    "aka": ["crunchy nut cornflakes", "honey cornflakes"],
+    "aka": ["honey cornflakes"],
     "k": 384,
     "p": 5.3,
     "c": 86.6,
@@ -1757,7 +1758,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Malted wheat squares",
-    "aka": ["shreddies", "malted wheaties"],
+    "aka": ["malted wheaties"],
     "k": 339,
     "p": 8.7,
     "c": 75.7,
@@ -1768,7 +1769,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Crisped rice cereal, chocolate",
-    "aka": ["coco pops", "choco rice", "chocolate rice cereal"],
+    "aka": ["choco rice", "chocolate rice cereal"],
     "k": 375,
     "p": 4.6,
     "c": 89.6,
@@ -1778,8 +1779,8 @@ const BASE: Food[] = [
     "src": "cofid:11-753"
   },
   {
-    "n": "Hot cross bun",
-    "aka": ["hot cross buns"],
+    "n": "Hot cross bun, homemade",
+    "aka": ["hot cross bun", "hot cross buns"],
     "k": 312,
     "p": 7.3,
     "c": 58.3,
@@ -1856,7 +1857,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Stuffing, sage and onion (from a mix)",
-    "aka": ["stuffing", "sage and onion stuffing", "paxo"],
+    "aka": ["stuffing", "sage and onion stuffing"],
     "k": 97,
     "p": 2.8,
     "c": 19.3,
@@ -1867,7 +1868,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Multigrain hoops",
-    "aka": ["cheerios", "hoops cereal"],
+    "aka": ["hoops cereal"],
     "k": 368,
     "p": 7.9,
     "c": 80.7,
@@ -1878,7 +1879,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Instant porridge, flavoured, made with milk",
-    "aka": ["porridge pot", "oat so simple", "instant porridge"],
+    "aka": ["instant porridge"],
     "k": 98,
     "p": 4.4,
     "c": 15.6,
@@ -2023,7 +2024,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Potato waffle",
-    "aka": ["potato waffles", "potato shapes", "smiley faces"],
+    "aka": ["potato waffles", "potato shapes"],
     "k": 190,
     "p": 2.5,
     "c": 28.1,
@@ -2904,7 +2905,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Spread, reduced fat (vegetable, 41-62% fat)",
-    "aka": ["margarine", "flora", "vegetable spread", "olive spread", "sunflower spread"],
+    "aka": ["margarine", "vegetable spread", "olive spread", "sunflower spread"],
     "k": 552,
     "p": 0.4,
     "c": 1.3,
@@ -3134,7 +3135,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Sweet pickle",
-    "aka": ["branston", "branston pickle", "pickle"],
+    "aka": ["pickle"],
     "k": 111,
     "p": 0.6,
     "c": 28.0,
@@ -3145,7 +3146,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Pasta sauce, tomato (jar)",
-    "aka": ["tomato pasta sauce", "dolmio", "jar pasta sauce"],
+    "aka": ["tomato pasta sauce", "jar pasta sauce"],
     "k": 65,
     "p": 1.5,
     "c": 6.5,
@@ -3156,7 +3157,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Bolognese sauce (jar)",
-    "aka": ["bolognese sauce jar", "dolmio bolognese"],
+    "aka": ["bolognese sauce jar"],
     "k": 44,
     "p": 1.5,
     "c": 6.9,
@@ -3603,7 +3604,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Spaghetti in tomato sauce, canned",
-    "aka": ["spaghetti hoops", "tinned spaghetti"],
+    "aka": ["tinned spaghetti"],
     "k": 72,
     "p": 2.1,
     "c": 16.2,
@@ -3678,7 +3679,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Instant soup, made up",
-    "aka": ["cup a soup", "packet soup"],
+    "aka": ["packet soup"],
     "k": 37,
     "p": 0.6,
     "c": 6.2,
@@ -3961,7 +3962,6 @@ const BASE: Food[] = [
   },
   {
     "n": "Stackable crisps",
-    "aka": ["pringles"],
     "k": 519,
     "p": 4.3,
     "c": 57.4,
@@ -3977,13 +3977,13 @@ const BASE: Food[] = [
     "p": 3.6,
     "c": 70.5,
     "f": 22.4,
-    "g": 25,
+    "g": 24,
     "cat": "snacks",
     "src": "cofid:17-643"
   },
   {
     "n": "Corn snacks (cheese puffs)",
-    "aka": ["wotsits", "cheese puffs", "corn puffs"],
+    "aka": ["cheese puffs", "corn puffs"],
     "k": 526,
     "p": 6.0,
     "c": 60.8,
@@ -4027,7 +4027,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Wafer bar, chocolate-covered",
-    "aka": ["kitkat", "kit kat", "wafer bar", "chocolate wafer"],
+    "aka": ["wafer bar", "chocolate wafer"],
     "k": 509,
     "p": 5.5,
     "c": 61.1,
@@ -4043,13 +4043,12 @@ const BASE: Food[] = [
     "p": 5.0,
     "c": 70.0,
     "f": 23.6,
-    "g": 25,
+    "g": 50,
     "cat": "snacks",
     "src": "cofid:17-657"
   },
   {
-    "n": "Mars bar (or similar)",
-    "aka": ["mars", "mars bar"],
+    "n": "Chocolate bar, nougat and caramel",
     "k": 404,
     "p": 4.1,
     "c": 66.6,
@@ -4059,8 +4058,7 @@ const BASE: Food[] = [
     "src": "cofid:17-668"
   },
   {
-    "n": "Snickers (or similar)",
-    "aka": ["snickers", "topic"],
+    "n": "Chocolate bar, peanut, nougat and caramel",
     "k": 479,
     "p": 7.5,
     "c": 52.1,
@@ -4201,7 +4199,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Malt loaf",
-    "aka": ["soreen", "fruited malt loaf"],
+    "aka": ["fruited malt loaf"],
     "k": 295,
     "p": 7.8,
     "c": 64.9,
@@ -4223,7 +4221,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Sugar-coated chocolate sweets",
-    "aka": ["smarties", "m&ms", "chocolate buttons coated"],
+    "aka": ["chocolate buttons coated"],
     "k": 456,
     "p": 5.4,
     "c": 73.9,
@@ -4277,7 +4275,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Choc ice",
-    "aka": ["ice cream bar", "magnum"],
+    "aka": ["ice cream bar"],
     "k": 336,
     "p": 3.9,
     "c": 34.9,
@@ -4690,32 +4688,46 @@ const BASE: Food[] = [
     }
   },
   {
-    "n": "Lager",
-    "aka": ["beer", "pint of lager", "pint"],
-    "k": 24,
-    "p": 0.3,
-    "c": 0.0,
+    "n": "Carling Original Lager",
+    "aka": ["lager", "beer", "pint of lager", "pint", "carling"],
+    "k": 32,
+    "p": 0.2,
+    "c": 2.4,
     "f": 0.0,
     "g": 568,
     "ml": true,
     "cat": "drinks",
-    "src": "cofid:17-749"
+    "src": "carling-uk",
+    "ref": {
+      "g": 100,
+      "k": 32,
+      "p": 0.2,
+      "c": 2.4,
+      "f": 0
+    }
   },
   {
-    "n": "Lager, premium (about 5%)",
-    "aka": ["premium lager"],
-    "k": 29,
-    "p": 0.3,
-    "c": 0.0,
+    "n": "Stella Artois Lager (4.6%)",
+    "aka": ["stella", "stella artois", "premium lager"],
+    "k": 39,
+    "p": 0.4,
+    "c": 3.2,
     "f": 0.0,
     "g": 568,
     "ml": true,
     "cat": "drinks",
-    "src": "cofid:17-751"
+    "src": "stella-uk",
+    "ref": {
+      "g": 100,
+      "k": 39,
+      "p": 0.4,
+      "c": 3.2,
+      "f": 0
+    }
   },
   {
     "n": "Bitter (ale)",
-    "aka": ["ale", "real ale", "pint of bitter", "pale ale"],
+    "aka": ["ale", "real ale", "pint of bitter"],
     "k": 30,
     "p": 0.3,
     "c": 2.2,
@@ -4726,8 +4738,8 @@ const BASE: Food[] = [
     "src": "cofid:17-506"
   },
   {
-    "n": "Stout (Guinness)",
-    "aka": ["guinness", "stout", "porter"],
+    "n": "Stout",
+    "aka": ["porter"],
     "k": 37,
     "p": 0.4,
     "c": 3.2,
@@ -4833,20 +4845,8 @@ const BASE: Food[] = [
     "src": "cofid:17-846"
   },
   {
-    "n": "Lager, alcohol-free",
-    "aka": ["alcohol free beer", "0% beer", "non alcoholic beer"],
-    "k": 7,
-    "p": 0.4,
-    "c": 1.5,
-    "f": 0.0,
-    "g": 330,
-    "ml": true,
-    "cat": "drinks",
-    "src": "cofid:17-212"
-  },
-  {
     "n": "Cream liqueur",
-    "aka": ["baileys", "irish cream"],
+    "aka": ["irish cream"],
     "k": 305,
     "p": 3.0,
     "c": 21.8,

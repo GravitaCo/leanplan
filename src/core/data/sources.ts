@@ -66,6 +66,10 @@ export const SOURCES: Record<string, Source> = {
   // fetched 30 Nov 2026. Pack labels, so no menu margin.
   'bluedragon-uk': { label: 'Blue Dragon UK, Nov 2026', url: 'https://www.bluedragon.co.uk/products/oyster-sauce' },
   'auntbessies-uk': { label: 'Aunt Bessie’s UK product pages, Nov 2026', url: 'https://www.auntbessies.co.uk/ranges/yorkshire-puddings' },
+  // Beer: CoFID's lager rows leave out the dextrin carbohydrate (about 25% low against UK labels;
+  // nutrition-accuracy, Nov 2026), so lager comes from the brands' UK product specifications.
+  'carling-uk': { label: 'Carling Original 4% product specification, Sep 2022 (via One Stop)', url: 'https://www.onestop.co.uk/wp-content/uploads/Carling-Original-Lager-Beer-4-x-568ml-376364.pdf' },
+  'stella-uk': { label: 'Stella Artois 4.6% product specification, Sep 2022 (via One Stop)', url: 'https://www.onestop.co.uk/wp-content/uploads/Stella-Artois-Belgium-Premium-Lager-4-x-568ml-400989.pdf' },
   // Tilo's shared product list (docs/migrations/2026-10-10-shared-products.sql): a pack label read
   // by another Tilo user's label photo, saved as `<key>:<barcode>` with the tier it had when saved.
   // Here `err` is the tier's EXTRA margin, added on top of the capture margin and the label margin

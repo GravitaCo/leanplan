@@ -4,8 +4,8 @@ Everyday UK foods people log that the built-in database did not have, checked on
 
 ## Counts
 
-- 470 everyday foods checked; before this batch, plain searches for most of them returned nothing or only a chain's item.
-- **156 added in batch 1** (all from CoFID, `src: 'cofid:<code>'`, values exactly as CoFID gives them; audit in `food-audit-2026-11-everyday.json`, Lager in `food-audit-2026-09.json`).
+- 470 everyday foods checked (the two lagers, sourced from brand labels, are listed under Drinks); before this batch, plain searches for most of them returned nothing or only a chain's item.
+- **155 added in batch 1**: 153 from CoFID (`src: 'cofid:<code>'`, values exactly as CoFID gives them) and two lagers from the brands' UK specifications (CoFID's lager reads about 25% low). Audit: `food-audit-2026-11-everyday.json`.
 - 276 more that CoFID covers, for later batches.
 - 15 were already in the database (a takeaway or curry-house entry on the same CoFID row), so not added again; 6 of them need an alias to be found. See "Search gaps".
 - 23 have no CoFID row: they need the brand's UK figures or a pack label (or USDA as a last resort).
@@ -32,7 +32,7 @@ Within each group: very common first, then common, then occasional; within a lev
 | Very common | Honey nut cornflakes | "crunchy nut" | 11-746 Breakfast cereal, cornflakes, crunchy / honey nut coated, fortified | Batch 1 (added) |
 | Very common | Malted wheat squares | "shreddies" | 11-761 Breakfast cereal, malted wheat, fortified | Batch 1 (added) |
 | Very common | Crisped rice cereal, chocolate | "coco pops" | 11-753 Breakfast cereal, rice, chocolate flavoured, fortified | Batch 1 (added) |
-| Very common | Hot cross bun | "hot cross bun" | 11-1084 Hot cross buns, homemade | Batch 1 (added) |
+| Very common | Hot cross bun, homemade | "hot cross bun" | 11-1084 Hot cross buns, homemade | Batch 1 (added) |
 | Very common | Teacake (currant bun) | "teacake" | 11-1009 Currant buns, retail | Batch 1 (added) |
 | Common | Multigrain hoops | "cheerios" | 11-1019 Breakfast cereal, multigrain hoops, fortified | Batch 1 (added) |
 | Common | Instant porridge, flavoured, made with milk | "porridge pot" | 11-795 Breakfast cereal, Oat, instant, flavoured, unfortified, made up with semi-skimmed milk | Batch 1 (added) |
@@ -209,12 +209,12 @@ Within each group: very common first, then common, then occasional; within a lev
 | Very common | Pork sausage, reduced fat, grilled | "low fat sausage" | 19-511 Sausages, pork, reduced fat, grilled | Batch 1 (added) |
 | Very common | Pork sausage, premium, grilled | "premium sausage" | 19-513 Sausages, premium, grilled | Batch 1 (added) |
 | Very common | Vegetarian sausage, grilled | "veggie sausage" | 15-658 Sausages, vegetarian, baked/grilled | Batch 1 (added) |
-| Very common | Bacon, back, fried | "fried bacon" | 19-498 Bacon rashers, back, dry-fried | Batch 1 (added) |
+| Very common | Bacon, back, dry-fried | "fried bacon" | 19-498 Bacon rashers, back, dry-fried | Batch 1 (added) |
 | Very common | Pork, roast | "roast pork" | 18-517 Pork, leg joint, roasted, lean and fat | Batch 1 (added) |
 | Very common | Lamb, roast | "roast lamb" | 18-480 Lamb, leg, whole, roasted, lean and fat | Batch 1 (added) |
 | Very common | Turkey, roast (meat only) | "roast turkey" | 18-361 Turkey, meat, average, roasted | Batch 1 (added) |
 | Very common | Chicken, roast (meat only) | "roast chicken no skin" | 18-331 Chicken, meat, average, roasted | Batch 1 (added) |
-| Very common | Gammon, roast or boiled joint | "gammon joint" | 19-021 Ham, gammon joint, boiled | Batch 1 (added) |
+| Very common | Gammon joint, boiled | "gammon joint" | 19-021 Ham, gammon joint, boiled | Batch 1 (added) |
 | Very common | Sirloin steak, grilled | "sirloin steak" | 18-071 Beef, sirloin steak, grilled medium-rare, lean and fat | Batch 1 (added) |
 | Very common | Chicken slices (sandwich meat) | "chicken slices" | 19-538 Chicken slices | Batch 1 (added) |
 | Very common | Turkey slices (sandwich meat) | "turkey slices" | 19-543 Turkey slices | Batch 1 (added) |
@@ -430,8 +430,8 @@ Within each group: very common first, then common, then occasional; within a lev
 
 | Rank | Food | Query tested | CoFID row | Status |
 |---|---|---|---|---|
-| Very common | Mars bar (or similar) | "mars bar" | 17-668 Mars bar and own brand equivalents | Batch 1 (added) |
-| Very common | Snickers (or similar) | "snickers" | 17-670 Topic/Snickers and own brand equivalents | Batch 1 (added) |
+| Very common | Chocolate bar, nougat and caramel | "mars bar" | 17-668 Mars bar and own brand equivalents | Batch 1 (added) |
+| Very common | Chocolate bar, peanut, nougat and caramel | "snickers" | 17-670 Topic/Snickers and own brand equivalents | Batch 1 (added) |
 | Common | Sugar-coated chocolate sweets | "smarties" | 17-096 Smartie-type sweets | Batch 1 (added) |
 | Common | Bounty (or similar) | "bounty" | 17-766 Bounty bar and own brand equivalents | Later batch |
 | Common | Milky Way (or similar) | "milky way" | 17-669 Milky Way and own brand equivalents | Later batch |
@@ -518,10 +518,10 @@ Within each group: very common first, then common, then occasional; within a lev
 
 | Rank | Food | Query tested | CoFID row | Status |
 |---|---|---|---|---|
-| Very common | Lager | "lager" | 17-749 Lager, standard | Batch 1 (added) |
-| Very common | Lager, premium (about 5%) | "premium lager" | 17-751 Lager, premium | Batch 1 (added) |
+| Very common | Carling Original Lager | "lager", "beer" | not used: 17-749 leaves out the dextrin carbs (24 vs 32 kcal) | Batch 1 (brand label, `carling-uk`) |
+| Very common | Stella Artois Lager (4.6%) | "premium lager" | not used: 17-751, 29 vs 39 kcal | Batch 1 (brand label, `stella-uk`) |
 | Very common | Bitter (ale) | "bitter" | 17-506 Beer, bitter, average (<4% ABV) | Batch 1 (added) |
-| Very common | Stout (Guinness) | "guinness" | 17-767 Stout, Guinness | Batch 1 (added) |
+| Very common | Stout | "guinness" | 17-767 Stout, Guinness | Batch 1 (added) |
 | Very common | Cider, dry | "cider" | 17-222 Cider, dry | Batch 1 (added) |
 | Very common | Cider, sweet | "sweet cider" | 17-224 Cider, sweet | Batch 1 (added) |
 | Very common | Rosé wine | "rose wine" | 17-754 Wine, rose, medium | Batch 1 (added) |
@@ -530,7 +530,7 @@ Within each group: very common first, then common, then occasional; within a lev
 | Very common | Green tea | "green tea" | 17-171 Tea, green, infusion | Batch 1 (added) |
 | Very common | Herbal tea | "herbal tea" | 17-172 Tea, herbal, infusion | Batch 1 (added) |
 | Very common | Squash, no added sugar, diluted | "no added sugar squash" | 17-846 Fruit juice drink/squash, no sugar added, diluted | Batch 1 (added) |
-| Common | Lager, alcohol-free | "alcohol free beer" | 17-212 Lager, alcohol-free | Batch 1 (added) |
+| Common | Lager, alcohol-free | "alcohol free beer" | 17-212 Lager, alcohol-free (7 kcal) | Held back: likely the same missing-carbohydrate gap as lager; source from a brand label |
 | Common | Cream liqueur | "baileys" | 17-768 Liqueurs, cream | Batch 1 (added) |
 | Common | Bitter, premium (best bitter) | "best bitter" | 17-208 Beer, bitter, best, premium | Later batch |
 | Common | White wine, medium | "medium white wine" | 17-756 Wine, white, medium | Later batch |
@@ -545,7 +545,7 @@ Within each group: very common first, then common, then occasional; within a lev
 | Occasional | Liqueur | "liqueur" | 17-245 Liqueurs, low-medium strength | Later batch |
 | Occasional | Pre-mixed spirit drink | "alcopop" | 17-758 Pre-mixed spirit based drinks | Later batch |
 | Occasional | Cider, strong | "strong cider" | 17-822 Cider, strong | Later batch |
-| Occasional | Lager, extra strong | "strong lager" | 17-676 Lager, extra strong | Later batch |
+| Occasional | Lager, extra strong | "strong lager" | 17-676 Lager, extra strong | Later batch: check against a label first (lager rows read low) |
 | Occasional | Shandy | "shandy" | 17-821 Shandy, bottled or canned | Later batch |
 | Occasional | White wine, sweet | "sweet white wine" | 17-233 Wine, white, sweet | Later batch |
 | Occasional | Cranberry juice drink | "cranberry juice" | 17-744 Cranberry fruit juice drink | Later batch |
@@ -605,6 +605,7 @@ In the database, but a natural phrasing does not find it first (an alias would f
 ## Batch 1 notes
 
 - Values per 100 g exactly as CoFID 2021 (kcal whole, macros to 0.1 g, trace as 0); drinks stored per 100 ml as the existing drinks are. Each food's audit record holds the CoFID row and a serving note; `serving_estimate: true` marks a default portion that is our estimate rather than the same serving as an existing food. Every kcal is within 15% of 4/4/9 of its macros except the alcoholic drinks, where alcohol at 7 kcal/g explains the gap.
-- `cook` (the cooking-fat question) is set only where CoFID cooked the food without fat and people often add some: in batch 1 that is Sirloin steak, grilled. Foods whose CoFID row already includes the fat (fried, roast, stir-fried, homemade dishes) and boiled vegetables are not flagged.
-- Some aliases are brand names for the CoFID type ("frosties", "shreddies", "kitkat", "twix", "pringles", "hula hoops"); aliases are never shown, the visible name stays generic. Where the CoFID row itself names the brand ("Mars bar and own brand equivalents", "Topic/Snickers and own brand equivalents", "Stout, Guinness") the name carries it: "Mars bar (or similar)", "Snickers (or similar)", "Stout (Guinness)". For nutrition-accuracy to confirm.
-- Lager was in the database before Sept 2026 and was removed as unverified; it returns under the same name (names are stable IDs) with the CoFID values its old audit record already cites.
+- `cook` (the cooking-fat question) is set only where CoFID cooked the food without fat and people often add some: in batch 1, Sirloin steak, grilled and Bacon, back, dry-fried. Foods whose CoFID row already includes the fat (fried, roast, stir-fried, homemade dishes) and boiled vegetables are not flagged.
+- Brand names: a brand alias stays only where the brand's current UK label is within about 5% per serving at the default portion, checked and recorded in the audit note: "twix" (493 vs 495 kcal/100 g; default two fingers, 50 g) and "hula hoops" (499 vs 480; default one 24 g bag, 4% low). Every other brand alias was dropped (frosties and shreddies were 7% out, Müller Light's 160 g pot differs from the 125 g default; the rest unverified). CoFID rows named after a brand carry generic names: "Chocolate bar, nougat and caramel" (Mars row; UK label 10% higher), "Chocolate bar, peanut, nougat and caramel" (Snickers row), "Stout" (Guinness row; UK label 6% lower). Brand foods with their own labels (Mars, Snickers, Guinness, Müller Light, Frosties) are candidates for a later batch, named after the brand.
+- Lager: CoFID's lager rows (17-749 standard, 17-751 premium) leave out the dextrin carbohydrate and read about 25% low against UK labels, so lager comes from the Carling Original (32 kcal, 2.4 g carbs per 100 ml) and Stella Artois 4.6% (39 kcal, 3.2 g) specifications. Carling carries the aliases "lager" and "beer". Bitter was checked against a label (John Smith's Extra Smooth 3.4%: 30 kcal per 100 ml, the same as CoFID) and stays on CoFID.
+- Hot cross bun is CoFID's homemade recipe (11-1084, the only row), and its name says so.
