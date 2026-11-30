@@ -56,7 +56,7 @@ import { scaleFood, recipeTotals, amountText, roundAmount } from '@/core/domain/
 import { buildLogged, findWeightAim, findWeightStep, fmtClock, lastTime, later, parseRx, plannedSets, readyToStepUp, restFor, restHint, rirFor, sameRange, setCount, setsLine, SHORTER_RIR, slotsOf, splitLogged, stintMins, swapInto, targetFor, USUAL_RIR, warmupSlot } from '@/core/domain/guided'
 import { plannedOn, swapDays, weekWarnings } from '@/core/domain/week'
 import { loadStateFrom } from '@/data/persistence'
-import { checkDigitOk, classifyProduct, confirmLiveRead, draftFromOff, expandUpcE, findByBarcode, foodFromConfirmed, guessCategory, isPer100ml, normalizeBarcode, productName, checkLabel, servingNotes, isMealProduct, isVagueName, servingIsWholePack, packFromQuantity, multipackUnit, isUsLabel, staleYear, linkableFood, MAX_NAME, OFF_FIELDS, NO_SERVING_NOTE, PREPARED_NOTE, SQUASH_NOTE, isRehydrated, preparedNow, scanDoubt, saltSodiumNote, saltText, type LabelValues, type OffProduct, type ScanDraft } from '@/core/domain/barcode'
+import { checkDigitOk, classifyProduct, confirmLiveRead, draftFromOff, expandUpcE, findByBarcode, foodFromConfirmed, guessCategory, isPer100ml, normalizeBarcode, productName, checkLabel, servingNotes, isMealProduct, isVagueName, servingIsWholePack, packFromQuantity, multipackUnit, isUsLabel, staleYear, linkableFood, MAX_NAME, OFF_FIELDS, NO_SERVING_NOTE, PREPARED_NOTE, SQUASH_NOTE, isRehydrated, preparedNow, preparedName, PREPARED_SUFFIX, scanDoubt, saltSodiumNote, saltText, type LabelValues, type OffProduct, type ScanDraft } from '@/core/domain/barcode'
 import { lookupProduct } from '@/data/products'
 import { cellId, draftFromLabel, emptyLabelDraft, frontName, labelIssues, parseCell, parseServing, servingRef, suggestFix, textsFromRead, validateLabelRead, variants, SERVING_NEEDED, SERVING_OTHER_BASIS, LABEL_PREPARED_NOTE, LABEL_PREPARED_SERVING_NOTE, packFromNet, type LabelRead } from '@/core/domain/label'
 import { scaleFood as scaleFoodRef } from '@/core/domain/nutrition'
@@ -2214,6 +2214,13 @@ function offRecordsAudit(): void {
     )
   }
 
+  // ", prepared" on the default name while the figures still look prepared (Benn, 30 Nov 2026)
+  checks.push(
+    ['prepared name: Crown Field defaults to "Crown Field Instant Oats, prepared" (the name itself unchanged)', crown.name === 'Crown Field Instant Oats' && crown.preparedName === 'Crown Field Instant Oats, prepared' && PREPARED_SUFFIX === ', prepared'],
+    ['prepared name: none for figures as sold (Weetabix, Volvic), nor when the name already says prepared or made up', draft('5010029000016').preparedName === undefined && draft('3057640257773').preparedName === undefined && preparedName('Oat pot (made up)', []) === 'Oat pot (made up)' && preparedName('Prepared porridge', []) === 'Prepared porridge' && preparedName('Smash made-up', []) === 'Smash made-up'],
+    ['prepared name: a taken name gets (2); an empty name stays empty; never over the name cap', draftFromOff('4335619182639', recs['4335619182639'], ['crown field instant oats, prepared'], NOW).preparedName === 'Crown Field Instant Oats, prepared (2)' && preparedName(' ', []) === '' && preparedName('x'.repeat(MAX_NAME), []).length === MAX_NAME],
+  )
+
   // the audit's sample (§3) and the controls: what each record now does
   const AUDIT = ['0634158938702', '4088600025513', '4335619182639', '5000118203497', '5000118203541', '5000118203664', '5000147030125', '5000157062673', '5000157074829', '5000175409078', '5000354917431', '5000354919527', '5010029000016', '5052910410306', '5053947691140', '5054781507857', '5054781507871', '5056555203347', '5057172484461', '5059319033501', '5060146373074', '5060430292784', '8722700153276', '8801043031011']
   const consistentNow = Object.keys(recs).filter((c) => consistent(draft(c))).sort()
@@ -2284,6 +2291,7 @@ function offRecordsAudit(): void {
   checks.push(
     ['label read (Crown Field): prepared, the serving-filled note, serving 168 g prepared, pack 50 g from the net weight', ld.prepared === true && hasNote(ld, LABEL_PREPARED_SERVING_NOTE, 'k') && ld.serving.cook === 168 && ld.pack === 50],
     ['label read (Crown Field): the columns agree, and one pot logs 188 kcal from the per-pot line', !lr.issues.length && lref?.k === 188 && lentry.k === 188],
+    ['label read (Crown Field): the prepared name too, from the front of pack', ld.preparedName === `${ld.baseName}${PREPARED_SUFFIX}` && !!ld.baseName],
     ['label read (Crown Field): still prepared at Save, but the pot reproduces the printed line (ref), so not in doubt', scanDoubt(ld, { k: ld.values.k, kind: ld.kind, g: 168, servingTouched: false }) === 'prepared' && foodFromConfirmed({ barcode: ld.barcode, name: ld.name, values: ld.values, ml: false, kind: ld.kind, g: 168, source: 'label', ref: lref, doubt: 'prepared' }).doubt === undefined],
     ['label read: prepared with no serving read: the note asks for the prepared weight, no "No serving size" note too', hasNote(noServ, LABEL_PREPARED_NOTE, 'k') && !hasNote(noServ, NO_SERVING_NOTE) && noServ.serving.cook === undefined],
     ['label read: a portion column on the other basis is not paired, the serving is Needed with the note (as sold: without the water or milk)', mixed.serving.cook === undefined && hasNote(mixed, SERVING_OTHER_BASIS.replace(/\.$/, ', without the water or milk.'), 'serving') && !Object.keys(mixed.label!.texts.serving).length],

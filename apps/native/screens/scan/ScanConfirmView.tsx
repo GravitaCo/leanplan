@@ -98,7 +98,8 @@ export function ScanConfirmView({ draft, onBack, onClose, animate = true, onSave
   const [kind, setKind] = useState<FoodKind>(draft.kind)
   const [ml, setMl] = useState(draft.ml)
   const [showUnit, setShowUnit] = useState(draft.liquid || draft.ml)
-  const [name, setName] = useState(draft.name)
+  // the name as typed; until it's typed, the default (draft.preparedName while the figures still look prepared)
+  const [typedName, setTypedName] = useState<string | null>(null)
   const [serving, setServing] = useState(draft.serving[draft.kind] != null ? String(draft.serving[draft.kind]) : '')
   const [servingTouched, setServingTouched] = useState(false)
   const [text, setText] = useState<Record<LabelField, string>>(() => {
@@ -152,6 +153,9 @@ export function ScanConfirmView({ draft, onBack, onClose, animate = true, onSave
   // a serving note for one reading shows only while that reading is picked
   const kUnchanged = values.k === draft.values.k
   const stillPrepared = preparedNow(draft, values.k)
+  // "…, prepared" on the default name while the figures still look prepared, so it can be told
+  // apart from the food as sold (Benn, 30 Nov 2026); a typed name is the user's own
+  const name = typedName ?? (stillPrepared && draft.preparedName ? draft.preparedName : draft.name)
   const productNotes = draft.notes.filter((n) => (!n.onlyFor || n.onlyFor === kind)
     && (n.keep ? stillPrepared : n.field === 'serving' ? !servingTouched : n.field === 'k' || n.field === 'name' ? kUnchanged : untouched(n.field)))
   const checked = checkLabel(values, { ml, name, usLabel: draft.usLabel, serving: g, salty: draft.salty })
@@ -172,7 +176,7 @@ export function ScanConfirmView({ draft, onBack, onClose, animate = true, onSave
     ...problems.filter((p) => p.kind === 'odd').map((p) => p.msg),
     ...(live?.issues || []).filter((i) => !oneRow(i)).map((i) => i.msg),
   ])]
-  const vague = draft.vague && name === draft.name
+  const vague = draft.vague && typedName === null
   // prepared figures aren't called consistent: they can hang together and still not be the food as sold
   const allGood = !problems.length && !labelHard.length && !(live?.issues.length) && !lowConf.size && !stillPrepared
 
@@ -269,7 +273,7 @@ export function ScanConfirmView({ draft, onBack, onClose, animate = true, onSave
       <Foot>{kind === 'eat' ? CONFIRM.eatNote : CONFIRM.cookNote}</Foot>
 
       <List style={{ marginTop: 12 }}>
-        <FRow label={CONFIRM.name} value={name} onChangeText={setName} placeholder={CONFIRM.needed} need={!name.trim()}
+        <FRow label={CONFIRM.name} value={name} onChangeText={setTypedName} placeholder={CONFIRM.needed} need={!name.trim()}
           flag={vague ? CONFIRM.addFlavour : undefined} autoFocus={!!draft.vague} />
         <FRow label={CONFIRM.serving} value={serving} onChangeText={(v) => { setServing(v); setServingTouched(true) }} unit={unit} placeholder={CONFIRM.servingPh}
           need={!(g > 0)} keyboardType="decimal-pad"

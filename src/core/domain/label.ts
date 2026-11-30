@@ -14,7 +14,7 @@
  *
  * No DOM, no network, so a native build (on-device text recognition) can reuse it unchanged.
  */
-import { checkLabel, NO_SERVING_NOTE, packFromQuantity, servingOverPackNote, uniqueName, type FoodKind, type LabelField, type LabelProblem, type LabelValues, type ScanDraft } from './barcode'
+import { checkLabel, NO_SERVING_NOTE, packFromQuantity, preparedName, servingOverPackNote, uniqueName, type FoodKind, type LabelField, type LabelProblem, type LabelValues, type ScanDraft } from './barcode'
 import { frontName, parseCell, parseNet, parseServing, type Col, type Parsed } from '../../../supabase/functions/_shared/label-parse'
 import { LABEL_ROWS, type LabelRead, type LabelRowKey } from '../../../supabase/functions/_shared/label-read'
 
@@ -373,6 +373,7 @@ export function textsFromRead(read: LabelRead, ml: boolean): LabelTexts {
  */
 export function draftFromLabel(read: LabelRead, opts: { barcode?: string; base?: ScanDraft; taken: Iterable<string> }): ScanDraft {
   const { base } = opts
+  const taken = [...opts.taken]
   const ml = read.basis === '100ml' ? true : read.basis === '100g' ? false : !!base?.ml
   const texts = textsFromRead(read, ml)
   // a portion column on the other basis from the per-100 one (as sold beside prepared): the two can't
@@ -423,7 +424,7 @@ export function draftFromLabel(read: LabelRead, opts: { barcode?: string; base?:
   else if (prepared) notes.push(...base!.notes.filter((n) => n.keep))
   return {
     barcode: opts.barcode ?? base?.barcode ?? '',
-    name: baseName ? uniqueName(baseName, opts.taken) : '',
+    name: baseName ? uniqueName(baseName, taken) : '',
     baseName,
     values,
     kcalFromKj: false,
@@ -441,6 +442,7 @@ export function draftFromLabel(read: LabelRead, opts: { barcode?: string; base?:
     usLabel: false,
     source: 'label',
     ...(labelSays ? { prepared: true, preparedWhy: 'label' as const } : prepared ? { prepared: true, preparedWhy: base!.preparedWhy, preparedBelow: base!.preparedBelow } : {}),
+    ...(prepared && baseName ? { preparedName: preparedName(baseName, taken) } : {}),
     label: { texts, suggestion: suggestFix(texts, lowConf), lowConf, marks, nameFromFront: !!fromFront },
   }
 }

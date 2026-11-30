@@ -192,6 +192,8 @@ export interface ScanDraft {
   preparedBelow?: number
   /** sauces, stock, gravy, condiments, seasonings: high salt is usual, not questioned */
   salty?: boolean
+  /** with `prepared`: the default name while the figures still look prepared (preparedName) */
+  preparedName?: string
 }
 
 const KJ_PER_KCAL = 4.184
@@ -403,6 +405,20 @@ export function uniqueName(name: string, taken: Iterable<string>): string {
   for (let i = 2; ; i++) if (!set.has(`${name} (${i})`.toLowerCase())) return `${name} (${i})`
 }
 
+/** Ending of a scanned food's default name while its figures still look prepared (Benn, 30 Nov 2026). */
+export const PREPARED_SUFFIX = ', prepared'
+
+/**
+ * The default name for a scanned food saved with figures that still look prepared (preparedNow):
+ * "Crown Field Instant Oats, prepared", so it can be told apart from the food as sold. Unchanged when
+ * the name already says prepared or made up. New saves only: a saved food is never renamed (names are IDs).
+ */
+export function preparedName(base: string, taken: Iterable<string>): string {
+  const n = base.trim()
+  if (!n || /\b(prepared|made[\s-]?up|reconstituted)\b/i.test(n)) return n
+  return uniqueName(n.slice(0, MAX_NAME - PREPARED_SUFFIX.length).trim() + PREPARED_SUFFIX, taken)
+}
+
 /** A sensible default serving in g or ml: 0 < x ≤ 5 kg, else undefined. */
 const serving = (v: unknown) => { const n = num(v); return n && n > 0 && n <= 5000 ? Math.round(n) : undefined }
 
@@ -587,7 +603,8 @@ export function sanitizeOff(raw: unknown): OffProduct {
 }
 
 /** The confirm view's starting point for an OFF product. `taken` = every food name the user can see. */
-export function draftFromOff(barcode: string, raw: unknown, taken: Iterable<string>, now = Date.now()): ScanDraft {
+export function draftFromOff(barcode: string, raw: unknown, takenNames: Iterable<string>, now = Date.now()): ScanDraft {
+  const taken = [...takenNames]
   const p = sanitizeOff(raw)
   const { values, kcalFromKj } = offValues(p.nutriments)
   const baseName = productName(p).slice(0, MAX_NAME).trim()
@@ -661,6 +678,7 @@ export function draftFromOff(barcode: string, raw: unknown, taken: Iterable<stri
     ...(why ? { preparedWhy: why } : {}),
     ...(prepared ? { prepared: true } : {}),
     ...(prepared && isRehydrated(p) ? { preparedBelow: PREPARED_KCAL_MAX } : {}),
+    ...(prepared && baseName ? { preparedName: preparedName(baseName, taken) } : {}),
     ...(salty ? { salty: true } : {}),
     liquid,
     vague: isVagueName(p),
