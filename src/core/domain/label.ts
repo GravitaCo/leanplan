@@ -448,7 +448,7 @@ export function draftFromLabel(read: LabelRead, opts: { barcode?: string; base?:
 export const SERVING_NEEDED = 'The label has a per-serving column, but its serving size couldn’t be read. Add it from the pack.'
 /** The label's per-serving column and its per-100 column aren't on the same basis (as sold, prepared).
  *  `asSold`: the per-100 column is for it as sold, so the serving to add is without the water or milk. */
-export const SERVING_OTHER_BASIS = 'The label’s per-serving and per-100 figures don’t match up (one is for the food prepared or with milk), so the serving isn’t used. Add the serving size from the pack.'
+export const SERVING_OTHER_BASIS = 'The label’s per-serving and per-100 figures don’t match up (one includes added water or milk), so the serving isn’t used. Add the serving size from the pack.'
 export const servingOtherBasis = (asSold: boolean) =>
   asSold ? SERVING_OTHER_BASIS.replace(/\.$/, ', without the water or milk.') : SERVING_OTHER_BASIS
 /** The label itself says its figures are for the food prepared (the ** column), with no serving read. */

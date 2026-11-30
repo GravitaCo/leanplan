@@ -411,17 +411,17 @@ const serving = (v: unknown) => { const n = num(v); return n && n > 0 && n <= 50
 /** The note when there's no serving Tilo can stand behind: the user gives it from the pack. */
 export const NO_SERVING_NOTE = 'No serving size is listed for this pack. Check the pack for one.'
 /** The figures look like the food prepared (with water or milk), not as sold. */
-export const PREPARED_NOTE = 'These figures look like they’re for the food prepared with water or milk, not as sold. If your label says so too, enter the prepared weight as the serving, not the dry weight. If it gives them as sold, use those, and the serving is the dry weight.'
+export const PREPARED_NOTE = 'These figures look like they’re for the food prepared with water or milk. If your label gives figures as sold, use those with the dry weight. If not, use the prepared weight as the serving.'
 /** Open Food Facts holds only the prepared figures; its as-sold fields are empty. */
-export const preparedOnlyNote = (u: string) => `Open Food Facts only has figures for this prepared. If your label has a per 100 ${u} column as sold, copy that.`
+export const preparedOnlyNote = (u: string) => `Open Food Facts only has figures for this once it’s prepared. If your label has a per 100 ${u} column as sold, copy that in.`
 /** Squash and cordial: OFF can't say whether the figures are for it undiluted or diluted. */
-export const SQUASH_NOTE = 'Squash figures can be for it undiluted or diluted. Check which your pack gives.'
+export const SQUASH_NOTE = 'These figures could be for the squash undiluted or diluted. Check which your pack gives.'
 /** `prepared`: only for food made up with water or milk; a serving copied from a bigger pack is the usual cause otherwise. */
 export const servingOverPackNote = (s: number, pack: number, u: string, prepared = false) =>
   `The serving (${s} ${u}) is bigger than the pack (${pack} ${u})${prepared ? ', so it may be the prepared weight' : ''}. Check the serving size on the pack.`
 export const servingInMlNote = 'Open Food Facts gives the serving in ml, but these figures are per 100 g. Check the serving size on the pack.'
 export const bareServingNote = (s: number) => `Open Food Facts gives the serving as “${s}” with no unit. Check it’s ${s} g on the pack.`
-export const wholePackNote = (n: number, u: string) => `Open Food Facts lists no serving, so this is the whole pack (${n} ${u}). Check the pack.`
+export const wholePackNote = (n: number, u: string) => `Open Food Facts lists no serving, so the serving is set to the whole pack (${n} ${u}). Change it if you had a different amount.`
 
 /**
  * Below this many kcal per 100 g, a product that's sold dry and prepared with water or milk
