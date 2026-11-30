@@ -26,7 +26,7 @@ import {
   manifestMessage, PACK_APP_LEVEL, PACK_FOOD_KEYS, PACK_MAX_BYTES, PACK_SCHEMA, packContent, packFileName, packFood, packSources, packText, parseManifest, parsePack,
   type PackManifest,
 } from '@/core/data/pack'
-import { nameErrors, nameProblems, readNames, readVersions, sortNames, VERSIONS_FILE, writeNames, writeVersions, type VersionRow } from './food-ledger'
+import { mainNames, nameErrors, nameProblems, readLedger, readVersions, sortNames, VERSIONS_FILE, writeLedger, writeVersions, type VersionRow } from './food-ledger'
 // @ts-expect-error plain JS, no types: the signer runs with node:crypto only (deploy.yml `sign` job)
 import { manifestMessage as signerMessage, publicHex, signManifest, verifyHex } from './food-pack-sign.mjs'
 
@@ -160,10 +160,16 @@ function check() {
 
 // ───────────────────────── food:record ─────────────────────────
 function record() {
-  const before = readNames()
-  const { gone, unrecorded } = nameProblems(FOODS, before)
-  if (gone.length) fail(gone.map((n) => `${n}: shipped before but no built-in food has this name or alias (names are IDs: keep it, or put it in the renamed food's alias)`))
-  writeNames(sortNames([...before, ...unrecorded]))
+  const ledger = readLedger()
+  const { gone, unrecorded, revived } = nameProblems(FOODS, ledger)
+  if (revived.length) fail(revived.map((n) => `${n}: retired, so it can't be a food's name or alias again`))
+  // a name that left the data may be dropped only if it never reached main
+  const onMain = gone.length ? mainNames() : null
+  if (gone.length && !onMain) fail([`${gone.length} recorded name(s) left the data (${gone.slice(0, 3).join(', ')}…) and origin/main's ledger can't be read to tell whether they shipped: git fetch origin main, then run this again (or keep them as an alias, or retire them)`])
+  const shipped = gone.filter((n) => onMain!.has(n))
+  if (shipped.length) fail(shipped.map((n) => `${n}: shipped (on main) but no built-in food has this name or alias: keep it, put it in the renamed food's alias, or retire it (retired list, nutrition-accuracy sign-off)`))
+  if (gone.length) console.log(`${gone.length} name(s) that never reached main dropped: ${gone.join(', ')}`)
+  writeLedger({ names: sortNames([...ledger.names.filter((n) => !gone.includes(n)), ...unrecorded]), retired: ledger.retired })
   if (unrecorded.length) console.log(`${unrecorded.length} new name(s) recorded`)
 
   const rows = readVersions()

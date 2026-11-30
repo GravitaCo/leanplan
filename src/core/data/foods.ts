@@ -333,7 +333,6 @@ const BASE: Food[] = [
   },
   {
     "n": "Bacon, back, dry-fried",
-    "alias": ["Bacon, back, fried"],
     "aka": ["fried bacon", "dry fried bacon"],
     "k": 295,
     "p": 24.2,
@@ -390,7 +389,6 @@ const BASE: Food[] = [
   },
   {
     "n": "Gammon joint, boiled",
-    "alias": ["Gammon, roast or boiled joint"],
     "aka": ["gammon", "boiled ham", "gammon joint"],
     "k": 204,
     "p": 23.3,
@@ -1782,7 +1780,6 @@ const BASE: Food[] = [
   },
   {
     "n": "Hot cross bun, homemade",
-    "alias": ["Hot cross bun"],
     "aka": ["hot cross bun", "hot cross buns"],
     "k": 312,
     "p": 7.3,
@@ -4052,7 +4049,6 @@ const BASE: Food[] = [
   },
   {
     "n": "Chocolate bar, nougat and caramel",
-    "alias": ["Mars bar (or similar)"],
     "k": 404,
     "p": 4.1,
     "c": 66.6,
@@ -4063,7 +4059,6 @@ const BASE: Food[] = [
   },
   {
     "n": "Chocolate bar, peanut, nougat and caramel",
-    "alias": ["Snickers (or similar)"],
     "k": 479,
     "p": 7.5,
     "c": 52.1,
@@ -4694,7 +4689,6 @@ const BASE: Food[] = [
   },
   {
     "n": "Carling Original Lager",
-    "alias": ["Lager"],
     "aka": ["lager", "beer", "pint of lager", "pint", "carling"],
     "k": 32.04,
     "p": 0.19,
@@ -4714,7 +4708,6 @@ const BASE: Food[] = [
   },
   {
     "n": "Stella Artois Lager (4.6%)",
-    "alias": ["Lager, premium (about 5%)"],
     "aka": ["stella", "stella artois", "premium lager"],
     "k": 39.44,
     "p": 0.35,
@@ -4746,7 +4739,6 @@ const BASE: Food[] = [
   },
   {
     "n": "Heineken 0.0 Alcohol-free Lager",
-    "alias": ["Lager, alcohol-free"],
     "aka": ["alcohol free beer", "0.0", "alcohol-free lager", "alcohol free lager", "heineken 0.0", "heineken zero", "non alcoholic beer", "non-alcoholic beer", "0% beer"],
     "k": 21,
     "p": 0.0,
@@ -4766,7 +4758,6 @@ const BASE: Food[] = [
   },
   {
     "n": "Stout",
-    "alias": ["Stout (Guinness)"],
     "aka": ["porter"],
     "k": 37,
     "p": 0.4,

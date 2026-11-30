@@ -54,7 +54,8 @@ export interface Food {
   /** custom foods only: ids of the user's other saved foods they said are different ("They're
    *  different", board dup-4), so the "look the same" hint never pairs them again */
   notSame?: string[]
-  /** custom foods only: names this food had before, or of foods merged into it (boards dup-1,
+  /** names this food had before (a built-in food renamed, docs/data/food-names.json), or for a custom
+   *  food also of foods merged into it (boards dup-1,
    *  dup-4). Logs under those names count as this food; days are never rewritten */
   alias?: string[]
   /** custom foods only: saved from a scan (barcode or label photo) while a flag on the confirm view
