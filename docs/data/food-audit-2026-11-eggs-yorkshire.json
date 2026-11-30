@@ -57,7 +57,7 @@
     },
     "status": "new",
     "serving_g": 86,
-    "note": "Calculated by CoFID from raw egg: water loss only, no added fat (fat:protein the same as raw egg), so flagged cook for the cooking-fat question. Default 90 g = two 50 g eggs after cooking (100 g x 131/152 kcal). Default 86 g = two 50 g eggs scrambled (100 g x 131/152 by energy; 100 x 12.6/14.6 by protein), so two eggs log the same as two \"Egg, whole\" (nutrition-accuracy, 30 Nov 2026)."
+    "note": "Calculated by CoFID from raw egg: water loss only, no added fat (fat:protein the same as raw egg), so flagged cook for the cooking-fat question. Default 86 g = two 50 g eggs scrambled (100 g x 131/152 by energy; 100 x 12.6/14.6 by protein), so two eggs log the same as two \"Egg, whole\" (nutrition-accuracy, 30 Nov 2026)."
   },
   {
     "n": "Omelette, plain",
