@@ -1,7 +1,8 @@
 # Food data pack: food updates without a new app build
 
 **Status:** Phases 1–3 built (30 Nov 2026, branch `claude/workout-calories-food-db-wq53l6`); the app refuses all
-packs until Benn sets the signing key (`docs/food-pack-signing.md`). Phase 4 not started. **Owners:** `nutrition-db` (data), `security-data` (format, signing),
+packs until Benn sets the signing key (`docs/food-pack-signing.md`). Phase 4 built: `chain-check.yml` fetches only the
+chains whose terms were checked and allow it (Nando's for now) and watches four more; per-chain record in `docs/data/chain-check.md`. **Owners:** `nutrition-db` (data), `security-data` (format, signing),
 `compliance` (register, policy). Builds on `food-data-offline.md` §3 (packs designed, not built).
 
 **Problem.** The native app (`apps/native`, Expo SDK 58) bundles every food from `src/core/data` at build time and
@@ -75,7 +76,8 @@ hides them now.
 
 ## 3. Weekly chain checks
 
-- `.github/workflows/chain-check.yml`, weekly or by hand.
+- `.github/workflows/chain-check.yml`, weekly or by hand. Built: `scripts/import/fetch/` (`fetch_<chain>.py`, `watch.py`,
+  `chain_check.py`); which chains it fetches, and why the others are skipped: `docs/data/chain-check.md`.
 - The importers read saved files, so each chain needs a small `fetch_<chain>.py`. Stable feeds (auto-fetch):
   Popeyes, Burger King (Sanity), Nando's, Pret, Slim's, Toby, Caffè Nero. Changing PDF links or sites that block us
   (Greggs, Starbucks, Chopstix, KFC, Pizza Hut, PizzaExpress, Costa): hash the nutrition page or its PDF links and
