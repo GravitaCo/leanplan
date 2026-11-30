@@ -18,7 +18,7 @@ background and swaps it in atomically. The copy bundled in the app is always the
 **Format.** `scripts/build-food-pack.ts` (esbuild, like `check-foods`) imports `FOODS` and `SOURCES` and writes:
 - `packs/foods-<sha256>.json`: `{schema: 1, version: <int>, created, count, sources, foods}`. The name includes the
   hash, so a published file never changes.
-- `packs/manifest.json`: `{schema, version, url, sha256, bytes, minApp, sig, revoked: [], disable: false}`.
+- `packs/manifest.json`: `{schema, seq, version, url, sha256, bytes, minApp, sig, revoked: [], disable: false}`.
 
 `version` is one integer that only goes up, kept in `src/core/data/packVersion.ts`; the app build records the same
 number for its bundled copy. The app accepts a pack only when `schema <= SUPPORTED_SCHEMA` and
@@ -111,6 +111,12 @@ and an App Store privacy label check, all in the same change.
   line in the privacy policy; `compliance` sign-off.
 - Hash-named pack files never change; the manifest is re-checked with ETags.
 - Hash plus signature; 5 MB size cap; the app never runs anything from the pack (JSON only, schema-validated).
+- Replay: the manifest carries a signed `seq` (`PACK_MANIFEST_SEQ`) that goes up with every manifest change; phones ignore
+  any manifest below the highest seq seen and keep the union of every revoked list (security-data review, 30 Nov 2026).
+- Signing runs in its own deploy job, `sign` (environment `food-pack`), with no dependency install or build; the build job
+  passes it the pack and an unsigned manifest. See `docs/food-pack-signing.md`.
+- Limits: a hosting takeover can't forge a manifest, but can freeze an old one (phones miss later revokes), and could use
+  per-device ETags to recognise phones (`docs/food-pack-signing.md`, Known limits).
 - The signing key sits in a GitHub environment limited to `main`, with documented rotation (the app accepts two
   public keys).
 - `nutrition-db` checks each chain's terms and robots.txt before automating it.

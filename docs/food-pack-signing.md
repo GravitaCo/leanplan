@@ -6,8 +6,16 @@ The **private** key exists in one place only: the GitHub Actions secret `FOOD_PA
 `food-pack` environment, which only `main` can use. It is never committed, pasted into a chat, an
 issue, an email or a note.
 
+Only deploy.yml's `sign` job sees the secret. That job installs no dependencies and runs no build:
+`scripts/food-pack-sign.mjs` uses `node:crypto` only. The unprivileged `build` job (which runs
+`npm ci`, the tests and the build) writes the pack and an unsigned manifest and hands them over as an
+artifact; the signer checks them against the checked-out `packVersion.ts` and `pack.ts` (version, seq,
+revoked list, kill switch, schema) and the pack's size and hash, signs, and fails if the key doesn't
+match `packKeys.ts`. With no secret it removes `/packs/` and the site still deploys.
+
 Until the placeholder in `packKeys.ts` is replaced, every app refuses every pack and keeps the foods it
 was built with. Until the secret is set, `deploy.yml` publishes no pack (it warns and carries on).
+Never set the secret as a repository secret: only in the `food-pack` environment.
 
 ## Set it up (once)
 
@@ -24,9 +32,9 @@ was built with. Until the secret is set, `deploy.yml` publishes no pack (it warn
    `src/core/data/packKeys.ts` with the **public** key from step 1. It is public by design; commit it
    like any change (`ship-critic`, then merge). Phones trust packs from the next store build that
    carries it.
-6. **Check the first deploy.** The *Food data pack* step in the Deploy workflow says
-   `wrote _site/packs/foods-….json … (signed)`, and `https://app.tilo.fit/packs/manifest.json` shows
-   the version. If it fails with "doesn't match any public key", the secret and `packKeys.ts` are from
+6. **Check the first deploy.** The *Sign the food pack manifest* step in the Deploy workflow's `sign`
+   job says `signed manifest: pack v…, seq …`, and `https://app.tilo.fit/packs/manifest.json` shows
+   the version and seq. If it fails with "doesn't match any public key", the secret and `packKeys.ts` are from
    different key pairs: repeat from step 1.
 
 ## Rotate it
@@ -42,11 +50,27 @@ from app.tilo.fit.
 
 ## Kill switch and revoking a version
 
-Both are in `src/core/data/packVersion.ts` and travel in the signed manifest on the next deploy:
+Both are in `src/core/data/packVersion.ts` and travel in the signed manifest on the next deploy. After
+changing either, run `npm run food:record`: it bumps `PACK_MANIFEST_SEQ`, and `check:pack` fails until
+it has. Phones ignore any manifest whose seq is below the highest they've seen, so an old signed
+manifest can't be replayed to undo a revoke or switch the kill switch off.
 
 - `REVOKED_PACK_VERSIONS`: versions no phone may use; a phone holding one goes back to its previous
-  pack or its bundled foods. Then fix the data and `npm run food:record` to publish a higher version.
+  pack or its bundled foods. Phones keep every revoked version they've seen, and an entry is never
+  removed. Then fix the data and `npm run food:record` to publish a higher version.
 - `PACKS_DISABLED = true`: every phone goes back to its bundled foods and downloads nothing until it's
-  `false` again.
+  `false` again (with a higher seq).
 
 Phones check at most once a day, when the app is opened or comes back to the foreground.
+
+## Known limits
+
+- **A frozen manifest blocks revocations.** Someone who controls the hosting (a Pages or DNS takeover
+  of app.tilo.fit) can't forge a manifest without the key, but can keep serving an old signed one, or
+  none. Phones then never hear of a later revoke or kill switch; they ignore anything older than what
+  they've already seen, but can't tell they're missing something newer. A store build with new
+  bundled data (and, if needed, a rotated key) is the fallback.
+- **ETags could track devices after a hosting takeover.** Each phone sends back the manifest's ETag
+  (`If-None-Match`). GitHub Pages gives every phone the same ETag, but a host under someone else's
+  control could hand out a unique ETag per phone and recognise it on later checks. The request carries
+  no account, cookie or device ID; compliance is adding this to the register.
