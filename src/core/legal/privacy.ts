@@ -203,7 +203,14 @@ export function privacyPolicy({ onboarding = false, mind = false, suppNames = fa
         p: [`We use a small number of service providers who process data for us, on our instructions:`],
         ul: [
           `Supabase: the app's database, sign-in, account emails and reminder service. Your account data is stored in the AWS eu-west-1 region (Ireland).`,
-          `GitHub Pages: hosts the app's files and sees technical request data.`,
+          // Food data pack (docs/plans/food-data-pack.md, compliance 30 Nov 2026): the iPhone app GETs a
+          // signed pack from app.tilo.fit/packs/ (GitHub Pages) with no auth, cookie, ID or query string,
+          // before sign-in and whatever the health answer. Gated on `native` like every iPhone-app line.
+          native
+            ? `GitHub Pages: hosts the app's files and the food data updates the iPhone app downloads, and sees technical request data. ` +
+              `The iPhone app checks our site (app.tilo.fit) for an update to Tilo's food list about once a day, whether or not you're signed in. ` +
+              `It's the same file for everyone, and the request carries only what any web request does (your IP address, the app and phone type, and the time): no account, device number or anything you logged.`
+            : `GitHub Pages: hosts the app's files and sees technical request data.`,
           `Webflow: hosts the website and stores early access sign-ups. The site is delivered through Cloudflare, which also runs the bot check, and some of Webflow's page code loads from Amazon CloudFront.`,
           `Bunny.net: delivers the exercise demo videos and their preview images, and sees technical request data (such as your IP address and which video or image is requested) when the app shows or plays them.`,
           (native

@@ -52,7 +52,7 @@ app.tilo.fit" was checked on www.tali.fit or app.tali.fit under the name Tali.
 | Pre-consent log already in the account, with no answer yet ("Not now", or not opened since) | None active: kept unused, not read or updated | No Art. 9(2) condition identified. Held unread and unchanged for a fixed 30-day transition so the person can agree or have it deleted (Art. 5(1)(e)); a time-limited risk Benn accepted on 2026-09-28; solicitor's view pending (item 26) | Account tables | Until 30 days after PURGE_FROM (28 Oct 2026) or account creation, whichever is later; then deleted by `purge_unconsented_logs()` (daily pg_cron job `tali-purge-unconsented`, 03:17 UTC). Backups expire on Supabase's cycle (window unknown, item 30) |
 | Unload notes (device only): "On my mind" and "Next step" pairs and an optional "went OK" line, with an id and time (`deviceOnly.unload`, stamped with the device's owner account); the day the low-mood signpost last showed (`deviceOnly.lowMoodShown`, health by inference); reminder delivery events (`deviceOnly.notify (on iPhone, also the extension's app-group list)`: kind, time, shown, opened or closed) and whether "More about sleep" was left open (`deviceOnly.ui`), neither health data | Unload: let the person write down what's on their mind; the marker: show the signpost at most once per 30 days; the log: send a reminder less often when it's ignored | 6(1)(b) for all of it; + 9(2)(a) for the notes and the marker; PECR reg. 6(4)(b) strictly necessary | Device only, inside `leanplan.v1` (never synced, sent to AI, put in a notification or the service worker, or logged); in the JSON export (the whole store, notes, marker and log); a restore merges the backup's notes by id under this device's owner (none while health consent is withdrawn or with no owner recorded, and `unloadImportResult` reports how many it left out and why) and never restores the marker, log or UI state | Notes and marker: until the person deletes a note, health consent is withdrawn (here or pulled from another device), the device's log is removed (sign out and remove, start fresh, keep for another account, account deletion) or browser data is cleared. Notes stamped with another account, or with no owner recorded, are dropped on load; while a "whose data is this?" question is pending they are hidden, not deleted. Caps: 2,000 characters a note, 20 pairs a note, 200 notes; refused past any of them (never pruned). Log and UI state: until the device's log is removed |
 | Onboarding draft (`tali.onboarding`), setup card hidden (`tali.setupCardHidden`), pending under-age deletion (`tali.pendingDelete`: uid, time, tries, next try, stage) | Resume the wizard; remember a choice; finish an under-age deletion offline or after a fresh sign-in | 6(1)(b) (+ 9(2)(a) for the draft's health answers); PECR strictly necessary | Device only (`cookies.ts` lists them) | Draft: until setup finishes, a health withdrawal (here or pulled from another device), remove-this-device, or account deletion. Pending: until the deletion succeeds (or the device's data is cleared) |
-| IP address, user agent, request logs | Deliver the site, security | 6(1)(f) legitimate interests | GitHub Pages, Supabase logs | Provider's log retention |
+| IP address, user agent, request logs | Deliver the site and food updates to the app (from the iPhone app's phase 3 build: a plain GET of `app.tilo.fit/packs/manifest.json` and the hash-named pack, before sign-in and whatever the health answer, with no auth header, cookie, query string or user or device ID; item 50), security | 6(1)(f) legitimate interests | GitHub Pages, Supabase logs | Provider's log retention |
 | Label photos (pack nutrition table, optional front), with the pack's barcode if one was scanned (items 24, 46) | Read the numbers and name the person asks Tilo to read | 6(1)(b) contract (the person asks for the read). The `label-photo` record (`LabelCaptureView` "OK, take a photo") is the notice and the server's gate, not the lawful basis: a pack photo is not health data, and nothing about the person goes with it | Phone → `ai-read-label` (Supabase, eu-west-1) → Anthropic (US). The barcode stops at the function (used only to sign a shareable read, never sent to the model or logged) | Tilo: not stored (memory only; function logs hold counts, sizes and timings). Anthropic: deleted within 30 days of receipt unless kept longer to enforce its usage policy or by law (privacy.claude.com, "How long do you store my organization's data", checked 2026-10-10); no training on Customer Content (Commercial Terms §B). iOS: short-lived files in the app's Caches/TiloCamera (excluded from backups), re-encoded with no metadata before sending, deleted once the read answers, when the screen closes, or at the next launch. A barcode photo is deleted as soon as it's decoded. |
 | `ai_usage` (user id, day, count of label reads) | Daily cap on label reads | 6(1)(b) | `ai_usage` (owner SELECT only; in `USER_TABLES`) | 60 days, then deleted daily by pg_cron (`tali-ai-usage-cleanup`, `docs/migrations/2026-10-10-shared-products.sql` §10), or sooner on account deletion (item 24) |
 | Barcode lookups on the shared list (`lookup_product`, POST body) | Find a product another user added | 6(1)(b) | Supabase, as the signed-in caller | Not stored by Tilo. Platform request logs (no body) on Supabase's retention |
@@ -68,7 +68,7 @@ app.tilo.fit" was checked on www.tali.fit or app.tali.fit under the name Tali.
 | Provider | Role | Location | Action needed |
 |---|---|---|---|
 | Supabase Inc. | Processor: database, auth, edge functions, scheduled jobs (pg_cron) | Project `exvblofwiwbvycomxvmj`, region eu-west-1 (Ireland) | Accept Supabase's DPA (dashboard or supabase.com/legal/dpa); note Supabase is US-based, so check its transfer terms and record them |
-| GitHub Inc. (Pages) | Processor for hosting and request logs | US | Confirm GitHub's DPA covers Pages for your account type; record the transfer mechanism |
+| GitHub Inc. (Pages) | Processor for hosting and request logs: the web app and, once the food data pack ships (item 50), the pack the iPhone app downloads from `app.tilo.fit/packs/`. GitHub Actions also runs the weekly chain check, which fetches public chain nutrition pages and holds no user data | US | Confirm GitHub's DPA covers Pages for your account type; record the transfer mechanism. Also check Pages' terms (item 50(c)) |
 | Webflow Inc. | Processor: website hosting, form submissions | US | Accept Webflow's DPA; record transfer mechanism |
 | Cloudflare Inc. | Processor: delivers the website (as Webflow's CDN), Turnstile | US / global | Covered through Webflow for delivery; Turnstile has its own terms: confirm and record |
 | Bunny.net (BunnyWay d.o.o.) | Processor: exercise demo video CDN (`src/core/data/media.ts`): the videos and their preview images, which load when the app shows an exercise row or entry, not only when a video plays; sees IP addresses. In use (confirmed by Benn, 28 Sept 2026) | BunnyWay d.o.o., Slovenia (EU); global edge network, storage may be outside the EU: confirm in Bunny's DPA and sub-processor list | Accept Bunny's DPA |
@@ -702,6 +702,59 @@ Added 2026-09-28 (onboarding wizard review, before `ONBOARDING_ENABLED` goes on)
     `docs/plans/cycle.md` are provisional, lean towards signposting, and need clinician sign-off
     before beta. Before alpha testers use Cycle: the separate cycle consent and `consents`
     migration, deletion on withdrawal, a privacy-policy Cycle section and the DPIA addendum.
+
+50. Food data pack (2026-11-30, compliance; `docs/plans/food-data-pack.md`, phase 0, approved by
+    Benn the same day). The iPhone app fetches a signed pack of Tilo's built-in food data from
+    GitHub Pages at `app.tilo.fit/packs/`, about once a day, before sign-in and whatever the health
+    answer. Verdict: no new processor, no consent needed, a disclosure line only.
+    (a) Personal data: the pack is the same file for everyone and the request carries no auth
+        header, cookie, query string or user or device ID, so GitHub sees only what any request
+        carries (IP address, user agent with app and OS version, time): row 55, purpose widened to
+        "deliver the site and food updates to the app", basis 6(1)(f). It reveals nothing about what
+        the person eats, so it isn't health data and needs no Art. 9(2)(a) consent. The `ETag` sent
+        back in `If-None-Match` is GitHub's content hash, the same for every install, not an
+        identifier. Conditions that keep it this way (a change to any of them comes back here): no
+        per-user, per-chain or per-diet pack choice or query parameter (that would reveal diet and
+        so health data by inference); no fetch triggered by what the person opens or logs; no
+        analytics or error reporting on the fetch; the host stays our own domain on Pages.
+    (b) Texts: privacy policy, "Who else handles your data", GitHub Pages line (says the iPhone app
+        downloads food updates from our site about once a day, signed in or not, with only what any
+        web request carries); cookie policy, a `food-pack` line for the files kept on the phone (PECR
+        reg. 6 covers any storage on the device, not only cookies; this is strictly necessary for
+        the food search the person uses, reg. 6(4)(b), so no consent). Both are gated on `native`,
+        like every iPhone-app line, so the published texts don't change now; they go live when
+        `native` is turned on, which must happen before any build reaches anyone outside Gravita's
+        core team. If `native` goes on before the phase 3 fetch ships, the line runs ahead of the
+        code: harmless (it only names GitHub, already disclosed), but say so in that change.
+        `updated` is bumped when `native` goes on. No `CONSENT_VERSIONS` bump: nothing consented to
+        changes. The first fetch may happen before the person has opened the policy; the App Store
+        listing links it, which is the usual layered notice (Art. 13, ICO right to be informed
+        guidance). App Store privacy label: data not collected for this request (not linked, not
+        kept by us); confirm with the label check before release.
+    (c) Note, GitHub's terms: Pages' usage limits say Pages "is not intended for or allowed to be
+        used as a free web-hosting service to run your online business ... or providing commercial
+        software as a service (SaaS)" (docs.github.com, GitHub Pages limits, checked 2026-11-30).
+        This already applies to the web app; serving a free app's static data is low-volume
+        (~130 KB, conditional GETs, soft limit 100 GB a month), but if Tilo becomes paid, or the
+        traffic grows, move the packs to Supabase Storage or a CDN under a DPA. Not legal advice.
+    (d) Weekly chain check (GitHub Actions): fetches public nutrition pages; no user data, so not
+        GDPR processing of Tilo users, and PECR doesn't apply (it protects the user's device, not a
+        site we read). What does apply: each site's terms (a clause against automated access binds
+        if the terms are accepted; enforceability of browse-wrap terms is uncertain in English
+        law) and the database right (Copyright and Rights in Databases Regulations 1997, reg. 16,
+        repeated extraction of a substantial part). Facts such as kcal figures aren't protected by
+        copyright, but a chain's nutrition table may be a protected database. The same question
+        already applies to the chain data Tilo imports by hand; automating it doesn't create it,
+        but makes it more visible. Conditions: `nutrition-db` checks each chain's terms and
+        robots.txt before automating it and records the result in the fetcher; skip any chain whose
+        terms forbid automated access or whose robots.txt disallows the path; never get around a
+        block, challenge or rate limit (no browser-spoofing user agent: use an honest one naming
+        the Tilo check, which "generic" in the plan should mean); at most once a week per chain;
+        fetch only the nutrition figures, never reviews or personal data. Ask the solicitor (item 6)
+        about the database right for chain menus as a whole.
+    (e) EAS Update is deferred, so Expo isn't a processor. If it's adopted, it needs its own row
+        (a per-install `eas-client-id` is a device identifier), DPA, transfer mechanism, policy
+        text and label check first (plan §4).
 
 Future changes that need the compliance agent first: any AI feature
 (`docs/plans/ai-platform-plan.md`), analytics or error tracking, email marketing (PECR

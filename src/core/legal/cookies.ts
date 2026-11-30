@@ -47,6 +47,9 @@ export function cookiePolicy({ onboarding = false, mind = false, products = fals
           ...(native
             ? [
                 `tali-push (iPhone app only): your phone's reminder address from Apple (its device token), the account it was saved for and which Apple service it uses, so Tilo can update or remove it. If an earlier sign-in on this phone left an address in that account, it also keeps that account's id and address until Tilo has removed it. Only kept while reminders are on, or until Tilo has removed the address. Never contains anything you logged.`,
+                // the food data pack (docs/plans/food-data-pack.md): files under the app's documents folder,
+                // food-pack/ (current, previous, incoming, and the manifest's ETag). PECR reg. 6(4)(b).
+                `food-pack (iPhone app only): the latest update to Tilo's food list and the one before it, downloaded from our site so food search stays up to date and works with no connection, with a note of which update it is. The same for everyone: nothing about you or what you logged. Replaced when a newer update arrives, and deleted when you delete the app.`,
                 ...(mind
                   ? [`tali-notify (iPhone app only, with a short list the app's notification extension keeps until the app next opens): when a Tilo check-in, wind-down or plan check-in reminder arrived and whether you opened it or swiped it away, so Tilo can send one less often if you don't. No message text and nothing you logged. Never synced. Deleted when you remove this device's log, delete your account or delete the app.`]
                   : []),
