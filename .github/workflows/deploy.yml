@@ -17,9 +17,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # The food pack signing key (FOOD_PACK_SIGNING_KEY) is a secret of this environment, which only
-    # `main` may use (docs/food-pack-signing.md).
-    environment: food-pack
+    # No secrets here: this job installs and runs the whole dependency tree.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,7 +29,7 @@ jobs:
       # maths has no rounding drift (see CLAUDE.md, "Food data & offline").
       - run: npm test
       - run: npm run check:foods
-      # the food pack phones download: re-parsed and re-checked, names ledger, version bumped with the data
+      # the food pack phones download: re-parsed and re-checked, names ledger, version and seq bumped
       - run: npm run check:pack
       # the legal texts must name a real controller and contact before they go live
       - run: npm run check:legal
@@ -42,25 +40,48 @@ jobs:
           mkdir -p _site/legacy
           cp -r dist/* _site/
           cp -r legacy/* _site/legacy/
-      # The signed food data pack at app.tilo.fit/packs/ (docs/plans/food-data-pack.md). The same data
-      # gives the same bytes, so a deploy with no food change republishes an identical pack. With no
-      # key set, nothing is published and phones keep the foods they were built with.
-      - name: Food data pack
+      # The food data pack for app.tilo.fit/packs/ (docs/plans/food-data-pack.md), with an UNSIGNED
+      # manifest: the `sign` job signs it. The same data gives the same bytes, so a deploy with no food
+      # change republishes an identical pack.
+      - run: npm run -s build:pack -- --out _site/packs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: _site
+          include-hidden-files: true
+          retention-days: 1
+
+  # The only job that sees FOOD_PACK_SIGNING_KEY, a secret of the food-pack environment, which only
+  # `main` may use (docs/food-pack-signing.md). It installs nothing and builds nothing: the signer
+  # uses node:crypto only. It checks the manifest against this commit's packVersion.ts before signing,
+  # fails if the key doesn't match packKeys.ts, and with no key set removes /packs/ so the site still
+  # deploys without a pack.
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: food-pack
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: _site
+      - name: Sign the food pack manifest
         env:
           FOOD_PACK_SIGNING_KEY: ${{ secrets.FOOD_PACK_SIGNING_KEY }}
-        run: |
-          if [ -z "$FOOD_PACK_SIGNING_KEY" ]; then
-            echo "::warning::FOOD_PACK_SIGNING_KEY is not set, so no food pack is published (docs/food-pack-signing.md)"
-          else
-            npm run -s build:pack -- --out _site/packs
-          fi
+        run: node scripts/food-pack-sign.mjs _site/packs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
   deploy:
-    needs: build
+    needs: sign
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
