@@ -37,6 +37,8 @@ bash scripts/preview.sh [branch]  # switch branch, build, serve on your Mac and 
 npm run typecheck
 npm test           # core unit tests (checks, unit maths)
 npm run check:foods  # validates every built-in food; must pass before shipping food data
+npm run food:record  # after any food change: records new names, bumps the food data version
+npm run check:pack   # the food pack phones download: re-parsed, re-checked, version bumped with the data
 npm run check:exercises  # validates the exercise library; ids are never removed or renamed
 ```
 
@@ -132,6 +134,11 @@ setting (`prefers-color-scheme`); there is no in-app override.
   every item through the app's logging path (one serving in the app = the published figure), not
   just the stored per-100 values. Importers assert this; `npm test` checks chain servings.
 - **Food data changes need `nutrition-accuracy` sign-off as well as `ship-critic`** before merging.
+- **Food pack** (`docs/plans/food-data-pack.md`): `deploy.yml` publishes every built-in food as a signed pack at
+  `app.tilo.fit/packs/`, and the native app swaps it in (`apps/native/lib/platform/foodPack.ts`). Read built-in foods
+  through `core/data/foodDb.ts` (`getFoods`, `foodByName`), never a module constant. After changing foods run
+  `npm run food:record` (names ledger `docs/data/food-names.json`, version in `core/data/packVersion.ts`); a name
+  may never disappear (keep it as the renamed food's `alias`). Signing key: `docs/food-pack-signing.md`.
 
 ## Exercise demo videos
 
