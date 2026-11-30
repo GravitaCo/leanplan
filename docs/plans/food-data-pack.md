@@ -127,7 +127,10 @@ and an App Store privacy label check, all in the same change.
 
 About 9 days for phases 0–4, plus 1.5 days for EAS Update.
 
-## Open decisions (Benn)
+## Decisions (Benn, 30 Nov 2026: all eight as recommended)
+
+Benn agreed all eight below as recommended. On 7 he added: missing foods and the research behind them must be updated continually, so the data stays accurate and current.
+
 
 1. Host on GitHub Pages at `app.tilo.fit` (recommended), keeping the Pages deploy running after the web app retires.
 2. Ed25519 signature on top of the hash (recommended).
