@@ -717,23 +717,64 @@ export function foodFromConfirmed(d: { barcode: string; name: string; values: La
   return food
 }
 
+/** The figure fields whose warnings put a saved scan's calories in doubt ('figures'). */
+const FIGURE_FIELDS: ReadonlySet<string> = new Set<LabelField>(['k', 'kj', 'p', 'c', 'f', 'alcohol'])
+
 /**
  * What's still in doubt when a scanned food (barcode or label photo) is saved, as the confirm view
- * stands at Save (audit 2026-11-30 fix 6): 'prepared' while the calories still look like the food
- * made up (preparedNow: unchanged, or still under the low-energy limit); else 'serving' while a
- * serving note is still showing for the picked reading and the serving is still the app's own fill
- * (the whole pack, or "36" read as grams), untouched. Typing the as-sold figures, or typing (or
- * re-typing) the serving, resolves it. Salt notes don't count: they don't move the calories.
+ * stands at Save (audit 2026-11-30 fix 6; nutrition-accuracy review, 30 Nov 2026), in this order:
+ * - 'prepared' while the calories still look like the food made up (preparedNow: unchanged, or
+ *   still under the low-energy limit);
+ * - 'figures' while a note on the calories is still up with the calories unchanged ("may be per
+ *   serving", "worked out from a per-serving label", the squash note; not the prepared note, which
+ *   is the case above), or while a check on the energy or the macros (kJ vs kcal, kcal vs macros,
+ *   protein, carbs and fat over 100 g) is still up on figures that are all still Open Food Facts';
+ * - 'serving' while a serving note is still up for the picked reading and the serving is still the
+ *   app's own fill (a bare "36" read as grams), untouched. Not the whole-pack fallback: its own note
+ *   says to change it only if you had a different amount, so keeping it is an answer.
+ * Typing the as-sold figures, editing the figures, or typing (or re-typing) the serving resolves it.
+ * Salt notes don't count: they don't move the calories.
  */
 export function scanDoubt(
-  d: Pick<ScanDraft, 'prepared' | 'preparedBelow' | 'values' | 'notes' | 'serving'>,
-  now: { k: number | undefined; kind: FoodKind; g: number; servingTouched: boolean },
+  d: Pick<ScanDraft, 'prepared' | 'preparedBelow' | 'values' | 'notes' | 'serving' | 'ml' | 'usLabel' | 'salty' | 'source'>,
+  now: { values: LabelValues; kind: FoodKind; g: number; servingTouched: boolean; ml?: boolean },
 ): FoodDoubt | undefined {
-  if (preparedNow(d, now.k)) return 'prepared'
-  const filled = d.serving[now.kind]
+  const { values, kind } = now
+  const ml = now.ml ?? d.ml
+  if (preparedNow(d, values.k)) return 'prepared'
+  const shown = (n: LabelProblem) => n.kind === 'odd' && (!n.onlyFor || n.onlyFor === kind)
+  if (values.k === d.values.k && d.notes.some((n) => shown(n) && n.field === 'k' && !n.keep)) return 'figures'
+  const asFound = [...FIGURE_FIELDS].every((f) => values[f as LabelField] === d.values[f as LabelField])
+  if (asFound && (d.source ?? 'off') === 'off' && checkLabel(values, { ml, usLabel: d.usLabel, salty: d.salty }).some((p) => p.kind === 'odd' && FIGURE_FIELDS.has(p.field))) return 'figures'
+  const filled = d.serving[kind]
   if (now.servingTouched || filled === undefined || now.g !== filled) return undefined
-  const noted = d.notes.some((n) => n.field === 'serving' && n.kind === 'odd' && (!n.onlyFor || n.onlyFor === now.kind))
-  return noted ? 'serving' : undefined
+  const whole = wholePackNote(filled, ml ? 'ml' : 'g')
+  return d.notes.some((n) => shown(n) && n.field === 'serving' && n.msg !== whole) ? 'serving' : undefined
+}
+
+/**
+ * A saved scanned food last saved before the serving fix (no `servingChecked`, which every save now
+ * writes), whose figures or serving may be wrong (nutrition-accuracy, 30 Nov 2026). Only foods from
+ * Open Food Facts or a label photo (src 'off:…' or 'label'), never typed ones, and never one whose
+ * serving reproduces the pack's printed line (ref). In order:
+ * - 'prepared': a rehydrated product by its name (pot, sachet, instant, cup soup …) under
+ *   PREPARED_KCAL_MAX kcal per 100 g, at any serving (an old Crown Field at 100 g, a Pot Noodle at 300 g);
+ * - 'serving': a serving of exactly 100 g or ml, which may be the old invented one.
+ * Per-item foods, foods with no serving and foods already in doubt are left alone.
+ */
+export function oldScanDoubt(f: Food): FoodDoubt | undefined {
+  if (!f.id || f.servingChecked || f.doubt || f.each || f.noServing || f.ref) return undefined
+  if (!(f.src === 'label' || /^off:/.test(f.src ?? ''))) return undefined
+  if (isRehydrated({ product_name: f.n }) && f.k < PREPARED_KCAL_MAX) return 'prepared'
+  return f.g === 100 ? 'serving' : undefined
+}
+
+/** Mark saved scanned foods from before the fix (oldScanDoubt), on load and after a pull, with no
+ *  network. Not marked dirty: no upload is forced, so an old copy on one device never overwrites a
+ *  newer edit on another; the mark travels in `meta` with the food's next upload. A food saved again
+ *  carries `servingChecked`, so it's never marked again, on any device. */
+export function markOldScans(foods: Food[] | undefined): void {
+  for (const f of foods || []) { if (!f) continue; const d = oldScanDoubt(f); if (d) f.doubt = d }
 }
 
 /* ---------------- accuracy checks ---------------- */

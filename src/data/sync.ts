@@ -8,7 +8,8 @@ import type { DayLog, Food, Profile, Recipe, Routine, TrainingPlan } from '@/cor
 import { sbGet, sbUpsert, sbDelete, sbFetch, getUid, nowIso, uuid, HttpError, ConsentRequiredError, UUID_RE } from './supabase'
 import type { AccountRows, PersistedState, SyncMeta } from './persistence'
 import { cleanPhases } from '@/core/domain/plans'
-import { cleanAlias, FOOD_META_KEYS, isFoodDoubt, markOldScanServings } from '@/core/domain/duplicates'
+import { cleanAlias, FOOD_META_KEYS, isFoodDoubt } from '@/core/domain/duplicates'
+import { markOldScans } from '@/core/domain/barcode'
 import { mergeProfiles } from '@/core/domain/profileMerge'
 import { checkinOrNull, cleanProfileMind, validCheckin } from '@/core/domain/checkin'
 import { pushConsents, pullConsents, latestConsent, healthDeclined, healthSyncPaused, holdHealth, profileHealth, sameHealth, withProfileHealth, withoutHealth as profileWithoutHealth, type DaySnap, type ResumeCopy } from './consent'
@@ -65,6 +66,7 @@ export function fromServerFood(r: any): Food {
   cleanAlias(f) // aliases are matched against logs: never trust their shape from the server
   if (f.doubt !== undefined && !isFoodDoubt(f.doubt)) delete f.doubt
   if (f.noServing !== undefined && f.noServing !== true) delete f.noServing
+  if (f.servingChecked !== undefined && f.servingChecked !== true) delete f.servingChecked
   return f
 }
 const hasMeta = (r: any) => !!r.meta && typeof r.meta === 'object' && !Array.isArray(r.meta)
@@ -558,8 +560,8 @@ export async function pullAll(s: PersistedState, meta: SyncMeta): Promise<void> 
   })
   ;(s.customFoods || []).filter((f) => f._dirty).forEach((f) => { if (f.id) byId[f.id] = f })
   s.customFoods = Object.values(byId)
-  // a pulled food last saved before this device's serving fix may carry an invented 100 g (persistence DATA_VERSION 1)
-  markOldScanServings(s.customFoods, s._data?.scanServingsBefore)
+  // a pulled scanned food last saved before the serving fix (no servingChecked) is in doubt
+  markOldScans(s.customFoods)
 
   const rc = await sbGet<any[]>('/recipes?user_id=eq.' + uid + '&select=*')
   const rById: Record<string, Recipe> = {}

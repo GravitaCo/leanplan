@@ -6,8 +6,11 @@ import { loadStateFrom, type PersistedState } from '@/data/persistence'
 import { buildEntry, type Portion } from '@/core/domain/estimate'
 import {
   allFoods, asIngredient, browseFoods, draftProblem, draftTotals, editAmount, foodDay, gramsMax, ingredientMatches, isMine, kitchenAdds, mealGroups,
-  mealKcal, mealNames, numIn, portionModes, portionPreview, portionStart, quickEntry, recipeSteps, searchFoods, swapText,
+  mealKcal, mealNames, numIn, portionModes, portionPreview, portionStart, quickCheckWords, quickEntry, recipeSteps, searchFoods, swapText,
 } from '@/screens/food/foodModel'
+import { updatedFood } from '@/core/domain/duplicates'
+import { draftForShare } from '@/core/domain/sharedProduct'
+import { EDIT_ENTRY } from '@/copy/food'
 import { barcodeEnd, barcodeUpdate, duplicateSaveStep, likelySame, originLine, sameFood } from '@/screens/food/duplicateModel'
 
 const DAY = '2026-11-14', YDAY = '2026-11-13'
@@ -88,6 +91,30 @@ export function foodModelSuite(): number {
   check('no serving: opens in grams with nothing filled (never 100 g); nothing to log until an amount is given', bareStart.mode === 'g' && bareStart.grams === 0 && portionPreview(bare, { mode: 'g', grams: bareStart.grams, learned: null }, 'lunch', fresh.profile, true, null).toLog === null && portionStart(fresh, bareMl).mode === 'g')
   const bareLogged = st(); bareLogged.days[YDAY].foods.push({ ...buildEntry(bare, { mode: 'g', grams: 45, learned: null }, 'breakfast', bareLogged.profile, { custom: true, fat: null, askFat: false }).entry, src: 'custom' })
   check('no serving: last time 45 g → opens at 45 g; a food with g 100 and no flag still offers Servings at 100 g', portionStart(bareLogged, bare).grams === 45 && portionStart(bareLogged, bare).mode === 'g' && portionModes({ ...bare, noServing: undefined })?.[0][0] === 'serv' && portionStart(fresh, { ...bare, noServing: undefined }).grams === 100)
+  // an empty serving never overwrites a saved real one (ship-critic, 30 Nov 2026): dup-1, dup-2, dup-4, the share draft
+  {
+    const real: Food = { id: 'r1', n: 'Granola', k: 450, p: 10, c: 60, f: 18, g: 250, barcode: '5000000000001' }
+    const emptyNext = { n: 'Granola', k: 450, p: 10, c: 60, f: 18, g: 100, noServing: true as const, barcode: '5000000000001' }
+    const up = barcodeUpdate([real], real, emptyNext)
+    const after = updatedFood(real, emptyNext)
+    check('no serving: dup-1 over a saved 250 g serving shows no serving change, and Update keeps 250 g', !up.figures.some((x) => x.field === 'g') && /serving/.test(up.same) && after.g === 250 && !after.noServing && duplicateSaveStep([real], emptyNext).kind === 'open')
+    const dup2 = likelySame(real, emptyNext, 'typed').rows.find((r) => r.label === 'Serving')!
+    check('no serving: dup-2 Serving row reads a dash, not 100 g', dup2.yours === '250 g' && dup2.theirs === '—')
+    const pair = sameFood(st(), DAY, [{ ...bare, barcode: undefined }, { ...real, id: 'r2', n: 'Granola 2' }])
+    check('no serving: dup-4 row has no "· 100 g serving"', !pair.rows[0].figures.includes('serving') && pair.rows[1].figures.includes('250 g serving'))
+    const sd = { serving: { eat: undefined, cook: undefined }, notes: [], baseName: 'Granola' } as never
+    check('no serving: the share draft lends no 100 g serving; a real one is lent', draftForShare(sd, { g: 100, noServing: true }).serving.cook === undefined && draftForShare(sd, { g: 40 }).serving.cook === 40)
+    check('no serving: a no-serving food in a recipe starts at 100 g (recipe items are always grams; left as is)', asIngredient(bare).grams === 100)
+  }
+  // the quick check's words (mental-performance): "sometimes" + a food in doubt → a rough figure
+  {
+    const x: LoggedFood = { n: 'Old oats', k: 380, p: 10, c: 60, f: 6, grams: 100, src: 'custom', how: 'serv', err: 0.3 }
+    const foods: Food[] = [{ id: 'o1', n: 'Old oats', k: 380, p: 10, c: 60, f: 6, g: 100, src: 'off:1', doubt: 'serving' }]
+    const some = { customFoods: foods, profile: { ...st().profile, outcomes: { wellbeing: 'sometimes' } } } as never
+    const std = { customFoods: foods, profile: st().profile } as never
+    check('quick check: "sometimes" and a food in doubt → the rough-figure words; otherwise the usual; never when not flagged', quickCheckWords(some, x, true) === 'roughFigure' && quickCheckWords(std, x, true) === 'flagged' && quickCheckWords(some, { ...x, n: 'Other' }, true) === 'flagged' && quickCheckWords(some, x, false) === null)
+    check('quick check: the rough-figure words', EDIT_ENTRY.roughFigure === 'This one’s a rough figure, and that’s fine. The day’s total allows for it.')
+  }
   const one: Portion = { mode: 'serv', serv: 1 }
   check('one Whopper = 595 kcal, as Burger King publishes', Math.round(portionPreview(whopper, one, 'lunch', fresh.profile, false, null).kcal) === 595)
   const pv = portionPreview(chicken, one, 'dinner', fresh.profile, false, 'tsp')

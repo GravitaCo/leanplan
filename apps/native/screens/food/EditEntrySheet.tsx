@@ -7,7 +7,7 @@ import type { MealSlot } from '@/core/types'
 import { fmt, r1 } from '@/core/domain/date'
 import { CAPTURE_LABEL, entryErr, isFlagged } from '@/core/domain/estimate'
 import { amountText } from '@/core/domain/nutrition'
-import { EDIT_STEPS, editAmount } from '@/screens/food/foodModel'
+import { EDIT_STEPS, editAmount, quickCheckWords } from '@/screens/food/foodModel'
 import { EDIT_ENTRY } from '@/copy/food'
 import { Big, Btn, Card, Chip, Chips } from '../../lib/ui/kit'
 import { NavBtn, Sheet } from '../../lib/ui/primitives'
@@ -21,6 +21,7 @@ export function EditEntrySheet({ index, onClose }: { index: number; onClose: () 
   const x = useStore((s) => s.data.days[s.cur]?.foods[index])
   const profile = useStore((s) => s.data.profile)
   const gentle = useStore((s) => kcalHidden(s.data))
+  const data = useStore((s) => s.data)
   const updateEntry = useStore((s) => s.updateEntry)
   const confirmEntry = useStore((s) => s.confirmEntry)
   const removeFood = useStore((s) => s.removeFood)
@@ -47,7 +48,7 @@ export function EditEntrySheet({ index, onClose }: { index: number; onClose: () 
       </Card>
       <Text style={[tx(13), { color: t.label2, paddingHorizontal: 4, paddingBottom: 12 }]}>
         {x.how ? CAPTURE_LABEL[x.how] : EDIT_ENTRY.logged}{gentle ? '.' : ` · ± ${fmt(x.k * entryErr(x))} kcal.`}{' '}
-        {flagged ? EDIT_ENTRY.flagged : ''}
+        {(() => { const w = quickCheckWords(data, x, flagged); return w ? EDIT_ENTRY[w] : '' })()}
       </Text>
       <MealSeg value={meal} onChange={setMeal} />
       <View style={{ gap: 8, marginTop: 16 }}>

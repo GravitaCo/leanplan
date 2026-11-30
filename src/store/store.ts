@@ -891,7 +891,8 @@ export const useStore = create<StoreState>()(
       saveCustomFood: (def) => {
         const existing = get().data.customFoods.find((x) => x.n.toLowerCase() === def.n.toLowerCase())
         const id = existing?.id ?? uuid()
-        const food: Food = { ...def, g: Math.round(def.g), id }
+        // every save by this version is marked (Food.servingChecked): never taken for an old scan
+        const food: Food = { ...def, g: Math.round(def.g), id, servingChecked: true }
         set((st) => {
           if (!Array.isArray(st.data.customFoods)) st.data.customFoods = []
           const cur = st.data.customFoods.find((x) => x.id === id)

@@ -15,6 +15,8 @@ export const perText = (f: Pick<Food, 'ml' | 'each'>): string => (f.each ? 'per 
 export const unitSuffix = (f: Pick<Food, 'ml' | 'each'>): string => (f.each ? '' : f.ml ? ' ml' : ' g')
 /** "…0960": a barcode's last four, or a dash without one */
 export const barcodeEnd = (code?: string): string => (code ? '…' + code.slice(-4) : '—')
+/** dup-2's Serving cell: "250 g", or a dash for a food saved with no serving (Food.noServing) */
+const servingCell = (f: Pick<Food, 'g' | 'ml' | 'each' | 'noServing'>): string => (f.noServing ? '—' : `${r1(f.g)}${unitSuffix(f)}`)
 export const FIELD: Record<ChangeField, string> = { k: 'Energy (kcal)', g: 'Serving', p: 'Protein', f: 'Fat', c: 'Carbs' }
 
 /**
@@ -58,7 +60,7 @@ export function likelySame(saved: Food, next: Omit<Food, 'id'>, from: NewFrom) {
   const rows = [
     { label: 'Energy (kcal)', ...cell(String(Math.round(saved.k)), String(Math.round(next.k))) },
     { label: 'Protein', ...cell(String(r1(saved.p)), String(r1(next.p))) },
-    { label: 'Serving', ...cell(`${r1(saved.g)}${unitSuffix(saved)}`, `${r1(next.g)}${unitSuffix(next)}`) },
+    { label: 'Serving', ...cell(servingCell(saved), servingCell(next)) },
     ...(saved.barcode || next.barcode ? [{ label: 'Barcode ends', ...cell(barcodeEnd(saved.barcode), barcodeEnd(next.barcode)) }] : []),
   ]
   return {
@@ -86,7 +88,7 @@ export function sameFood(data: AppState, cur: string, pair: [Food, Food]) {
     const m = usualMeal(f)
     return {
       food: f,
-      figures: `${Math.round(f.k)} kcal · ${r1(f.p)} g protein ${perText(f)}${f.each ? '' : ` · ${r1(f.g)}${unitSuffix(f)} serving`}`,
+      figures: `${Math.round(f.k)} kcal · ${r1(f.p)} g protein ${perText(f)}${f.each || f.noServing ? '' : ` · ${r1(f.g)}${unitSuffix(f)} serving`}`,
       origin: originLine(f),
       logged: `Logged ${logs[i]} time${logs[i] === 1 ? '' : 's'}${m ? ` · in ${usualText(m)}` : ''}`,
     }

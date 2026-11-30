@@ -205,6 +205,11 @@ export function withSharedFigures(food: Food, def: Omit<Food, 'id'>): Food {
   else delete out.ref
   if (def.eat) out.eat = true
   else delete out.eat
+  // saved again by this version: its serving is now the checked one, and any doubt is the read's own
+  if (def.doubt) out.doubt = def.doubt
+  else delete out.doubt
+  delete out.noServing
+  out.servingChecked = true
   return out
 }
 
@@ -213,10 +218,12 @@ export function withSharedFigures(food: Food, def: Omit<Food, 'id'>): Food {
  * list gets; the saved food keeps its own name), with the food's own kind, and its serving where
  * the label prints none. Reached only after Open Food Facts didn't have the barcode (offMissing).
  */
-export function draftForShare(d: ScanDraft, food: Pick<Food, 'eat' | 'g'>): ScanDraft {
+export function draftForShare(d: ScanDraft, food: Pick<Food, 'eat' | 'g' | 'noServing'>): ScanDraft {
   const typed = d.notes.some((n) => n.field === 'serving')
+  // a food saved with no serving (Food.noServing) lends none: its g is only the server's placeholder
+  const own = food.noServing ? undefined : food.g
   return {
     ...d, name: d.baseName, kind: food.eat ? 'eat' : 'cook', offMissing: true,
-    serving: typed ? d.serving : { eat: d.serving.eat ?? food.g, cook: d.serving.cook ?? food.g },
+    serving: typed ? d.serving : { eat: d.serving.eat ?? own, cook: d.serving.cook ?? own },
   }
 }

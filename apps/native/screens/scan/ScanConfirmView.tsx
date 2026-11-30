@@ -198,7 +198,7 @@ export function ScanConfirmView({ draft, onBack, onClose, animate = true, onSave
     const sharedSrc = shared && sameAsFound(shared, values, ml) ? `${TIER_SOURCE[shared.tier]}:${draft.barcode}` : undefined
     // a flag still up at Save (figures that still look prepared, the app's own serving untouched):
     // saved with a wider margin and not credited as the user's checked pack (audit fix 6)
-    const doubt = scanDoubt(draft, { k: values.k, kind, g, servingTouched })
+    const doubt = scanDoubt(draft, { values, kind, g, servingTouched, ml })
     return foodFromConfirmed({ barcode: draft.barcode, name, values, ml, kind, meal: draft.meal, cat: draft.cat, g, source: draft.source === 'shared' ? 'label' : draft.source, ref, sharedSrc, doubt })
   }
   // sp-9: only a read that may join the list (shareEligible: signed, not in Open Food Facts, unchanged)

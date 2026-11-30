@@ -180,10 +180,12 @@ export function buildEntry(
   // labels copied by hand are a little less certain than the curated database
   // menu-label sources (restaurant chains) are wider than a weighed portion can make them
   // a saved shared-list product adds its tier's extra margin to both (margins add)
-  // a scanned food saved with a flag unresolved (Food.doubt) never logs tighter than DOUBT_ERR
+  // a scanned food saved with a flag unresolved (Food.doubt) never logs tighter than DOUBT_ERR; with
+  // only its serving in doubt, only when the log uses the serving (nutrition-accuracy, 30 Nov 2026)
+  const doubtFloor = inDoubt(food) && (food.doubt !== 'serving' || how === 'serv' || how === 'usual') ? DOUBT_ERR : 0
   const err = isSharedSource(food.src)
-    ? Math.max(sharedErr(how, sourceErr(food)), inDoubt(food) ? DOUBT_ERR : 0)
-    : +Math.max(CAPTURE_ERR[how] + (opts.custom ? OWN_LABEL_ERR : 0), sourceErr(food)).toFixed(2)
+    ? Math.max(sharedErr(how, sourceErr(food)), doubtFloor)
+    : +Math.max(CAPTURE_ERR[how] + (opts.custom ? OWN_LABEL_ERR : 0), sourceErr(food), doubtFloor).toFixed(2)
   const entry: LoggedFood = { n: food.n, grams, k: r1(s.k), p: r1(s.p), c: r1(s.c), f: r1(s.f), meal, src: opts.custom ? 'custom' : 'db', how, err }
   if (unit !== 'g') entry.unit = unit
   if (portion.mode === 'hand') entry.hand = { type: portion.type, count: portion.count }

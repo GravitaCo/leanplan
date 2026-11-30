@@ -126,31 +126,9 @@ export function markDifferent(a: Food, b: Food): void {
  * The Food fields that travel in `custom_foods.meta` (data/sync.ts), kept here so the size cap can
  * be checked in core. The server caps meta at 2048 bytes (docs/migrations/2026-09-custom-foods-meta.sql).
  */
-export const FOOD_META_KEYS = ['each', 'src', 'ref', 'cat', 'cook', 'barcode', 'eat', 'notSame', 'alias', 'doubt', 'noServing'] as const
+export const FOOD_META_KEYS = ['each', 'src', 'ref', 'cat', 'cook', 'barcode', 'eat', 'notSame', 'alias', 'doubt', 'noServing', 'servingChecked'] as const
 /** A Food.doubt value as the app writes it (anything else from the server or a backup is dropped). */
-export const isFoodDoubt = (x: unknown): x is FoodDoubt => x === 'prepared' || x === 'serving'
-/**
- * A food saved from a scan before the serving fix (docs/audits/2026-11-30-barcode-serving-audit.md):
- * scanned (a barcode, or an Open Food Facts source), a serving of exactly 100 g or ml, and last saved
- * (`_u`, this device's or the server's time) before `before`, the moment this device first ran the
- * fix (persistence DATA_VERSION 1). Its 100 may be the invented one, and a real 100 can't be told from
- * it, so it's in doubt until the food is saved again. Per-item foods, foods with no serving and foods
- * already in doubt are left alone. A food with no time at all counts as old.
- */
-export function oldScanServing(f: Food, before: string | undefined): boolean {
-  if (!before || !f.id || f.each || f.doubt || f.noServing || f.g !== 100) return false
-  if (!f.barcode && !/^off:/.test(f.src ?? '')) return false
-  const u = f._u ? Date.parse(f._u) : NaN
-  return !(u >= Date.parse(before))
-}
-
-/** Mark old scanned 100 g servings as in doubt (oldScanServing). Not marked dirty: no upload is
- *  forced, so an old device copy never overwrites a newer edit on the server; the mark travels in
- *  `meta` with the food's next upload, and every device re-derives it on load and after a pull. */
-export function markOldScanServings(foods: Food[] | undefined, before: string | undefined): void {
-  for (const f of foods || []) if (f && oldScanServing(f, before)) f.doubt = 'serving'
-}
-
+export const isFoodDoubt = (x: unknown): x is FoodDoubt => x === 'prepared' || x === 'figures' || x === 'serving'
 /** Room left under the server's cap for jsonb's own overhead. */
 export const META_BUDGET = 1700
 /** The most earlier names one food keeps, and their longest length. */
@@ -232,8 +210,13 @@ export interface FoodChanges {
 /** Board order: Energy first, then serving, protein, fat, carbs (as the "No change" row lists them). */
 const CHANGE_ORDER: ChangeField[] = ['k', 'g', 'p', 'f', 'c']
 
+/** An empty serving (next.noServing: Create a food with Serving left empty) never replaces a saved
+ *  food's real serving: the serving `next` would leave the saved food with (ship-critic, 30 Nov 2026). */
+export const keepsServing = (old: Pick<Food, 'noServing'>, next: Pick<Food, 'noServing'>): boolean => !!next.noServing && !old.noServing
+
 /** What saving `next` over the saved food `old` would change. Figures compare at 0.1 precision. */
-export function foodChanges(old: Food, next: Pick<Food, 'n' | 'g' | 'k' | 'p' | 'c' | 'f'>): FoodChanges {
+export function foodChanges(old: Food, nextIn: Pick<Food, 'n' | 'g' | 'k' | 'p' | 'c' | 'f' | 'noServing'>): FoodChanges {
+  const next = keepsServing(old, nextIn) ? { ...nextIn, g: old.g } : nextIn
   const r = (v: number) => Math.round((+v || 0) * 10) / 10
   const out: FoodChanges = { figures: [], same: [] }
   if (old.n.trim() !== next.n.trim()) out.name = [old.n, next.n.trim()]
@@ -264,7 +247,13 @@ export function nameAfterUpdate(foods: Food[], old: Food, next: Pick<Food, 'n'>,
  */
 export function updatedFood(old: Food, next: Omit<Food, 'id'>, name: string = old.n): Food {
   const { id, notSame, alias, _u, _dirty } = old
-  const out: Food = { ...next, id, n: name, g: Math.round(next.g) }
+  // saved by this version (Food.servingChecked); an empty serving keeps the saved one, and its doubt
+  const out: Food = { ...next, id, n: name, g: Math.round(next.g), servingChecked: true }
+  if (keepsServing(old, next)) {
+    out.g = old.g
+    delete out.noServing
+    if (old.doubt === 'serving' && !out.doubt) out.doubt = 'serving'
+  }
   for (const k of ['barcode', 'cat', 'cook', 'eat', 'shareDone'] as const) if (out[k] === undefined && old[k] !== undefined) (out as unknown as Record<string, unknown>)[k] = old[k]
   if (notSame?.length) out.notSame = notSame
   if (alias?.length) out.alias = alias

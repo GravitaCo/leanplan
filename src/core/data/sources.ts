@@ -100,22 +100,24 @@ const isScanned = (f: Pick<Food, 'src' | 'id'>) => !!f.id && !!f.src && f.src.sp
  * Set by nutrition-accuracy, PROVISIONALLY (30 Nov 2026, audit docs/audits/2026-11-30-barcode-serving-audit.md
  * fix 6, approved by Benn): ±30%, the class of the other per-100 sources with no checked per-portion
  * figure (cofid-takeaway, takeaway-lab) and a quick estimate with a label margin (0.25 + 0.03,
- * rounded). It's a floor, like any source error: a serving logs ±30%, not ±15%; grams ±30%, not ±11%.
+ * rounded). A floor (estimate.ts buildEntry): with figures in doubt ('prepared', 'figures') every log is
+ * ±30% (a serving, not ±15%; grams, not ±11%); with only the serving in doubt ('serving'), only logs
+ * by the serving (a serving, or a usual given as servings) are, since grams don't use it.
  * It is about honesty, not a fix: Crown Field's pot logs 112 ± 34 kcal against a true 188 (−40%), and
  * no margin covers a 3.4× basis error. Under ±50% (the cap Benn set), and at ≥ 0.2 the entry shows ≈
  * and can be raised for a quick check (estimate.ts isEstimate, isFlagged). Revisit with real logs.
  */
 export const DOUBT_ERR = 0.3
 
-/** A saved custom food whose figures are in doubt (see DOUBT_ERR). */
+/** A saved custom food in doubt (see DOUBT_ERR): its figures, or only its serving ('serving'). */
 export const inDoubt = (f: Pick<Food, 'id' | 'doubt'>): boolean => !!f.id && !!f.doubt
+/** A saved custom food whose figures (not only its serving) are in doubt: not credited as a checked pack. */
+const figuresInDoubt = (f: Pick<Food, 'id' | 'doubt'>): boolean => inDoubt(f) && f.doubt !== 'serving'
 
 /** The source's minimum error for a food, or 0. A scanned food is the user's own pack, checked
  *  line by line before saving, so it gets the same margin as a label typed in (Benn, Sept 2026:
- *  the pack is the most accurate information we have), unless a flag was left unresolved at Save
- *  (inDoubt: DOUBT_ERR). */
-export function sourceErr(f: Pick<Food, 'src' | 'id' | 'doubt'>): number {
-  if (inDoubt(f) && !isSharedSource(f.src)) return DOUBT_ERR
+ *  the pack is the most accurate information we have). A doubt (Food.doubt) is floored in buildEntry. */
+export function sourceErr(f: Pick<Food, 'src' | 'id'>): number {
   if (isScanned(f)) return 0
   // the tier's extra margin (added, not compared: buildEntry)
   if (isSharedSource(f.src)) return SOURCES[f.src!.split(':')[0]].err ?? 0
@@ -126,10 +128,11 @@ export function sourceErr(f: Pick<Food, 'src' | 'id' | 'doubt'>): number {
  *  A scanned food keeps its Open Food Facts line (with the barcode), like built-in OFF foods. */
 export function sourceOf(f: Pick<Food, 'src' | 'id' | 'doubt'>): { text: string; url: string } | null {
   if (isSharedSource(f.src)) { const [key, code] = f.src!.split(':'); return { text: code ? `${SOURCES[key].label} · ${code}` : SOURCES[key].label, url: '' } }
-  // a flag left unresolved at Save: not credited as the user's checked pack. Open Food Facts stays
-  // attributed (ODbL); a label photo's figures read as not yet checked (PORTION.sourceUnchecked)
-  if (inDoubt(f) && isScanned(f)) return { text: `${OFF_UNCHECKED} · ${f.src!.split(':')[1] ?? ''}`.replace(/ · $/, ''), url: SOURCES.off.url }
-  if (inDoubt(f)) return null
+  // figures left in doubt at Save: not credited as the user's checked pack. Open Food Facts stays
+  // attributed (ODbL); a label photo's figures read as not yet checked (PORTION.sourceUnchecked).
+  // Only the serving in doubt: the figures were checked, so the credit stays
+  if (figuresInDoubt(f) && isScanned(f)) return { text: `${OFF_UNCHECKED} · ${f.src!.split(':')[1] ?? ''}`.replace(/ · $/, ''), url: SOURCES.off.url }
+  if (figuresInDoubt(f)) return null
   if (f.id && !isScanned(f)) return { text: 'Your label', url: '' }
   // checked line by line against the user's own pack: credit that, not the crowdsourced record
   if (isScanned(f)) return { text: `Your pack label (found via Open Food Facts) · ${f.src!.split(':')[1] ?? ''}`.replace(/ · $/, ''), url: SOURCES.off.url }

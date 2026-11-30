@@ -4,7 +4,8 @@ import { DEFAULT_TARGET, DEFAULT_PROFILE } from '@/core/data/constants'
 import { DEFAULT_SCHEDULE } from '@/core/data/workouts'
 import { parseYmd, todayStr, ymd } from '@/core/domain/date'
 import { ensureBurnSwitch } from '@/core/domain/insights'
-import { NOT_SAME_MAX, cleanAlias, fitMeta, isFoodDoubt, markOldScanServings } from '@/core/domain/duplicates'
+import { NOT_SAME_MAX, cleanAlias, fitMeta, isFoodDoubt } from '@/core/domain/duplicates'
+import { markOldScans } from '@/core/domain/barcode'
 import { checkinOrNull, cleanProfileMind, validCheckin } from '@/core/domain/checkin'
 import { nowIso, uuid, UUID_RE } from './supabase'
 import { cleanConsents, healthLoggingAllowed, unsyncedConsents, type ConsentLog } from './consent'
@@ -40,22 +41,8 @@ export interface SyncMeta {
   pushPending?: boolean
 }
 
-/**
- * One-off data migrations on this device, in order (loadStateFrom). Bump DATA_VERSION for a new one;
- * never rename `leanplan.v1`. 1 (30 Nov 2026): scanned foods saved before the serving fix with a
- * 100 g/ml serving are in doubt (duplicates.markOldScanServings), from `scanServingsBefore` on.
- */
-export const DATA_VERSION = 1
-export interface DataMigrations {
-  v: number
-  /** when this device first ran migration 1: foods last saved before it may carry an invented 100 g */
-  scanServingsBefore?: string
-}
-
 export interface PersistedState extends AppState {
   _meta?: SyncMeta
-  /** this device's data migrations (DATA_VERSION). Device only: never synced */
-  _data?: DataMigrations
   /** consent acts recorded on this device (src/data/consent.ts); dirty ones upload to `consents` */
   consents?: ConsentLog
   /** kept on this device only, never synced (src/data/deviceOnly.ts, security-data H1): Unload
@@ -97,15 +84,11 @@ export function loadStateFrom(input: PersistedState | null): PersistedState {
     cleanAlias(f)
     if (f.doubt !== undefined && !isFoodDoubt(f.doubt)) delete f.doubt
     if (f.noServing !== undefined && f.noServing !== true) delete f.noServing
+    if (f.servingChecked !== undefined && f.servingChecked !== true) delete f.servingChecked
     if (f.notSame || f.alias) fitMeta(f)
   }
-  // migration 1 (no network): old scanned 100 g servings are in doubt; a fresh device records the
-  // moment too, so foods it pulls that were last saved before then are marked as well
-  const mig = s._data && typeof s._data === 'object' && typeof s._data.v === 'number' ? s._data : { v: 0 }
-  if (mig.v < 1) { mig.v = 1; mig.scanServingsBefore = nowIso() }
-  if (typeof mig.scanServingsBefore !== 'string' || Number.isNaN(Date.parse(mig.scanServingsBefore))) delete mig.scanServingsBefore
-  s._data = mig
-  markOldScanServings(s.customFoods, mig.scanServingsBefore)
+  // scanned foods saved before the serving fix (no servingChecked): in doubt, with no network
+  markOldScans(s.customFoods)
   if (!Array.isArray(s.recipes)) s.recipes = []
   // the user's own workouts (plan P4): anything malformed is dropped rather than breaking the screen
   s.routines = (Array.isArray(s.routines) ? s.routines : []).filter((r) => !!r && typeof r === 'object' && typeof r.name === 'string' && Array.isArray(r.blocks))

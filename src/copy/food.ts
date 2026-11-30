@@ -87,7 +87,7 @@ export const PORTION = {
   theMaker: 'the maker',
   oneServing: (amount: string) => `One serving is ${amount}.`,
   /** a saved scanned food whose serving is in doubt (Food.doubt 'serving'), like the scan's NO_SERVING_NOTE (30 Nov 2026) */
-  servingInDoubt: 'This serving may not be the one on your pack. Check the pack for its serving size.',
+  servingInDoubt: (unit: string) => `This serving may not match your pack. If you have it to hand, the serving size is on the label. Or log it in ${unit === 'ml' ? 'ml' : 'grams'} instead.`,
   howMany: 'How many?',
   fewer: 'Fewer',
   more: 'More',
@@ -110,6 +110,9 @@ export const EDIT_ENTRY = {
   asLogged: 'As logged',
   logged: 'Logged',
   flagged: 'This is one of the bigger uncertainties in your day.',
+  /** the same quick check for a scanned food in doubt (Food.doubt), for someone who answered
+   *  "sometimes" about food and weight (mental-performance, 30 Nov 2026) */
+  roughFigure: 'This one’s a rough figure, and that’s fine. The day’s total allows for it.',
   looksRight: 'Looks right',
   delete: 'Delete entry',
 } as const
@@ -137,7 +140,7 @@ export const CREATE_FOOD = {
   name: 'Name', namePh: "Mum's chilli",
   serving: 'Serving',
   /** left empty, the food has no serving and logs by grams or ml (30 Nov 2026) */
-  servingPh: 'Optional',
+  servingPh: 'Optional, e.g. 40',
   per100: (unit: string) => `Per 100 ${unit}`,
   calories: 'Calories', protein: 'Protein', carbs: 'Carbs', fat: 'Fat',
   addsUp: 'Adds up: the calories match the protein, carbs and fat.',

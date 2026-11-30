@@ -10,7 +10,7 @@ import { FOODS } from '@/core/data/foods'
 import { shiftDay } from '@/core/domain/date'
 import { dayTotals, recipeTotals, roundAmount, unitOf } from '@/core/domain/nutrition'
 import { accuracyOf, buildEntry, combinedMargin, dayMargin, handFor, handsAllowed, isCookable, type Portion } from '@/core/domain/estimate'
-import { foodView, mealWords, proteinRangeFor } from '@/core/domain/foodMode'
+import { foodModeOf, foodView, mealWords, proteinRangeFor } from '@/core/domain/foodMode'
 import { quietNumbers } from '@/data/consent'
 import {
   MEALS, dayOf, energyStatus, entryAmount, lastFatFor, lastUse, latestWeight, mealEntries, queryWords, rangeFor, recentFoods, recipesByUse, usuals,
@@ -169,6 +169,17 @@ export function portionPreview(food: Food, portion: Portion, meal: MealSlot, pro
     /** what Add logs; nothing when the amount is 0 */
     toLog: entry.grams ? (fatEntry ? [entry, fatEntry] : [entry]) : null,
   }
+}
+
+/**
+ * The quick check's words on an entry (EDIT_ENTRY): for someone who answered "sometimes" about food
+ * and weight, an entry from a saved scan in doubt (Food.doubt) reads as a rough figure, not as one of
+ * the day's bigger uncertainties (mental-performance, 30 Nov 2026). Null when it isn't flagged.
+ */
+export function quickCheckWords(data: Pick<AppState, 'customFoods' | 'profile'>, x: LoggedFood, flagged: boolean): 'flagged' | 'roughFigure' | null {
+  if (!flagged) return null
+  const doubtful = x.src === 'custom' && (data.customFoods || []).some((f) => !!f.doubt && (f.n === x.n || !!f.alias?.includes(x.n)))
+  return doubtful && foodModeOf(data.profile) === 'sometimes' ? 'roughFigure' : 'flagged'
 }
 
 /** The grams slider's top: four servings, at least 50. */

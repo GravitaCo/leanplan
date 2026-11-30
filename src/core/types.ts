@@ -54,11 +54,17 @@ export interface Food {
    *  dup-4). Logs under those names count as this food; days are never rewritten */
   alias?: string[]
   /** custom foods only: saved from a scan (barcode or label photo) while a flag on the confirm view
-   *  was still unresolved, so its figures aren't treated as a checked pack label (wider margin,
-   *  sources.ts DOUBT_ERR; audit 2026-11-30 fix 6). 'prepared': the figures still looked like the
-   *  food made up (preparedNow); 'serving': the serving was the app's own fill (the whole pack, or
-   *  a guessed unit) and left untouched. Cleared when the food is saved again without the flag */
+   *  was still unresolved, or saved by an app from before the serving fix with a serving or figures
+   *  that may be wrong (wider margin, sources.ts DOUBT_ERR; audit 2026-11-30 fix 6). 'prepared': the
+   *  figures still looked like the food made up (preparedNow); 'figures': a note or check on the
+   *  calories was still up on Open Food Facts' figures; 'serving': the serving was the app's own fill
+   *  and left untouched. Cleared when the food is saved again without the flag. An app version from
+   *  before 'figures' drops it on load (it reads only the values it knows) */
   doubt?: FoodDoubt
+  /** custom foods only: saved by a version with the serving fix (30 Nov 2026). Set on every save, so
+   *  a scanned food without it was last saved before the fix and may carry an invented serving
+   *  (barcode.ts oldScanDoubt). Travels in custom_foods.meta, so another device sees it too */
+  servingChecked?: true
   /** custom foods only: saved with no serving size (Create a food, Serving left empty). `g` stays
    *  100 for the server's column but is never offered: the food logs by grams or millilitres only */
   noServing?: true
@@ -70,7 +76,7 @@ export interface Food {
 export type FoodUnit = 'g' | 'ml' | 'item'
 
 /** Why a saved scanned food's figures are in doubt (Food.doubt). */
-export type FoodDoubt = 'prepared' | 'serving'
+export type FoodDoubt = 'prepared' | 'figures' | 'serving'
 
 export type DietPattern = 'none' | 'pescatarian' | 'vegetarian' | 'vegan'
 
