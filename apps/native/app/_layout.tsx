@@ -12,6 +12,7 @@ import { clearBackupCopies } from '../lib/account/backupFile'
 import { useNotifications } from '../lib/platform/notifications'
 import { ToastHost } from '../lib/ui/kit'
 import { sweepPhotoCache } from '../screens/scan/labelPhoto'
+import { startFoodPack } from '../lib/platform/foodPack'
 
 export default function Root() {
   const [fontsLoaded] = useFonts(FONTS)
@@ -21,6 +22,9 @@ export default function Root() {
   useEffect(() => { sweepPhotoCache() }, [])
   // a backup copy the share sheet left in the cache (N2: lib/account/backupFile.ts)
   useEffect(() => { clearBackupCopies() }, [])
+  // food updates (docs/plans/food-data-pack.md): after first paint and on return to the foreground,
+  // never in the way of launch, search or save
+  useEffect(() => { startFoodPack() }, [])
   // reminders: taps, the delivery log and the push token (N12)
   useNotifications()
   // the navigator stays mounted (Expo Router needs it); its screens render nothing while gated
