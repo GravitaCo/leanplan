@@ -3,60 +3,65 @@
  * versioned JSON file the native app can download instead of waiting for a store release.
  *
  *   npm run check:pack                  re-parse the pack, run the food and logging checks on it, the
- *                                       names ledger, and that the version went up with the content
- *   npm run food:record                 after changing foods: record new names and, if the content
- *                                       changed, bump FOOD_PACK_VERSION (packVersion.ts) and its ledger
- *   npm run build:pack -- --out <dir>   write <dir>/foods-<sha256>.json and <dir>/manifest.json,
- *                                       signed when FOOD_PACK_SIGNING_KEY is set (deploy.yml only)
+ *                                       names ledger, and that the version and the manifest's seq
+ *                                       went up with what they cover
+ *   npm run food:record                 after changing foods, REVOKED_PACK_VERSIONS or PACKS_DISABLED:
+ *                                       record new names, bump FOOD_PACK_VERSION if the data changed and
+ *                                       PACK_MANIFEST_SEQ if the manifest changed (packVersion.ts)
+ *   npm run build:pack -- --out <dir>   write <dir>/foods-<sha256>.json and <dir>/manifest.unsigned.json
  *
- * Deterministic: the same data gives the same bytes, so a deploy with no food change republishes an
- * identical pack and phones download nothing. The signing key is never printed.
+ * Signing is not here: deploy.yml's separate `sign` job runs scripts/food-pack-sign.mjs, the only
+ * code that ever sees FOOD_PACK_SIGNING_KEY. Deterministic: the same data gives the same bytes, so a
+ * deploy with no food change republishes an identical pack and phones download nothing.
  */
-import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign, verify, type KeyObject } from 'node:crypto'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createHash, generateKeyPairSync, sign } from 'node:crypto'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { FOODS } from '@/core/data/foods'
 import { SOURCES } from '@/core/data/sources'
-import { FOOD_PACK_CREATED, FOOD_PACK_VERSION, PACKS_DISABLED, REVOKED_PACK_VERSIONS } from '@/core/data/packVersion'
+import { FOOD_PACK_CREATED, FOOD_PACK_VERSION, PACK_MANIFEST_SEQ, PACKS_DISABLED, REVOKED_PACK_VERSIONS } from '@/core/data/packVersion'
 import { isPackKey, PACK_PUBLIC_KEYS } from '@/core/data/packKeys'
 import {
   manifestMessage, PACK_APP_LEVEL, PACK_FOOD_KEYS, PACK_MAX_BYTES, PACK_SCHEMA, packContent, packFileName, packFood, packSources, packText, parseManifest, parsePack,
   type PackManifest,
 } from '@/core/data/pack'
-import { nameErrors, nameProblems, readNames, readVersions, sortNames, VERSIONS_FILE, writeNames, writeVersions } from './food-ledger'
+import { nameErrors, nameProblems, readNames, readVersions, sortNames, VERSIONS_FILE, writeNames, writeVersions, type VersionRow } from './food-ledger'
+// @ts-expect-error plain JS, no types: the signer runs with node:crypto only (deploy.yml `sign` job)
+import { manifestMessage as signerMessage, publicHex, signManifest, verifyHex } from './food-pack-sign.mjs'
 
 const sha256 = (s: string | Buffer) => createHash('sha256').update(s).digest('hex')
 const contentHash = () => sha256(packContent(FOODS, SOURCES))
 
-// ───────── Ed25519 with node:crypto (raw 32-byte keys, as the app holds them) ─────────
-const PKCS8_ED25519 = Buffer.from('302e020100300506032b657004220420', 'hex')
-const SPKI_ED25519 = Buffer.from('302a300506032b6570032100', 'hex')
+/** What the manifest published from this source will say, as a ledger row (without seq). */
+const stateNow = (): Omit<VersionRow, 'seq'> => ({
+  version: FOOD_PACK_VERSION, created: FOOD_PACK_CREATED, content: contentHash(), schema: PACK_SCHEMA, minApp: PACK_APP_LEVEL, revoked: [...REVOKED_PACK_VERSIONS], disable: PACKS_DISABLED,
+})
+const STATE_KEYS = ['version', 'created', 'content', 'schema', 'minApp', 'revoked', 'disable'] as const
+const sameState = (a: Omit<VersionRow, 'seq'>, b: Omit<VersionRow, 'seq'>) => STATE_KEYS.every((k) => JSON.stringify(a[k]) === JSON.stringify(b[k]))
 
-/** The private key from FOOD_PACK_SIGNING_KEY: the 64-hex seed `npm run pack:keygen` prints, or a PEM. */
-function privateKeyFrom(secret: string): KeyObject {
-  const s = secret.trim()
-  if (s.startsWith('-----BEGIN')) return createPrivateKey(s)
-  if (/^[0-9a-fA-F]{64}$/.test(s)) return createPrivateKey({ key: Buffer.concat([PKCS8_ED25519, Buffer.from(s, 'hex')]), format: 'der', type: 'pkcs8' })
-  throw new Error('FOOD_PACK_SIGNING_KEY is not an Ed25519 private key (64 hex characters or a PEM)')
-}
-const publicHex = (k: KeyObject) => (createPublicKey(k).export({ format: 'der', type: 'spki' }) as Buffer).subarray(SPKI_ED25519.length).toString('hex')
-const signHex = (msg: string, k: KeyObject) => sign(null, Buffer.from(msg, 'utf8'), k).toString('hex')
-function verifyHex(msg: string, sig: string, pub: string): boolean {
-  try {
-    const key = createPublicKey({ key: Buffer.concat([SPKI_ED25519, Buffer.from(pub, 'hex')]), format: 'der', type: 'spki' })
-    return verify(null, Buffer.from(msg, 'utf8'), key, Buffer.from(sig, 'hex'))
-  } catch { return false }
-}
-
-function buildManifest(text: string, sigKey: KeyObject | null): PackManifest {
+function unsignedManifest(text: string): Omit<PackManifest, 'sig'> {
   const sha = sha256(text)
-  const base = { schema: PACK_SCHEMA, version: FOOD_PACK_VERSION, url: packFileName(sha), sha256: sha, bytes: Buffer.byteLength(text, 'utf8'), minApp: PACK_APP_LEVEL, revoked: [...REVOKED_PACK_VERSIONS], disable: PACKS_DISABLED }
-  return { ...base, sig: sigKey ? signHex(manifestMessage(base), sigKey) : '' }
+  return { schema: PACK_SCHEMA, seq: PACK_MANIFEST_SEQ, version: FOOD_PACK_VERSION, url: packFileName(sha), sha256: sha, bytes: Buffer.byteLength(text, 'utf8'), minApp: PACK_APP_LEVEL, revoked: [...REVOKED_PACK_VERSIONS], disable: PACKS_DISABLED }
 }
 
-const fail = (errors: string[]) => {
+const fail = (errors: string[]): never => {
   console.error(`\n${errors.length} error(s):\n  ` + errors.join('\n  '))
   process.exit(1)
+}
+
+/** The ledger's own rules: seq strictly up, version never down, one content per version, revoked only grows. */
+function ledgerErrors(rows: VersionRow[]): string[] {
+  const out: string[] = []
+  for (let i = 1; i < rows.length; i++) {
+    const a = rows[i - 1], b = rows[i]
+    if (!(b.seq > a.seq)) out.push(`${VERSIONS_FILE}: seq must only go up (${a.seq} then ${b.seq})`)
+    if (b.version < a.version) out.push(`${VERSIONS_FILE}: version went down (${a.version} then ${b.version})`)
+    if (b.version === a.version && (b.content !== a.content || b.created !== a.created)) out.push(`${VERSIONS_FILE}: version ${b.version} recorded with two different contents`)
+    const lost = (a.revoked ?? []).filter((v) => !(b.revoked ?? []).includes(v))
+    if (lost.length) out.push(`${VERSIONS_FILE}: revoked version(s) ${lost.join(', ')} un-revoked at seq ${b.seq} (never remove one)`)
+  }
+  return out
 }
 
 // ───────────────────────── check:pack ─────────────────────────
@@ -72,6 +77,7 @@ function check() {
   const extra = new Set<string>()
   for (const f of FOODS) for (const k of Object.keys(f)) if (!allowed.has(k) && (f as unknown as Record<string, unknown>)[k] !== undefined) extra.add(k)
   if (extra.size) errors.push(`built-in foods carry key(s) the pack doesn't write: ${[...extra].join(', ')} (add them to PACK_FOOD_KEYS and the pack's checks in src/core/data/pack.ts)`)
+  for (const [k, s] of Object.entries(packSources(SOURCES))) if (!(s.url === '' || s.url.startsWith('https://'))) errors.push(`source ${k}: url must be https:// or empty`)
 
   // the phone's own reading path: re-parse, shape, validateFoods and the logging drift test
   const parsed = parsePack(text, { version: FOOD_PACK_VERSION })
@@ -82,36 +88,62 @@ function check() {
   }
   // the checks must also catch a broken pack
   const broken = JSON.parse(text)
-  broken.foods[0] = { ...broken.foods[0], k: broken.foods[0].k + 50 }
   if (!('error' in parsePack(JSON.stringify({ ...broken, foods: [...broken.foods, broken.foods[0]], count: broken.count + 1 })))) errors.push('parsePack accepted a pack with a duplicate food')
   if (!('error' in parsePack(text.replace(`"schema":${PACK_SCHEMA}`, `"schema":${PACK_SCHEMA + 1}`)))) errors.push('parsePack accepted a newer schema')
+  if (!('error' in parsePack(text.replace('"sources":{', '"sources":{"__proto__":{"label":"x","url":""},')))) errors.push('parsePack accepted a __proto__ source')
 
   errors.push(...nameErrors(FOODS))
 
-  // the version goes up whenever the content changes
+  // the version goes up with the content, and the manifest's seq with anything it says
   const rows = readVersions()
-  const content = contentHash()
-  for (let i = 1; i < rows.length; i++) if (!(rows[i].version > rows[i - 1].version)) errors.push(`${VERSIONS_FILE}: versions must only go up (${rows[i - 1].version} then ${rows[i].version})`)
+  errors.push(...ledgerErrors(rows))
   const last = rows[rows.length - 1]
+  const now = stateNow()
   if (!last) errors.push(`${VERSIONS_FILE} is empty (run npm run food:record)`)
-  else if (last.version !== FOOD_PACK_VERSION || last.created !== FOOD_PACK_CREATED) errors.push(`packVersion.ts (${FOOD_PACK_VERSION}, ${FOOD_PACK_CREATED}) doesn't match the last row of ${VERSIONS_FILE} (${last.version}, ${last.created}): run npm run food:record`)
-  else if (last.content !== content) errors.push(`the food data changed since version ${FOOD_PACK_VERSION} was recorded: run npm run food:record to bump the version`)
-  if (REVOKED_PACK_VERSIONS.includes(FOOD_PACK_VERSION)) errors.push(`version ${FOOD_PACK_VERSION} is revoked: run npm run food:record after a data change to move past it`)
+  else if (!sameState(last, now) || last.seq !== PACK_MANIFEST_SEQ) {
+    if (last.version === now.version && last.content !== now.content) errors.push(`the food data changed since version ${FOOD_PACK_VERSION} was recorded: run npm run food:record to bump the version`)
+    else if (JSON.stringify(last.revoked) !== JSON.stringify(now.revoked) || last.disable !== now.disable) errors.push(`REVOKED_PACK_VERSIONS or PACKS_DISABLED changed: run npm run food:record to bump PACK_MANIFEST_SEQ, or phones could be sent the old manifest again`)
+    else errors.push(`packVersion.ts (version ${FOOD_PACK_VERSION}, seq ${PACK_MANIFEST_SEQ}) doesn't match the last row of ${VERSIONS_FILE} (version ${last.version}, seq ${last.seq}): run npm run food:record`)
+  }
+  if (REVOKED_PACK_VERSIONS.includes(FOOD_PACK_VERSION) && !PACKS_DISABLED) errors.push(`version ${FOOD_PACK_VERSION} is revoked: run npm run food:record after a data change to move past it`)
 
-  // the manifest: signed with a throwaway key, it parses and verifies; any change breaks it
+  // the manifest: the signer's message equals the app's; signed with a throwaway key it parses,
+  // verifies, and any change to a field breaks it
+  const um = unsignedManifest(text)
+  if (signerMessage(um) !== manifestMessage(um)) errors.push('scripts/food-pack-sign.mjs signs a different message from src/core/data/pack.ts manifestMessage')
   const tmp = generateKeyPairSync('ed25519').privateKey
-  const m = buildManifest(text, tmp)
+  const m: PackManifest = { ...um, sig: sign(null, Buffer.from(manifestMessage(um), 'utf8'), tmp).toString('hex') }
   const pm = parseManifest(JSON.parse(JSON.stringify(m)))
   if ('error' in pm) errors.push(pm.error)
   if (!verifyHex(manifestMessage(m), m.sig, publicHex(tmp))) errors.push('a signed manifest does not verify')
-  if (verifyHex(manifestMessage({ ...m, disable: !m.disable }), m.sig, publicHex(tmp))) errors.push('the signature does not cover the kill switch')
-  if (verifyHex(manifestMessage({ ...m, version: m.version + 1 }), m.sig, publicHex(tmp))) errors.push('the signature does not cover the version')
-  if (m.sha256 !== sha256(text) || m.url !== packFileName(m.sha256)) errors.push('the manifest does not name the pack by its hash')
+  for (const [k, v] of [['disable', !m.disable], ['version', m.version + 1], ['seq', m.seq - 1], ['revoked', [...m.revoked, 99]]] as const) {
+    if (verifyHex(manifestMessage({ ...m, [k]: v }), m.sig, publicHex(tmp))) errors.push(`the signature does not cover ${k}`)
+  }
+  // the signer, end to end on a throwaway copy: it signs what the source says, and refuses anything else
+  const dir = mkdtempSync(join(tmpdir(), 'food-pack-'))
+  try {
+    writeFileSync(join(dir, um.url), text)
+    writeFileSync(join(dir, 'manifest.unsigned.json'), JSON.stringify(um))
+    const seed = (tmp.export({ format: 'der', type: 'pkcs8' }) as Buffer).subarray(-32).toString('hex')
+    const signed = signManifest(dir, seed).manifest as PackManifest
+    if (!verifyHex(manifestMessage(signed), signed.sig, publicHex(tmp))) errors.push('the signer’s manifest does not verify')
+    for (const [k, v] of [['seq', um.seq + 1], ['disable', !um.disable], ['version', um.version + 1]] as const) {
+      writeFileSync(join(dir, 'manifest.unsigned.json'), JSON.stringify({ ...um, [k]: v }))
+      let refused = false
+      try { signManifest(dir, seed) } catch { refused = true }
+      if (!refused) errors.push(`the signer signed a manifest whose ${k} differs from the source`)
+    }
+    writeFileSync(join(dir, 'manifest.unsigned.json'), JSON.stringify(um))
+    writeFileSync(join(dir, um.url), text + ' ')
+    let refused = false
+    try { signManifest(dir, seed) } catch { refused = true }
+    if (!refused) errors.push('the signer signed a pack that differs from the manifest')
+  } finally { rmSync(dir, { recursive: true, force: true }) }
 
   const keys = PACK_PUBLIC_KEYS.filter(isPackKey)
   if (!keys.length) warnings.push('src/core/data/packKeys.ts still has the placeholder public key: the app refuses every pack until it is replaced (docs/food-pack-signing.md)')
 
-  console.log(`food pack v${FOOD_PACK_VERSION} (${FOOD_PACK_CREATED}): ${FOODS.length} foods, ${Object.keys(packSources(SOURCES)).length} sources, ${(bytes / 1024).toFixed(0)} KB, sha256 ${m.sha256.slice(0, 12)}…`)
+  console.log(`food pack v${FOOD_PACK_VERSION} (${FOOD_PACK_CREATED}), manifest seq ${PACK_MANIFEST_SEQ}: ${FOODS.length} foods, ${Object.keys(packSources(SOURCES)).length} sources, ${(bytes / 1024).toFixed(0)} KB, sha256 ${um.sha256.slice(0, 12)}…`)
   if (warnings.length) console.log(`\n${warnings.length} warning(s):\n  ` + warnings.join('\n  '))
   if (errors.length) fail(errors)
   console.log('\nOK')
@@ -126,52 +158,47 @@ function record() {
   if (unrecorded.length) console.log(`${unrecorded.length} new name(s) recorded`)
 
   const rows = readVersions()
-  const content = contentHash()
   const last = rows[rows.length - 1]
-  if (last && last.content === content) {
-    if (last.version !== FOOD_PACK_VERSION || last.created !== FOOD_PACK_CREATED) setVersion(last.version, last.created)
-    console.log(`food data unchanged: version ${last.version}`)
+  const lost = (last?.revoked ?? []).filter((v) => !REVOKED_PACK_VERSIONS.includes(v))
+  if (lost.length) fail([`REVOKED_PACK_VERSIONS lost ${lost.join(', ')}: a revoked version is never un-revoked`])
+  const content = contentHash()
+  const changed = !last || last.content !== content
+  const version = changed ? Math.max(FOOD_PACK_VERSION, last?.version ?? 0, ...REVOKED_PACK_VERSIONS) + (last ? 1 : 0) : last.version
+  const created = changed ? new Date().toISOString().slice(0, 10) : last.created
+  const state = { ...stateNow(), version, created, content }
+  if (last && sameState(last, state)) {
+    if (last.version !== FOOD_PACK_VERSION || last.created !== FOOD_PACK_CREATED || last.seq !== PACK_MANIFEST_SEQ) setVersion(last.version, last.created, last.seq)
+    console.log(`nothing changed: version ${last.version}, seq ${last.seq}`)
     return
   }
-  const version = Math.max(FOOD_PACK_VERSION, last?.version ?? 0, ...REVOKED_PACK_VERSIONS) + (last ? 1 : 0)
-  const created = new Date().toISOString().slice(0, 10)
-  rows.push({ version, created, content })
+  const seq = Math.max(PACK_MANIFEST_SEQ, last?.seq ?? 0) + (last ? 1 : 0)
+  rows.push({ seq, ...state })
   writeVersions(rows)
-  setVersion(version, created)
-  console.log(`food data version ${version} recorded (${created}); commit packVersion.ts and ${VERSIONS_FILE}`)
+  setVersion(version, created, seq)
+  console.log(`recorded seq ${seq}: food data version ${version} (${created})${changed ? ' (new data)' : ''}; commit packVersion.ts and ${VERSIONS_FILE}`)
 }
 
-function setVersion(version: number, created: string) {
+function setVersion(version: number, created: string, seq: number) {
   const file = 'src/core/data/packVersion.ts'
   const src = readFileSync(file, 'utf8')
   const next = src
     .replace(/export const FOOD_PACK_VERSION = \d+/, `export const FOOD_PACK_VERSION = ${version}`)
     .replace(/export const FOOD_PACK_CREATED = '[^']*'/, `export const FOOD_PACK_CREATED = '${created}'`)
-  if (!next.includes(`FOOD_PACK_VERSION = ${version}`) || !next.includes(`FOOD_PACK_CREATED = '${created}'`)) fail([`couldn't update ${file}`])
+    .replace(/export const PACK_MANIFEST_SEQ = \d+/, `export const PACK_MANIFEST_SEQ = ${seq}`)
+  if (![`FOOD_PACK_VERSION = ${version}`, `FOOD_PACK_CREATED = '${created}'`, `PACK_MANIFEST_SEQ = ${seq}`].every((x) => next.includes(x))) fail([`couldn't update ${file}`])
   writeFileSync(file, next)
 }
 
-// ───────────────────────── build:pack ─────────────────────────
+// ───────────────────────── build:pack (unsigned) ─────────────────────────
 function build(out: string) {
   const text = packText(FOODS, SOURCES, FOOD_PACK_VERSION, FOOD_PACK_CREATED)
   const parsed = parsePack(text, { version: FOOD_PACK_VERSION })
   if ('error' in parsed) fail([parsed.error])
-  const secret = process.env.FOOD_PACK_SIGNING_KEY?.trim()
-  let key: KeyObject | null = null
-  if (secret) {
-    try { key = privateKeyFrom(secret) } catch (e) { fail([(e as Error).message]) }
-  } else console.log('::warning::FOOD_PACK_SIGNING_KEY is not set: the manifest is unsigned and every app will refuse it')
-  const m = buildManifest(text, key)
-  if (key) {
-    const trusted = PACK_PUBLIC_KEYS.filter(isPackKey)
-    const ok = trusted.some((pub) => verifyHex(manifestMessage(m), m.sig, pub))
-    if (!trusted.length) console.log('::warning::packKeys.ts still has the placeholder public key: apps will refuse this pack until it is replaced')
-    else if (!ok) fail([`FOOD_PACK_SIGNING_KEY doesn't match any public key in src/core/data/packKeys.ts (its public key starts ${publicHex(key).slice(0, 8)}): apps would refuse this pack`])
-  }
+  const um = unsignedManifest(text)
   mkdirSync(out, { recursive: true })
-  writeFileSync(join(out, m.url), text)
-  writeFileSync(join(out, 'manifest.json'), JSON.stringify(m, null, 1) + '\n')
-  console.log(`wrote ${join(out, m.url)} (${(m.bytes / 1024).toFixed(0)} KB, v${m.version}${m.disable ? ', DISABLED' : ''}) and manifest.json${key ? ' (signed)' : ''}`)
+  writeFileSync(join(out, um.url), text)
+  writeFileSync(join(out, 'manifest.unsigned.json'), JSON.stringify(um, null, 1) + '\n')
+  console.log(`wrote ${join(out, um.url)} (${(um.bytes / 1024).toFixed(0)} KB, v${um.version}, seq ${um.seq}${um.disable ? ', DISABLED' : ''}) and manifest.unsigned.json (signed in the deploy's sign job)`)
 }
 
 const args = process.argv.slice(2)

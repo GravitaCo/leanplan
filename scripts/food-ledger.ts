@@ -5,8 +5,9 @@
  * - docs/data/food-names.json: every built-in food name ever shipped, sorted. Usuals, recents and
  *   logs find foods by name, so a name may never disappear: a renamed food keeps its old name in
  *   `alias`. A new name is added with `npm run food:record`.
- * - docs/data/food-pack-versions.json: each food data version and the SHA-256 of its content
- *   (packContent), so a data change without a version bump is caught.
+ * - docs/data/food-pack-versions.json: one row per manifest state (seq): the food data version, the
+ *   SHA-256 of its content (packContent), schema, minApp, revoked list and kill switch, so a data
+ *   change without a version bump, or a control change without a seq bump, is caught.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import type { Food } from '@/core/types'
@@ -14,7 +15,8 @@ import type { Food } from '@/core/types'
 export const NAMES_FILE = 'docs/data/food-names.json'
 export const VERSIONS_FILE = 'docs/data/food-pack-versions.json'
 
-export interface VersionRow { version: number; created: string; content: string }
+/** One published manifest's state: `seq` goes up with each row; `content` is packContent's SHA-256. */
+export interface VersionRow { seq: number; version: number; created: string; content: string; schema: number; minApp: number; revoked: number[]; disable: boolean }
 
 const readJson = <T>(file: string, empty: T): T => {
   try { return JSON.parse(readFileSync(file, 'utf8')) as T } catch (e) { if ((e as NodeJS.ErrnoException).code === 'ENOENT') return empty; throw e }

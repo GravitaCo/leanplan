@@ -6,11 +6,14 @@
  *
  * - `packs/foods-<sha256>.json`: {schema, version, created, count, sources, foods}. Hash-named, so a
  *   published file never changes.
- * - `packs/manifest.json`: {schema, version, url, sha256, bytes, minApp, sig, revoked, disable}. `sig`
- *   is an Ed25519 signature (hex) over manifestMessage(): every other field, the kill switch included.
+ * - `packs/manifest.json`: {schema, seq, version, url, sha256, bytes, minApp, sig, revoked, disable}.
+ *   `sig` is an Ed25519 signature (hex) over manifestMessage(): every other field, the kill switch
+ *   included. `seq` goes up with every manifest that differs from the last one published
+ *   (packVersion.ts, enforced by check:pack), and a phone ignores any manifest below the highest
+ *   `seq` it has seen, so an old signed manifest can't be replayed to undo a revoke or the kill switch.
  */
 import type { Food, FoodCategory, FoodRef } from '@/core/types'
-import type { Source } from './sources'
+import { SOURCES, type Source } from './sources'
 import { loggingDrift, validateFoods } from './validate'
 
 /** The pack format this code writes and reads. A pack with a higher schema is refused. */
@@ -34,6 +37,8 @@ export interface FoodPack {
 
 export interface PackManifest {
   schema: number
+  /** goes up with every published manifest that differs from the last (PACK_MANIFEST_SEQ) */
+  seq: number
   version: number
   /** the pack's file name, `foods-<sha256>.json`, next to the manifest (never another host) */
   url: string
@@ -69,11 +74,16 @@ export function packFood(f: Food): Food {
   return out
 }
 
-/** Sources as the pack stores them, in their own key order. Tilo's shared-list tiers (`shared-*`)
- *  are app logic for the user's own foods, never pack data. */
+/** Source keys a pack never carries or replaces: Tilo's shared-list tiers (`shared-*`) and the
+ *  sources of the user's own foods (`off`, `label`) are app logic, so their margins stay the app's. */
+export const isProtectedSource = (k: string): boolean => k.startsWith('shared-') || k === 'off' || k === 'label'
+/** Keys that would reach an object's prototype; never accepted from a pack. */
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
+
+/** Sources as the pack stores them, in their own key order, without the protected ones. */
 export function packSources(sources: Record<string, Source>): Record<string, Source> {
   const out: Record<string, Source> = {}
-  for (const [k, s] of Object.entries(sources)) if (!k.startsWith('shared-')) out[k] = pick(s as unknown as Record<string, unknown>, SOURCE_KEYS) as unknown as Source
+  for (const [k, s] of Object.entries(sources)) if (!isProtectedSource(k)) out[k] = pick(s as unknown as Record<string, unknown>, SOURCE_KEYS) as unknown as Source
   return out
 }
 
@@ -93,7 +103,7 @@ export const packFileName = (sha256: string): string => `foods-${sha256}.json`
 
 /** The exact bytes the manifest signature covers: every field but `sig`, in a fixed order. */
 export function manifestMessage(m: Omit<PackManifest, 'sig'>): string {
-  return 'tilo-food-pack-manifest-v1\n' + JSON.stringify([m.schema, m.version, m.url, m.sha256, m.bytes, m.minApp, m.revoked, m.disable])
+  return 'tilo-food-pack-manifest-v2\n' + JSON.stringify([m.schema, m.seq, m.version, m.url, m.sha256, m.bytes, m.minApp, m.revoked, m.disable])
 }
 
 // ───────────────────────── reading (the phone, and check:pack) ─────────────────────────
@@ -106,8 +116,9 @@ const isHex = (x: unknown, len: number): x is string => typeof x === 'string' &&
 /** A manifest from its JSON, or why it's refused. Signature and versions are checked by the caller. */
 export function parseManifest(raw: unknown): { manifest: PackManifest } | { error: string } {
   if (!isObj(raw)) return { error: 'manifest: not an object' }
-  const { schema, version, url, sha256, bytes, minApp, sig, revoked, disable } = raw
+  const { schema, seq, version, url, sha256, bytes, minApp, sig, revoked, disable } = raw
   if (!isInt(schema) || schema < 1) return { error: 'manifest: bad schema' }
+  if (!isInt(seq) || seq < 1) return { error: 'manifest: bad seq' }
   if (!isInt(version) || version < 1) return { error: 'manifest: bad version' }
   if (!isHex(sha256, 64)) return { error: 'manifest: bad sha256' }
   if (url !== packFileName(sha256)) return { error: 'manifest: url is not the pack’s own hash name' }
@@ -116,7 +127,7 @@ export function parseManifest(raw: unknown): { manifest: PackManifest } | { erro
   if (!isHex(sig, 128)) return { error: 'manifest: unsigned' }
   if (!Array.isArray(revoked) || !revoked.every(isInt)) return { error: 'manifest: bad revoked list' }
   if (typeof disable !== 'boolean') return { error: 'manifest: bad disable flag' }
-  return { manifest: { schema, version, url, sha256, bytes, minApp, sig, revoked: [...revoked], disable } }
+  return { manifest: { schema, seq, version, url, sha256, bytes, minApp, sig, revoked: [...revoked], disable } }
 }
 
 const strArr = (x: unknown): x is string[] => Array.isArray(x) && x.every((s) => typeof s === 'string' && s.length > 0)
@@ -145,7 +156,7 @@ function foodShape(x: unknown): string | null {
 function sourceShape(x: unknown): string | null {
   if (!isObj(x)) return 'not an object'
   if (typeof x.label !== 'string' || !x.label) return 'no label'
-  if (typeof x.url !== 'string') return 'bad url'
+  if (typeof x.url !== 'string' || !(x.url === '' || x.url.startsWith('https://'))) return 'bad url'
   if (x.err !== undefined && !(isNum(x.err) && x.err >= 0 && x.err < 1)) return 'bad err'
   if (x.estimate !== undefined && x.estimate !== true) return 'bad estimate'
   if (x.perHundred !== undefined && x.perHundred !== true) return 'bad perHundred'
@@ -172,13 +183,16 @@ export function parsePack(text: string, expect?: { version: number }): { pack: F
   if (raw.count !== raw.foods.length) return { error: 'pack: count does not match' }
   const sources: Record<string, Source> = {}
   for (const [k, s] of Object.entries(raw.sources)) {
-    if (k.startsWith('shared-')) continue
+    if (UNSAFE_KEYS.has(k)) return { error: `pack: source key ${k}` }
+    if (isProtectedSource(k)) continue
     const bad = sourceShape(s)
     if (bad) return { error: `pack: source ${k}: ${bad}` }
     sources[k] = pick(s as Record<string, unknown>, SOURCE_KEYS) as unknown as Source
   }
   const foods: Food[] = []
   for (const f of raw.foods) {
+    if (isObj(f) && Object.keys(f).some((k) => UNSAFE_KEYS.has(k))) return { error: 'pack: food with an unsafe key' }
+    if (isObj(f) && isObj(f.ref) && Object.keys(f.ref).some((k) => UNSAFE_KEYS.has(k))) return { error: 'pack: food with an unsafe key' }
     const bad = foodShape(f)
     if (bad) return { error: `pack: food ${isObj(f) && typeof f.n === 'string' ? f.n : '?'}: ${bad}` }
     foods.push(packFood(f as unknown as Food))
@@ -188,8 +202,10 @@ export function parsePack(text: string, expect?: { version: number }): { pack: F
   return { pack: { schema: raw.schema, version: raw.version, created: raw.created, count: foods.length, sources, foods } }
 }
 
-/** The food rules a pack must pass: validateFoods against the pack's own sources, plus no rounding
- *  drift through the logging path. */
+/** The food rules a pack must pass: validateFoods against the pack's own sources (with the app's
+ *  protected ones, which a pack never carries), plus no rounding drift through the logging path. */
 export function packFoodErrors(foods: Food[], sources: Record<string, Source>): string[] {
-  return [...validateFoods(foods, sources).errors, ...loggingDrift(foods).map((d) => `${d}: drifts through the logging path`)]
+  const all: Record<string, Source> = { ...sources }
+  for (const [k, s] of Object.entries(SOURCES)) if (isProtectedSource(k)) all[k] = s
+  return [...validateFoods(foods, all).errors, ...loggingDrift(foods).map((d) => `${d}: drifts through the logging path`)]
 }

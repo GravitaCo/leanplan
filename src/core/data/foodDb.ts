@@ -13,6 +13,7 @@ import type { Food } from '@/core/types'
 import { FOODS } from './foods'
 import { SOURCES, type Source } from './sources'
 import { FOOD_PACK_VERSION } from './packVersion'
+import { isProtectedSource } from './pack'
 
 /** The bundled sources, before any pack touched SOURCES. */
 const BUNDLED_SOURCES: Record<string, Source> = { ...SOURCES }
@@ -61,13 +62,13 @@ export const foodsHeld = (): boolean => holds > 0
 /**
  * Swaps the built-in data: a verified pack's foods and sources, or null to go back to the bundled
  * copy. Refused (false) while a food sheet holds the data; the caller tries again later. Pack sources
- * are laid over the bundled ones, so a key the user's own foods cite (off, label, shared-*) never
- * disappears, and the shared-list tiers are never replaced.
+ * are laid over the bundled ones, so a key the user's own foods cite never disappears, and the
+ * protected sources (off, label, shared-*: pack.ts isProtectedSource) are never replaced.
  */
 export function swapFoods(next: { foods: Food[]; sources: Record<string, Source>; version: number } | null): boolean {
   if (holds > 0) return false
   const src: Record<string, Source> = { ...BUNDLED_SOURCES }
-  if (next) for (const [k, s] of Object.entries(next.sources)) if (!k.startsWith('shared-')) src[k] = s
+  if (next) for (const [k, s] of Object.entries(next.sources)) if (!isProtectedSource(k) && k !== '__proto__' && k !== 'constructor' && k !== 'prototype') src[k] = s
   // SOURCES is the one object every source lookup reads (sources.ts), so it's updated in place
   for (const k of Object.keys(SOURCES)) delete SOURCES[k]
   Object.assign(SOURCES, src)
