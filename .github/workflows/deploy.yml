@@ -53,21 +53,23 @@ jobs:
 
   # The only job that sees FOOD_PACK_SIGNING_KEY, a secret of the food-pack environment, which only
   # `main` may use (docs/food-pack-signing.md). It installs nothing and builds nothing: the signer
-  # uses node:crypto only. It checks the manifest against this commit's packVersion.ts before signing,
+  # uses node:crypto only. It checks the manifest against this commit's packVersion.ts and the pack
+  # content against docs/data/food-pack-versions.json before signing,
   # fails if the key doesn't match packKeys.ts, and with no key set removes /packs/ so the site still
   # deploys without a pack.
+  # Its actions are pinned to commit SHAs (the job holds the key), with the version alongside.
   sign:
     needs: build
     runs-on: ubuntu-latest
     environment: food-pack
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: site
           path: _site
@@ -75,8 +77,8 @@ jobs:
         env:
           FOOD_PACK_SIGNING_KEY: ${{ secrets.FOOD_PACK_SIGNING_KEY }}
         run: node scripts/food-pack-sign.mjs _site/packs
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: _site
 

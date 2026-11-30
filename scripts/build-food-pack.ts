@@ -138,6 +138,15 @@ function check() {
     let refused = false
     try { signManifest(dir, seed) } catch { refused = true }
     if (!refused) errors.push('the signer signed a pack that differs from the manifest')
+    // a pack with other foods, under a manifest that matches it, still isn't signed: its content isn't
+    // what this version recorded
+    const swapped = JSON.stringify({ ...JSON.parse(text), foods: JSON.parse(text).foods.slice(1), count: FOODS.length - 1 })
+    const sm = { ...um, sha256: sha256(swapped), url: packFileName(sha256(swapped)), bytes: Buffer.byteLength(swapped, 'utf8') }
+    writeFileSync(join(dir, sm.url), swapped)
+    writeFileSync(join(dir, 'manifest.unsigned.json'), JSON.stringify(sm))
+    refused = false
+    try { signManifest(dir, seed) } catch { refused = true }
+    if (!refused) errors.push('the signer signed a pack whose content differs from the recorded version')
   } finally { rmSync(dir, { recursive: true, force: true }) }
 
   const keys = PACK_PUBLIC_KEYS.filter(isPackKey)

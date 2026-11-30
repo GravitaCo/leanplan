@@ -7,6 +7,8 @@
 // shares a process with the key. The unprivileged build job wrote `manifest.unsigned.json` and the
 // pack; this checks them against the checked-out source before signing:
 //   - the pack file is the one the manifest names, with its size and SHA-256;
+//   - the pack's foods and sources hash to the content recorded for its version in
+//     docs/data/food-pack-versions.json (so the build job can't swap the data);
 //   - version, seq, revoked, disable, schema and minApp equal packVersion.ts and pack.ts;
 //   - the signature verifies under a public key in packKeys.ts (fails closed on a mismatch).
 // It then writes `manifest.json` and removes the unsigned one. With no key set it removes the packs
@@ -77,7 +79,14 @@ export function signManifest(dir, secret, root = '.') {
   const pack = readFileSync(join(dir, unsigned.url))
   if (pack.length !== unsigned.bytes || statSync(join(dir, unsigned.url)).size !== unsigned.bytes) throw new Error('pack size differs from the manifest')
   if (createHash('sha256').update(pack).digest('hex') !== unsigned.sha256) throw new Error('pack hash differs from the manifest')
-  if (JSON.parse(pack.toString('utf8')).version !== unsigned.version) throw new Error('pack version differs from the manifest')
+  const body = JSON.parse(pack.toString('utf8'))
+  if (body.version !== unsigned.version) throw new Error('pack version differs from the manifest')
+  const rows = JSON.parse(readFileSync(join(root, 'docs/data/food-pack-versions.json'), 'utf8')).filter((r) => r.version === unsigned.version)
+  const row = rows[rows.length - 1]
+  if (!row) throw new Error(`no row for version ${unsigned.version} in docs/data/food-pack-versions.json`)
+  // the same string as src/core/data/pack.ts packContent: {sources, foods} as the pack holds them
+  const content = createHash('sha256').update(JSON.stringify({ sources: body.sources, foods: body.foods })).digest('hex')
+  if (content !== row.content || body.created !== row.created) throw new Error(`pack content differs from what version ${unsigned.version} recorded`)
   const key = privateKeyFrom(secret)
   const base = { schema: unsigned.schema, seq: unsigned.seq, version: unsigned.version, url: unsigned.url, sha256: unsigned.sha256, bytes: unsigned.bytes, minApp: unsigned.minApp, revoked: unsigned.revoked, disable: unsigned.disable }
   const m = { ...base, sig: sign(null, Buffer.from(manifestMessage(base), 'utf8'), key).toString('hex') }
