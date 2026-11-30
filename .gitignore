@@ -22,3 +22,7 @@ nutritional_downloads/Starbucks-*
 nutritional_downloads/TobyCarvery-*
 scripts/import/data/costa-*.pdf
 scripts/import/data/chopstix-*.pdf
+
+# food pack signing keys: the private key lives only in the GitHub secret (docs/food-pack-signing.md)
+*.pem
+*signing-key*

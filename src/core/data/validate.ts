@@ -6,7 +6,9 @@
 import type { Food } from '@/core/types'
 import { checkPer100 } from '@/core/domain/checks'
 import { scaleStored } from '@/core/domain/nutrition'
-import { SOURCES } from './sources'
+import { buildEntry, scaleEntry } from '@/core/domain/estimate'
+import { DEFAULT_PROFILE } from './constants'
+import { SOURCES, type Source } from './sources'
 
 /** Published macros are given to 0.1 g, so the app may differ by no more than that. */
 const MACRO_TOL = 0.1 + 1e-9
@@ -44,7 +46,8 @@ export interface FoodReport {
   unsourced: string[]
 }
 
-export function validateFoods(foods: Food[]): FoodReport {
+/** `sources`: the bundled SOURCES, or a food pack's own (a new chain brings a new source key). */
+export function validateFoods(foods: Food[], sources: Record<string, Source> = SOURCES): FoodReport {
   const errors: string[] = [], warnings: string[] = [], unsourced: string[] = []
   const seen = new Set<string>()
   for (const f of foods) {
@@ -57,7 +60,7 @@ export function validateFoods(foods: Food[]): FoodReport {
     if (!(f.g > 0)) errors.push(`${id}: serving must be > 0`)
     if (f.each && f.ml) errors.push(`${id}: can't be both per item and per ml`)
     if (f.src) {
-      const s = SOURCES[f.src.split(':')[0]]
+      const s = sources[f.src.split(':')[0]]
       if (!s) errors.push(`${id}: unknown source "${f.src}"`)
       // menu-label sources publish per-portion or per-item figures: those must be recorded
       else if (s.err && !s.estimate && !s.perHundred && !f.ref) errors.push(`${id}: ${s.label} food has no published figure (ref) to check against`)
@@ -68,4 +71,28 @@ export function validateFoods(foods: Food[]): FoodReport {
     }
   }
   return { errors, warnings, unsourced }
+}
+
+/**
+ * No rounding drift anywhere in the logging path: one serving, a fractional amount and an edit (x1.5)
+ * must equal the exact maths to the stored precision (0.1 kcal). Returns "<food> <case>" for each
+ * miss. `npm test` runs it on the bundled foods, `check:pack` and the phone on a parsed pack.
+ */
+export function loggingDrift(foods: Food[]): string[] {
+  const drift: string[] = []
+  const opts = { custom: false, fat: null, askFat: false }
+  const exact = (f: Food, amt: number) => (f.k * amt) / (f.each ? 1 : 100)
+  // written as "not within", so a NaN anywhere counts as drift
+  const off = (a: number, b: number) => !(Math.abs(a - b) <= 0.051)
+  for (const f of foods) {
+    const one = buildEntry(f, { mode: 'serv', serv: 1 }, 'lunch', DEFAULT_PROFILE, opts).entry
+    if (off(one.k, exact(f, f.g))) drift.push(`${f.n} serving`)
+    if (!f.each) {
+      const frac = buildEntry(f, { mode: 'g', grams: 123.4, learned: null }, 'lunch', DEFAULT_PROFILE, opts).entry
+      if (off(frac.k, exact(f, 123.4))) drift.push(`${f.n} 123.4 g`)
+    }
+    const edited = scaleEntry(one, 1.5)
+    if (off(edited.k, one.k * 1.5)) drift.push(`${f.n} edit x1.5`)
+  }
+  return drift
 }

@@ -6,7 +6,7 @@ import { rankByName } from '@/core/domain/search'
 import { FOODS } from '@/core/data/foods'
 import { SOURCES } from '@/core/data/sources'
 import { buildEntry, scaleEntry, CAPTURE_ERR } from '@/core/domain/estimate'
-import { refMismatches } from '@/core/data/validate'
+import { loggingDrift, refMismatches } from '@/core/data/validate'
 import { entryAmount, queryWords, relog, usuals } from '@/core/domain/insights'
 import { dietFit, partsOf, swapsFor } from '@/core/domain/diet'
 import { isStaple, suggestRecipes } from '@/core/domain/suggest'
@@ -344,22 +344,15 @@ for (const [q, want] of [
 }
 // No rounding drift anywhere in the logging path, for every food: one serving, a fractional
 // amount, and an edit (x1.5) must equal the exact maths to the stored precision (0.1).
+// (validate.ts loggingDrift: check:pack and the phone run the same on a food pack)
 {
-  const drift: string[] = []
-  const exact = (f: (typeof FOODS)[number], amt: number) => (f.k * amt) / (f.each ? 1 : 100)
-  for (const f of FOODS) {
-    const opts = { custom: false, fat: null, askFat: false }
-    const one = buildEntry(f, { mode: 'serv', serv: 1 }, 'lunch', DEFAULT_PROFILE as never, opts).entry
-    if (Math.abs(one.k - exact(f, f.g)) > 0.051) drift.push(`${f.n} serving`)
-    if (!f.each) {
-      const frac = buildEntry(f, { mode: 'g', grams: 123.4, learned: null }, 'lunch', DEFAULT_PROFILE as never, opts).entry
-      if (Math.abs(frac.k - exact(f, 123.4)) > 0.051) drift.push(`${f.n} 123.4 g`)
-    }
-    const edited = scaleEntry(one, 1.5)
-    if (Math.abs(edited.k - one.k * 1.5) > 0.051) drift.push(`${f.n} edit x1.5`)
-  }
+  const drift = loggingDrift(FOODS)
   const ok = drift.length === 0; if (!ok) bad++
   console.log(ok ? 'PASS' : 'FAIL', `no rounding drift in logging (${FOODS.length} foods)`, drift.slice(0, 5).join(', '))
+  // and the check itself catches drift
+  const caught = loggingDrift([{ n: 'Drifty', k: Number.NaN, p: 0, c: 0, f: 0, g: 10 }]).length > 0
+  if (!caught) bad++
+  console.log(caught ? 'PASS' : 'FAIL', 'loggingDrift reports a food whose logged kcal is wrong')
 }
 // demo clips: every attached clip exists, its tempo is ordered and fits the clip, and the counter
 // reads the phase on screen

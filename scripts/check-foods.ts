@@ -3,8 +3,13 @@ import { FOODS } from '@/core/data/foods'
 import { validateFoods } from '@/core/data/validate'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { nameErrors } from './food-ledger'
 
 const r = validateFoods(FOODS)
+
+// Names are stable IDs (usuals, recents and logs match by name): every name ever shipped stays a
+// food's name or alias, and every new one is recorded (docs/data/food-names.json, npm run food:record).
+r.errors.push(...nameErrors(FOODS))
 
 // Sourced values are locked to the audit record that justified them: a CoFID/USDA food must
 // still hold exactly the reference values recorded in docs/data (kcal whole, macros to 0.1 g).
