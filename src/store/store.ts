@@ -896,7 +896,7 @@ export const useStore = create<StoreState>()(
           if (!Array.isArray(st.data.customFoods)) st.data.customFoods = []
           const cur = st.data.customFoods.find((x) => x.id === id)
           // saved again without a doubt (Food.doubt): the flag was resolved, so it goes
-          if (cur) { if (!food.doubt) delete cur.doubt; Object.assign(cur, food, { _dirty: true, _u: nowIso() }) }
+          if (cur) { if (!food.doubt) delete cur.doubt; if (!food.noServing) delete cur.noServing; Object.assign(cur, food, { _dirty: true, _u: nowIso() }) }
           else st.data.customFoods.push({ ...food, _dirty: true, _u: nowIso() })
         })
         saved('Food saved')

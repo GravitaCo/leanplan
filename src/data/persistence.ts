@@ -82,6 +82,7 @@ export function loadStateFrom(input: PersistedState | null): PersistedState {
     }
     cleanAlias(f)
     if (f.doubt !== undefined && !isFoodDoubt(f.doubt)) delete f.doubt
+    if (f.noServing !== undefined && f.noServing !== true) delete f.noServing
     if (f.notSame || f.alias) fitMeta(f)
   }
   if (!Array.isArray(s.recipes)) s.recipes = []

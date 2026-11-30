@@ -126,7 +126,7 @@ export function markDifferent(a: Food, b: Food): void {
  * The Food fields that travel in `custom_foods.meta` (data/sync.ts), kept here so the size cap can
  * be checked in core. The server caps meta at 2048 bytes (docs/migrations/2026-09-custom-foods-meta.sql).
  */
-export const FOOD_META_KEYS = ['each', 'src', 'ref', 'cat', 'cook', 'barcode', 'eat', 'notSame', 'alias', 'doubt'] as const
+export const FOOD_META_KEYS = ['each', 'src', 'ref', 'cat', 'cook', 'barcode', 'eat', 'notSame', 'alias', 'doubt', 'noServing'] as const
 /** A Food.doubt value as the app writes it (anything else from the server or a backup is dropped). */
 export const isFoodDoubt = (x: unknown): x is FoodDoubt => x === 'prepared' || x === 'serving'
 /** Room left under the server's cap for jsonb's own overhead. */

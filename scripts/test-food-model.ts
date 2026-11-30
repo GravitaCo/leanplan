@@ -73,6 +73,14 @@ export function foodModelSuite(): number {
   check('portion: last time 180 g → opens in grams at 180', p2.mode === 'g' && p2.grams === 180 && p2.learned === 180, p2)
   check('portion modes: hands for meat, none for a per-item food', portionModes(chicken)?.map((m) => m[0]).join() === 'serv,g,hand' && portionModes({ ...roll, each: true }) === null)
   check('portion modes: millilitres for a drink', portionModes(food('Coffee, black'))?.[1][1] === 'Millilitres')
+  // Create a food with the Serving left empty (Food.noServing): no Servings, logs by grams or ml from empty
+  const bare: Food = { id: 'b1', n: 'Granola', k: 450, p: 10, c: 60, f: 18, g: 100, noServing: true, cat: 'grains' }
+  const bareMl: Food = { id: 'b2', n: 'Oat drink', k: 45, p: 1, c: 7, f: 1.5, g: 100, ml: true, noServing: true }
+  const bareStart = portionStart(fresh, bare)
+  check('no serving: no Servings mode (grams and hands), ml only → no choice at all', portionModes(bare)?.map((m) => m[0]).join() === 'g,hand' && portionModes(bareMl) === null && portionModes({ ...bare, cat: 'drinks' }) === null)
+  check('no serving: opens in grams with nothing filled (never 100 g); nothing to log until an amount is given', bareStart.mode === 'g' && bareStart.grams === 0 && portionPreview(bare, { mode: 'g', grams: bareStart.grams, learned: null }, 'lunch', fresh.profile, true, null).toLog === null && portionStart(fresh, bareMl).mode === 'g')
+  const bareLogged = st(); bareLogged.days[YDAY].foods.push({ ...buildEntry(bare, { mode: 'g', grams: 45, learned: null }, 'breakfast', bareLogged.profile, { custom: true, fat: null, askFat: false }).entry, src: 'custom' })
+  check('no serving: last time 45 g → opens at 45 g; a food with g 100 and no flag still offers Servings at 100 g', portionStart(bareLogged, bare).grams === 45 && portionStart(bareLogged, bare).mode === 'g' && portionModes({ ...bare, noServing: undefined })?.[0][0] === 'serv' && portionStart(fresh, { ...bare, noServing: undefined }).grams === 100)
   const one: Portion = { mode: 'serv', serv: 1 }
   check('one Whopper = 595 kcal, as Burger King publishes', Math.round(portionPreview(whopper, one, 'lunch', fresh.profile, false, null).kcal) === 595)
   const pv = portionPreview(chicken, one, 'dinner', fresh.profile, false, 'tsp')

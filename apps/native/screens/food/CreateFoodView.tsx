@@ -30,7 +30,7 @@ export function CreateFoodView({ onBack, onClose, animate, onSaved, barcode, not
   const dup = useDuplicateSave(onSaved, 'typed')
   const showToast = useStore((s) => s.showToast)
   const [unit, setUnit] = useState<'g' | 'ml'>('g')
-  const [f, setF] = useState({ n: '', g: '100', k: '', p: '', c: '', fat: '' })
+  const [f, setF] = useState({ n: '', g: '', k: '', p: '', c: '', fat: '' })
   const [warned, setWarned] = useState(false)
   const vals = { k: numIn(f.k), p: numIn(f.p), c: numIn(f.c), f: numIn(f.fat) }
   const given = { k: f.k !== '', macros: f.p !== '' || f.c !== '' || f.fat !== '' }
@@ -39,7 +39,9 @@ export function CreateFoodView({ onBack, onClose, animate, onSaved, barcode, not
     if (!f.n.trim()) { showToast(CREATE_FOOD.needName); return }
     // a likely typo gets one nudge; the user has the packet, so a second Save keeps their numbers
     if (!warned && checks.some((c) => c.level === 'warn')) { setWarned(true); showToast(CREATE_FOOD.checkNote); return }
-    dup.save({ n: f.n.trim(), g: numIn(f.g) || 100, ...vals, ml: unit === 'ml', ...(barcode ? { barcode } : {}) })
+    // Serving left empty: no serving at all (never an invented 100), so it logs by grams or ml
+    const g = numIn(f.g)
+    dup.save({ n: f.n.trim(), g: g > 0 ? g : 100, ...vals, ml: unit === 'ml', ...(barcode ? { barcode } : {}), ...(g > 0 ? {} : { noServing: true as const }) })
   }
   const row = (key: keyof typeof f, label: string, u: string, ph = '0') => (
     <FRow label={label} unit={u || undefined} placeholder={ph} value={f[key]} keyboardType={key === 'n' ? 'default' : 'decimal-pad'}
@@ -62,7 +64,7 @@ export function CreateFoodView({ onBack, onClose, animate, onSaved, barcode, not
       <Seg<'g' | 'ml'> options={[['g', CREATE_FOOD.grams], ['ml', CREATE_FOOD.millilitres]]} value={unit} onChange={setUnit} />
       <List style={{ marginTop: 12, marginBottom: 8 }}>
         {row('n', CREATE_FOOD.name, '', CREATE_FOOD.namePh)}
-        {row('g', CREATE_FOOD.serving, unit, '100')}
+        {row('g', CREATE_FOOD.serving, unit, CREATE_FOOD.servingPh)}
       </List>
       <Lbl>{CREATE_FOOD.per100(unit)}</Lbl>
       {/* no 8 below: the checks' note brings its own 10, which the web collapses with it */}

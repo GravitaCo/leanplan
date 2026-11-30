@@ -134,6 +134,8 @@ export const CREATE_FOOD = {
   grams: 'Grams', millilitres: 'Millilitres',
   name: 'Name', namePh: "Mum's chilli",
   serving: 'Serving',
+  /** left empty, the food has no serving and logs by grams or ml (30 Nov 2026) */
+  servingPh: 'Optional',
   per100: (unit: string) => `Per 100 ${unit}`,
   calories: 'Calories', protein: 'Protein', carbs: 'Carbs', fat: 'Fat',
   addsUp: 'Adds up: the calories match the protein, carbs and fat.',

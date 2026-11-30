@@ -59,6 +59,9 @@ export interface Food {
    *  food made up (preparedNow); 'serving': the serving was the app's own fill (the whole pack, or
    *  a guessed unit) and left untouched. Cleared when the food is saved again without the flag */
   doubt?: FoodDoubt
+  /** custom foods only: saved with no serving size (Create a food, Serving left empty). `g` stays
+   *  100 for the server's column but is never offered: the food logs by grams or millilitres only */
+  noServing?: true
   /** sync metadata (custom foods only) */
   _u?: string
   _dirty?: boolean

@@ -122,8 +122,11 @@ export const SERV_STEPS = [0.5, 1, 1.5, 2, 3]
 export function portionModes(food: Food): [Portion['mode'], string][] | null {
   const u = unitOf(food)
   if (u === 'item') return null
-  if (u === 'ml') return [['serv', 'Servings'], ['g', 'Millilitres']]
-  return handsAllowed(food) ? [['serv', 'Servings'], ['g', 'Grams'], ['hand', 'Hands']] : [['serv', 'Servings'], ['g', 'Grams']]
+  // saved with no serving size (Food.noServing): no Servings, so nothing is logged as an invented serving
+  const serv: [Portion['mode'], string][] = food.noServing ? [] : [['serv', 'Servings']]
+  if (u === 'ml') return food.noServing ? null : [...serv, ['g', 'Millilitres']]
+  const modes: [Portion['mode'], string][] = handsAllowed(food) ? [...serv, ['g', 'Grams'], ['hand', 'Hands']] : [...serv, ['g', 'Grams']]
+  return modes.length > 1 ? modes : null
 }
 
 /**
@@ -136,15 +139,16 @@ export function portionStart(data: AppState, food: Food) {
   // what the last entry meant in today's data (a live-era 120 g roll is today's 119.5 g serving)
   const learned = last ? entryAmount(last, food) : null
   const each = u === 'item'
-  const lastServ = last?.serv != null && (last.how === 'serv' || last.how === 'usual') && learned === roundAmount(food.g * last.serv, u) && SERV_STEPS.includes(last.serv) ? last.serv : null
-  const mode: Portion['mode'] = each || lastServ != null ? 'serv' : last ? (last.how === 'hand' && handsAllowed(food) ? 'hand' : 'g') : data.profile.accuracy === 'precise' ? 'g' : 'serv'
+  const lastServ = !food.noServing && last?.serv != null && (last.how === 'serv' || last.how === 'usual') && learned === roundAmount(food.g * last.serv, u) && SERV_STEPS.includes(last.serv) ? last.serv : null
+  const mode: Portion['mode'] = each || lastServ != null ? 'serv' : last ? (last.how === 'hand' && handsAllowed(food) ? 'hand' : 'g') : data.profile.accuracy === 'precise' || food.noServing ? 'g' : 'serv'
   return {
     unit: u,
     each,
     learned,
     mode,
     serv: lastServ ?? 1,
-    grams: learned ?? food.g,
+    // no serving size: the amount starts empty, never an invented 100 g
+    grams: learned ?? (food.noServing && !each ? 0 : food.g),
     hand: (last?.hand ? { ...last.hand } : { type: handFor(food), count: 1 }) as { type: HandPortion; count: number },
     /** remembered per food: last time's answer for this food, never another food's */
     fat: lastFatFor(data, food.n),

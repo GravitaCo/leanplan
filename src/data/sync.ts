@@ -64,6 +64,7 @@ export function fromServerFood(r: any): Food {
   if (m) for (const k of FOOD_META_KEYS) if (m[k] !== undefined && m[k] !== null) (f as any)[k] = m[k]
   cleanAlias(f) // aliases are matched against logs: never trust their shape from the server
   if (f.doubt !== undefined && !isFoodDoubt(f.doubt)) delete f.doubt
+  if (f.noServing !== undefined && f.noServing !== true) delete f.noServing
   return f
 }
 const hasMeta = (r: any) => !!r.meta && typeof r.meta === 'object' && !Array.isArray(r.meta)
