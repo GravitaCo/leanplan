@@ -1,0 +1,122 @@
+[
+ {
+  "n": "Egg, boiled",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-940",
+   "name": "Eggs, chicken, whole, boiled",
+   "k": 143.0,
+   "p": 14.1,
+   "c": 0.0,
+   "f": 9.6
+  },
+  "status": "new",
+  "serving_g": 50,
+  "note": "Boiled in water, no added fat. Default 50 g = one medium egg, the same one-egg weight as \"Egg, whole (1 = 50g)\" (boiling changes the weight little: water 75.4 g vs 76.8 g raw)."
+ },
+ {
+  "n": "Egg, poached",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-943",
+   "name": "Eggs, chicken, whole, poached",
+   "k": 149.0,
+   "p": 13.3,
+   "c": 0.0,
+   "f": 10.6
+  },
+  "status": "new",
+  "serving_g": 50,
+  "note": "Poached in water, no added fat. Default 50 g = one medium egg, as \"Egg, whole (1 = 50g)\"."
+ },
+ {
+  "n": "Egg, scrambled with milk and butter",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-945",
+   "name": "Eggs, chicken, scrambled, with semi-skimmed milk",
+   "k": 237.0,
+   "p": 11.0,
+   "c": 0.7,
+   "f": 21.2
+  },
+  "status": "new",
+  "serving_g": 120,
+  "note": "CoFID recipe. Fat already included (fat 21.2 g, saturated 10.82 g = 51% of fat vs 34% in egg, so butter), so no cooking-fat question, like \"Egg, fried\". Default 120 g = two eggs with milk and butter (assumed, not a published portion)."
+ },
+ {
+  "n": "Egg, scrambled, no milk",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-963",
+   "name": "Eggs, chicken, whole, scrambled, without milk",
+   "k": 152.0,
+   "p": 14.6,
+   "c": 0.0,
+   "f": 10.4
+  },
+  "status": "new",
+  "serving_g": 90,
+  "note": "Calculated by CoFID from raw egg: water loss only, no added fat (fat:protein the same as raw egg), so flagged cook for the cooking-fat question. Default 90 g = two 50 g eggs after cooking (100 g x 131/152 kcal)."
+ },
+ {
+  "n": "Omelette, plain",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-946",
+   "name": "Omelette, plain, homemade",
+   "k": 191.0,
+   "p": 10.9,
+   "c": 0.0,
+   "f": 16.4
+  },
+  "status": "new",
+  "serving_g": 120,
+  "note": "CoFID recipe. Fat already included (16.4 g, 20% saturated, so vegetable oil), no cooking-fat question. Default 120 g = a two-egg omelette (assumed). The takeaway foo yung estimates also start from 12-946."
+ },
+ {
+  "n": "Omelette, cheese",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-947",
+   "name": "Omelette, cheese, homemade",
+   "k": 268.0,
+   "p": 15.9,
+   "c": 0.0,
+   "f": 22.7
+  },
+  "status": "new",
+  "serving_g": 150,
+  "note": "CoFID recipe (Wiles et al. 1980). Fat included (cheese and cooking fat). Default 150 g = a two-egg omelette with cheese (assumed)."
+ },
+ {
+  "n": "Omelette, Spanish",
+  "ref": {
+   "source": "CoFID",
+   "code": "12-957",
+   "name": "Omelette, Spanish, homemade",
+   "k": 112.0,
+   "p": 5.6,
+   "c": 5.9,
+   "f": 7.6
+  },
+  "status": "new",
+  "serving_g": 150,
+  "note": "CoFID recipe (egg, potato, onion, oil). Fat included. Default 150 g = a slice (assumed)."
+ },
+ {
+  "n": "Yorkshire pudding, homemade",
+  "ref": {
+   "source": "CoFID",
+   "code": "11-960",
+   "name": "Yorkshire pudding, made with semi-skimmed milk, homemade",
+   "k": 197.0,
+   "p": 6.7,
+   "c": 25.6,
+   "f": 8.3
+  },
+  "status": "new",
+  "serving_g": 40,
+  "note": "CoFID recipe with semi-skimmed milk (the usual UK milk); whole milk 11-1146 = 211 kcal, skimmed 11-1135 = 190. Default 40 g = one homemade pudding from a muffin tin (assumed). Shop-bought frozen puddings: the Aunt Bessie's items, per pudding."
+ }
+]

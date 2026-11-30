@@ -467,6 +467,80 @@ const BASE: Food[] = [
     "src": "cofid:12-944"
   },
   {
+    "n": "Egg, boiled",
+    "k": 143,
+    "p": 14.1,
+    "c": 0.0,
+    "f": 9.6,
+    "g": 50,
+    "cat": "eggs",
+    "aka": ["hard boiled egg", "soft boiled egg", "dippy egg"],
+    "src": "cofid:12-940"
+  },
+  {
+    "n": "Egg, poached",
+    "k": 149,
+    "p": 13.3,
+    "c": 0.0,
+    "f": 10.6,
+    "g": 50,
+    "cat": "eggs",
+    "src": "cofid:12-943"
+  },
+  {
+    "n": "Egg, scrambled with milk and butter",
+    "k": 237,
+    "p": 11.0,
+    "c": 0.7,
+    "f": 21.2,
+    "g": 120,
+    "cat": "eggs",
+    "src": "cofid:12-945"
+  },
+  {
+    "n": "Egg, scrambled, no milk",
+    "k": 152,
+    "p": 14.6,
+    "c": 0.0,
+    "f": 10.4,
+    "g": 90,
+    "cat": "eggs",
+    "cook": true,
+    "src": "cofid:12-963"
+  },
+  {
+    "n": "Omelette, plain",
+    "k": 191,
+    "p": 10.9,
+    "c": 0.0,
+    "f": 16.4,
+    "g": 120,
+    "cat": "eggs",
+    "aka": ["egg omelette"],
+    "src": "cofid:12-946"
+  },
+  {
+    "n": "Omelette, cheese",
+    "k": 268,
+    "p": 15.9,
+    "c": 0.0,
+    "f": 22.7,
+    "g": 150,
+    "cat": "eggs",
+    "src": "cofid:12-947"
+  },
+  {
+    "n": "Omelette, Spanish",
+    "k": 112,
+    "p": 5.6,
+    "c": 5.9,
+    "f": 7.6,
+    "g": 150,
+    "cat": "eggs",
+    "aka": ["Spanish tortilla"],
+    "src": "cofid:12-957"
+  },
+  {
     "n": "Tofu, firm",
     "k": 144,
     "p": 15,
@@ -1138,6 +1212,92 @@ const BASE: Food[] = [
     "g": 80,
     "cat": "grains",
     "src": "cofid:11-1143"
+  },
+  {
+    "n": "Yorkshire pudding, homemade",
+    "k": 197,
+    "p": 6.7,
+    "c": 25.6,
+    "f": 8.3,
+    "g": 40,
+    "cat": "grains",
+    "src": "cofid:11-960"
+  },
+  {
+    "n": "Aunt Bessie's Golden Yorkshire pudding (12 pack)",
+    "k": 53,
+    "p": 1.6,
+    "c": 7.9,
+    "f": 1.6,
+    "g": 1,
+    "each": true,
+    "cat": "grains",
+    "eat": true,
+    "src": "auntbessies-uk",
+    "ref": {
+      "g": 1,
+      "k": 53,
+      "p": 1.6,
+      "c": 7.9,
+      "f": 1.6
+    }
+  },
+  {
+    "n": "Aunt Bessie's Golden Yorkshire pudding (18 pack or 10 Glorious)",
+    "k": 56,
+    "p": 1.0,
+    "c": 7.5,
+    "f": 2.4,
+    "g": 1,
+    "each": true,
+    "cat": "grains",
+    "eat": true,
+    "src": "auntbessies-uk",
+    "ref": {
+      "g": 1,
+      "k": 56,
+      "p": 1.0,
+      "c": 7.5,
+      "f": 2.4
+    }
+  },
+  {
+    "n": "Aunt Bessie's Large Yorkshire pudding",
+    "k": 72,
+    "p": 1.4,
+    "c": 11.0,
+    "f": 2.5,
+    "g": 1,
+    "each": true,
+    "cat": "grains",
+    "eat": true,
+    "src": "auntbessies-uk",
+    "ref": {
+      "g": 1,
+      "k": 72,
+      "p": 1.4,
+      "c": 11.0,
+      "f": 2.5
+    }
+  },
+  {
+    "n": "Aunt Bessie's Gigantic Yorkshire pudding",
+    "k": 366,
+    "p": 7.7,
+    "c": 56.0,
+    "f": 12.0,
+    "g": 1,
+    "each": true,
+    "cat": "grains",
+    "eat": true,
+    "src": "auntbessies-uk",
+    "ref": {
+      "g": 1,
+      "k": 366,
+      "p": 7.7,
+      "c": 56.0,
+      "f": 12.0
+    }
   },
   {
     "n": "Potato, boiled",
@@ -1984,6 +2144,23 @@ const BASE: Food[] = [
     "g": 16,
     "cat": "sauces",
     "src": "cofid:17-721"
+  },
+  {
+    "n": "Oyster sauce",
+    "k": 125,
+    "p": 2.4,
+    "c": 28.4,
+    "f": 0.2,
+    "g": 15,
+    "cat": "sauces",
+    "src": "bluedragon-uk",
+    "ref": {
+      "g": 100,
+      "k": 125,
+      "p": 2.4,
+      "c": 28.4,
+      "f": 0.2
+    }
   },
   {
     "n": "Sriracha",
