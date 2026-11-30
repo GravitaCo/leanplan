@@ -10,7 +10,7 @@ name: Weekly chain check
 # Two jobs. `check` runs everything that touches fetched data and the dependency tree, with a
 # read-only token. `publish` is the only job that can write: it installs nothing and runs no code
 # from the repo; it checks the patch `check` made (only src/core/data and docs/data, plain files),
-# applies it, commits with hooks off, pushes chain-check/<date> and opens the PR or issues from the
+# applies it, commits with hooks off, pushes chain-check/<date>-<run id> and opens the PR or issues from the
 # texts `check` prepared (fetched text already in code spans or blocks, @ mentions broken).
 
 on:
@@ -26,6 +26,8 @@ concurrency:
 
 jobs:
   check:
+    # scheduled runs are on main; a manual run from another branch does nothing
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -98,7 +100,7 @@ jobs:
 
   publish:
     needs: check
-    if: always()
+    if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -155,7 +157,8 @@ jobs:
               printf 'The weekly chain check made a patch outside src/core/data and docs/data (or with modes, links or renames), so it was not applied on %s.\n\nRun: %s\n' "$day" "$RUN_URL" > "$RUNNER_TEMP/refused.md"
               issue "Chain check: patch refused $day" "$RUNNER_TEMP/refused.md"
             else
-              branch="chain-check/$day"
+              # unique per run, so a same-day re-run doesn't collide with an earlier branch
+              branch="chain-check/$day-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
               gh auth setup-git
               git switch -c "$branch"
               git apply --index -- "$patch"

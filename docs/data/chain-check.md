@@ -1,6 +1,6 @@
 # Weekly chain check
 
-`.github/workflows/chain-check.yml` runs every Monday (and by hand from the Actions tab). It follows
+`.github/workflows/chain-check.yml` runs every Monday (and by hand from the Actions tab, on `main` only). It follows
 `docs/plans/food-data-pack.md` §3, decision 7 and the conditions in compliance register item 50(d).
 
 - **Stable feeds** (`scripts/import/fetch/fetch_<chain>.py`): fetch the chain's published nutrition and
@@ -24,7 +24,7 @@
   over a patch limited to `src/core/data` and `docs/data` plus the PR and issue texts. `publish` (the
   only job that can write) runs no repo code and installs nothing. It refuses a patch touching other
   paths, symlinks or file modes, applies it with `git apply`, commits with hooks off, pushes
-  `chain-check/<date>` and opens the PR or issues from the prepared files. Fetched text in those
+  `chain-check/<date>-<run id>` and opens the PR or issues from the prepared files. Fetched text in those
   bodies sits in code spans or blocks, with `@` mentions broken. Only `GITHUB_TOKEN` is used.
 
 ## Per chain (checked 30 Nov 2026)
