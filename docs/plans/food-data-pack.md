@@ -1,0 +1,139 @@
+# Food data pack: food updates without a new app build
+
+**Status:** Plan (30 Nov 2026), not built. **Owners:** `nutrition-db` (data), `security-data` (format, signing),
+`compliance` (register, policy). Builds on `food-data-offline.md` §3 (packs designed, not built).
+
+**Problem.** The native app (`apps/native`, Expo SDK 58) bundles every food from `src/core/data` at build time and
+has no `expo-updates`. A chain's menu change or a missing food therefore waits for an App Store release.
+**Answer:** a signed, versioned pack of all built-in food data, hosted on our own domain. The app fetches it in the
+background and swaps it in atomically. The copy bundled in the app is always the floor.
+
+## 1. The pack
+
+**Contents.** Every built-in food that `FOODS` concatenates (`foods.ts` BASE, `ingredients.ts`, `chains/*`,
+`restaurants/*`, `takeaway/*`) plus `SOURCES` (`sources.ts`), since a new chain brings a new source key. About
+3,500 foods, roughly 130 KB gzipped. Exercises are not included.
+
+**Format.** `scripts/build-food-pack.ts` (esbuild, like `check-foods`) imports `FOODS` and `SOURCES` and writes:
+- `packs/foods-<sha256>.json`: `{schema: 1, version: <int>, created, count, sources, foods}`. The name includes the
+  hash, so a published file never changes.
+- `packs/manifest.json`: `{schema, version, url, sha256, bytes, minApp, sig, revoked: [], disable: false}`.
+
+`version` is one integer that only goes up, kept in `src/core/data/packVersion.ts`; the app build records the same
+number for its bundled copy. The app accepts a pack only when `schema <= SUPPORTED_SCHEMA` and
+`version > max(bundled, cached)`.
+
+**Integrity.** The SHA-256 of the raw bytes, checked with `expo-crypto` (installed), and an Ed25519 signature over
+the manifest. The private key lives in a GitHub Actions environment limited to `main`; the app verifies against a
+public key built into it, using `@noble/ed25519` (pure JS, no native change). HTTPS protects the download; the
+signature also covers a hijacked Pages or DNS setup or a CNAME takeover of `app.tilo.fit`.
+
+**Hosting (recommended: GitHub Pages at `app.tilo.fit/packs/`).** GitHub Pages is already in the compliance register
+and already deployed by `deploy.yml` from `main`, so no new processor. Supabase Storage is the same processor but
+adds egress and bucket configuration; an Edge Function adds compute and logs for no gain. Pages sets
+`max-age=600`, which is harmless because pack names include their hash (the manifest may be up to 10 minutes
+stale). The Pages deploy must keep running as the pack publisher after the web app is retired.
+
+**Fetching (`apps/native/lib/platform/foodPack.ts`).** After first paint (`InteractionManager`) and when the app
+returns to the foreground, at most every 24 h. A conditional GET on the manifest (`If-None-Match`). Never blocks
+launch, search or save; any failure is silent and the current data stays. True OS background fetch would need
+`expo-background-task` and a native build (decision 8).
+
+**Storage, swap and rollback.** Files in `expo-file-system` under `Paths.document/food-pack/`. Download to
+`incoming.json`; check size, hash, signature and schema, then run `validateFoods` on the device; only then rename
+`current` → `previous` and `incoming` → `current`. If `current` fails to load, fall back to `previous`, then to
+the bundled copy. Server-side rollback: revert and publish a higher version. The manifest's `revoked` list names a
+bad version, and `disable: true` sends every app back to its bundled copy.
+
+**App refactor (shared `src/`).** `FOODS` is a module constant read in `foodModel.ts` (`allFoods`, `isMine` and
+`mineIndex` use `FOODS.length`), `insights.ts` (`FOOD_BY_NAME`) and the scanners. Add a registry,
+`src/core/data/foodDb.ts` (`getFoods()`, `foodByName()`, `foodsVersion()`), starting from the bundled data. Swap
+only when no food sheet is open (index-based APIs shift when the length changes) and bump a store counter so
+memoised search indexes rebuild. The web app keeps the bundled data.
+
+**Stable names, usuals and logs.** A committed ledger, `docs/data/food-names.json` (like `exercise-ids.json`),
+lists every name ever shipped; `check:foods` fails if one disappears. A rename keeps the old name as an alias
+resolved by `currentName` (`duplicates.ts`, extended to built-in foods). Logs and recipes store absolute values, so
+past days never change. Usuals match by name and pick up new figures the next time they're logged. Withdrawn items
+stay in the pack with `gone: '<date>'`: out of search, browse and "common", but still resolved from usuals and
+recents. A "No longer on the menu" note would need a board (decision 4).
+
+## 2. Validation and publishing
+
+- `checks.yml` and `deploy.yml` already run `npm test` (with chain-serving asserts) and `check:foods`. Add
+  `check:pack`: build the pack, re-parse the JSON, run `validateFoods` and the logging-path drift test on the parsed
+  pack, check the names ledger, and check that the version went up whenever the content hash changed.
+- Publish only in `deploy.yml` on `main`, which `ship-critic` and `nutrition-accuracy` already gate. Optional: a
+  GitHub environment approval from Benn or Sara per publish (decision 3).
+- The pack is deterministic, so a web-only deploy republishes identical bytes and phones download nothing.
+- The device rejects a pack that fails schema, hash, signature or `validateFoods`, and keeps the last good copy.
+
+## 3. Weekly chain checks
+
+- `.github/workflows/chain-check.yml`, weekly or by hand.
+- The importers read saved files, so each chain needs a small `fetch_<chain>.py`. Stable feeds (auto-fetch):
+  Popeyes, Burger King (Sanity), Nando's, Pret, Slim's, Toby, Caffè Nero. Changing PDF links or sites that block us
+  (Greggs, Starbucks, Chopstix, KFC, Pizza Hut, PizzaExpress, Costa): hash the nutrition page or its PDF links and
+  open an issue when it changes.
+- Flow: fetch → importer → `check:foods` + tests in the same job. A non-empty diff opens a PR (label `food-data`,
+  body = the importer's added/changed/renamed/dropped report); a failed fetch or assert opens an issue. It never
+  merges or publishes.
+- A PR opened with `GITHUB_TOKEN` doesn't trigger `checks.yml`, so the job runs the checks itself (or uses a GitHub
+  App token). Permissions: `contents`, `pull-requests`, `issues` write. Generic user agent; once a week per chain.
+
+## 4. EAS Update (JS/UI fixes), compared with the pack
+
+**What it needs** (check the SDK 58 docs first, per `apps/native/AGENTS.md`): `npx expo install expo-updates` and
+`eas update:configure` (`updates.url`, `runtimeVersion`). Runtime policy `fingerprint`, because the app has custom
+native modules (tilo-health, -camera, -auth, the notify extension). Channels in `eas.json` (`production`,
+`preview`). `checkAutomatically: ON_LOAD` with `fallbackToCacheTimeout: 0`, so launch never waits and an update
+applies at the next cold start. Update code signing on. Publish only from a `main` workflow after `ship-critic`;
+roll back with `eas update:rollback`. One store build adds it.
+
+**Compliance impact.** Every launch calls `u.expo.dev`: Expo (650 Industries, US) sees the IP, platform, runtime and
+update IDs, and a random per-install `eas-client-id` (a device identifier). Expo becomes a new processor: a register
+row with DPA and transfer mechanism, a privacy policy update (`npm run legal:html` → Webflow), a `compliance` review
+and an App Store privacy label check, all in the same change.
+
+| | Data pack | EAS Update |
+|---|---|---|
+| Fixes | Food data only | Any JS/UI |
+| Processor | None new (GitHub Pages) | Expo, new |
+| Native build to adopt | Ships with the next store build (JS only) | One build with `expo-updates` |
+| Size per change | ~130 KB | Full JS bundle |
+
+## 5. Compliance and security
+
+- The pack request is a plain GET: no auth header, cookies, query string, user ID or device ID. It runs before
+  sign-in and without health consent because it carries no personal data. GitHub sees only the IP and user agent,
+  already covered by register row 55, whose purpose becomes "deliver the site and food updates to the app". One
+  line in the privacy policy; `compliance` sign-off.
+- Hash-named pack files never change; the manifest is re-checked with ETags.
+- Hash plus signature; 5 MB size cap; the app never runs anything from the pack (JSON only, schema-validated).
+- The signing key sits in a GitHub environment limited to `main`, with documented rotation (the app accepts two
+  public keys).
+- `nutrition-db` checks each chain's terms and robots.txt before automating it.
+
+## 6. Phases
+
+| # | Work | Effort | Review |
+|---|---|---|---|
+| 0 | Benn's decisions; register and policy lines | 0.5 d | compliance |
+| 1 | Pack builder, schema, names ledger, `check:pack`, signing, publish in `deploy.yml` | 2 d | security-data, nutrition-accuracy, ship-critic |
+| 2 | `foodDb` registry; `foodModel`, `insights` and scanners onto it; `gone` handling | 2 d | nutrition-accuracy, ship-critic (+ design if the withdrawn note is shown) |
+| 3 | Native fetch, verify, cache, swap, rollback, kill switch; tests; ships in the next store build | 2.5 d | security-data, compliance, ship-critic |
+| 4 | Fetchers + weekly `chain-check.yml` | 2 d | nutrition-db, security-data, ship-critic |
+| 5 | (Optional) EAS Update + store build | 1.5 d + review | compliance first, security-data, ship-critic |
+
+About 9 days for phases 0–4, plus 1.5 days for EAS Update.
+
+## Open decisions (Benn)
+
+1. Host on GitHub Pages at `app.tilo.fit` (recommended), keeping the Pages deploy running after the web app retires.
+2. Ed25519 signature on top of the hash (recommended).
+3. Is a merge to `main` enough to publish a pack, or should Benn or Sara also approve each publish in GitHub?
+4. Withdrawn foods: hide from search with a "No longer on the menu" note (needs a board), or keep them searchable?
+5. Swap a new pack at next launch only, or also on return to the foreground when no food sheet is open?
+6. EAS Update: now, later or never (Expo becomes a processor)?
+7. Weekly job: which chains are fetched automatically, and is fetching chain sites from CI OK under their terms?
+8. True OS background fetch (`expo-background-task`, native build) or foreground-only checks?
