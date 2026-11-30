@@ -755,6 +755,22 @@ Added 2026-09-28 (onboarding wizard review, before `ONBOARDING_ENABLED` goes on)
     (e) EAS Update is deferred, so Expo isn't a processor. If it's adopted, it needs its own row
         (a per-install `eas-client-id` is a device identifier), DPA, transfer mechanism, policy
         text and label check first (plan §4).
+    (f) Residual risk (security-data, 2026-11-30; `docs/food-pack-signing.md`, Known limits): the
+        phone stores the manifest's ETag and sends it back in `If-None-Match`
+        (`apps/native/lib/platform/foodPackCore.ts`). GitHub Pages' ETags are content-based, the
+        same for every phone, so in normal running it identifies no one and (a) holds. After a
+        takeover of `app.tilo.fit` (Pages, DNS or CNAME), a hostile host could hand each phone its
+        own ETag and recognise it on later checks, following one install across IP addresses (an
+        online identifier, Recital 30; the PECR reg. 6 "access to stored information" point
+        too). The signature doesn't stop this: the host can serve an old signed manifest with any
+        ETag. Accepted as residual because it needs a takeover first, the request still carries no
+        account, cookie or device ID, and the pack says nothing about the person. Condition: it
+        stays acceptable only while the ETag is the only value the phone echoes back and the host
+        is ours. A takeover of `app.tilo.fit` is a personal data breach to assess under Art. 33
+        (item 11), and the response includes a store build that stops sending the stored ETag. If
+        this ever needs closing outright, drop the conditional GET (the manifest is small, so a
+        full GET once a day costs little). The privacy and cookie policy lines don't change: they
+        describe our own service, and "no device number" stays true of it.
 
 Future changes that need the compliance agent first: any AI feature
 (`docs/plans/ai-platform-plan.md`), analytics or error tracking, email marketing (PECR
