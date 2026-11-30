@@ -72,7 +72,15 @@ export interface PackDeps {
   base?: string
 }
 
-interface Installed { version: number; sha256: string; manifest: PackManifest }
+interface Installed {
+  version: number
+  sha256: string
+  manifest: PackManifest
+  /** the stored pack failed its check on loading (missing or changed file, a key this build no longer
+   *  trusts, or a parse failure): never loaded or re-checked again, not counted as installed, so the
+   *  same version can be downloaded afresh (e.g. signed with a rotated key) */
+  bad?: 'file' | 'key' | 'parse'
+}
 export interface PackMeta {
   current?: Installed
   previous?: Installed
@@ -158,7 +166,7 @@ export async function manifestTrusted(m: PackManifest, keys: readonly string[], 
 }
 
 const allowed = (meta: PackMeta, bundledVersion: number, x?: Installed): x is Installed =>
-  !!x && x.version > bundledVersion && !(meta.revoked ?? []).includes(x.version)
+  !!x && !x.bad && x.version > bundledVersion && !(meta.revoked ?? []).includes(x.version)
 
 /** The installed version the app should be using per meta (no file read), or null for the bundled. */
 export function wantedVersion(meta: PackMeta, bundledVersion: number): number | null {
@@ -173,23 +181,30 @@ export function wantedVersion(meta: PackMeta, bundledVersion: number): number | 
 export async function loadInstalled(deps: PackDeps): Promise<FoodPack | null> {
   const meta = await readMeta(deps.fs)
   if (meta.disabled) return null
-  for (const [file, rec] of [[CURRENT, meta.current], [PREVIOUS, meta.previous]] as const) {
+  /** a definite failure: recorded, so this copy isn't re-checked on every foreground */
+  const markBad = async (slot: 'current' | 'previous', why: NonNullable<Installed['bad']>) => {
+    meta[slot] = { ...meta[slot]!, bad: why }
+    try { await writeMeta(deps.fs, meta) } catch { /* checked again next time */ }
+  }
+  for (const [slot, file] of [['current', CURRENT], ['previous', PREVIOUS]] as const) {
+    const rec = meta[slot]
     if (!allowed(meta, deps.bundledVersion, rec)) continue
     try {
       const size = await deps.fs.size(file)
-      if (size == null || size > PACK_MAX_BYTES) continue
+      if (size == null || size > PACK_MAX_BYTES) { await markBad(slot, 'file'); continue }
       const text = await deps.fs.read(file)
-      if (text == null || (await deps.sha256(text)) !== rec.sha256) continue
-      if (!(await manifestTrusted(rec.manifest, deps.keys, deps.verify)) || rec.manifest.sha256 !== rec.sha256) continue
+      if (text == null || (await deps.sha256(text)) !== rec.sha256) { await markBad(slot, 'file'); continue }
+      if (!(await manifestTrusted(rec.manifest, deps.keys, deps.verify)) || rec.manifest.sha256 !== rec.sha256) { await markBad(slot, 'key'); continue }
       const parsed = parsePack(text, { version: rec.version })
       if ('pack' in parsed) return parsed.pack
-    } catch { /* try the next one */ }
+      await markBad(slot, 'parse')
+    } catch { /* an I/O or crypto error: not marked, tried again next time */ }
   }
   return null
 }
 
 /**
- * One check for a newer pack: the manifest (conditional GET), then, if it's newer and trusted, the
+ * One check for a newer pack: the manifest (a plain GET), then, if it's newer and trusted, the
  * pack, verified before it's installed. Never throws.
  */
 export async function checkForUpdate(deps: PackDeps, opts: { force?: boolean } = {}): Promise<CheckResult> {

@@ -221,10 +221,6 @@ await refused('a food that no longer reproduces its published figure', 'rejected
   check('v3 over v2: installed, v2 kept as previous', r3.outcome === 'installed' && fs.files.get('previous.json') === t2 && (await loadInstalled(deps))?.version === 3)
   server.publish(t2, manifest(t2, 2))
   check('an older manifest (v2) after v3: unchanged', (await checkForUpdate(deps, force)).outcome === 'unchanged' && (await loadInstalled(deps))?.version === 3)
-  // a corrupt current file falls back to previous
-  fs.files.set('current.json', t3.slice(0, 100))
-  check('corrupt current: falls back to previous', (await loadInstalled(deps))?.version === 2)
-  fs.files.set('current.json', t3)
   // v3 revoked by a signed manifest: back to v2
   server.publish(t3, manifest(t3, 3, { revoked: [3] }))
   const rv = await checkForUpdate(deps, force)
@@ -245,6 +241,30 @@ await refused('a food that no longer reproduces its published figure', 'rejected
   server.publish(t4, manifest(t4, 4))
   const on = await checkForUpdate(deps, force)
   check('kill switch off again: v4 back in use', on.changed && (await loadInstalled(deps))?.version === 4)
+}
+
+// ---------- a stored pack that can't be used ----------
+{
+  const { server, deps, fs } = setup()
+  const t3 = text(3)
+  server.publish(t2, manifest(t2, 2)); await checkForUpdate(deps, force)
+  server.publish(t3, manifest(t3, 3)); await checkForUpdate(deps, force)
+  fs.files.set('current.json', t3.slice(0, 100))
+  check('corrupt current: falls back to previous', (await loadInstalled(deps))?.version === 2)
+  check('corrupt current: marked bad in meta', (await readMeta(fs)).current?.bad === 'file')
+  let reads = 0
+  const counting = { ...deps, fs: { ...fs, read: async (n: string) => { if (n === 'current.json') reads++; return fs.read(n) } } }
+  await loadInstalled(counting)
+  check('a bad copy is not re-checked on every foreground', reads === 0)
+  const again = await checkForUpdate(deps, force)
+  check('the same version is downloaded afresh once its copy is bad', again.outcome === 'installed' && (await loadInstalled(deps))?.version === 3, again)
+  check('a fresh copy is no longer bad', !(await readMeta(fs)).current?.bad)
+  // a key rotation: this build no longer trusts the key the stored pack was signed with
+  const rotated = { ...deps, keys: [OTHER.pub] }
+  check('stored pack signed with a dropped key: not used', (await loadInstalled(rotated)) === null && (await readMeta(fs)).current?.bad === 'key')
+  server.publish(t3, manifest(t3, 3, {}, OTHER.priv))
+  const re = await checkForUpdate(rotated, force)
+  check('key rotation: the same version, signed with the new key, installs', re.outcome === 'installed' && (await loadInstalled(rotated))?.version === 3, re)
 }
 
 // ---------- the registry swap ----------
