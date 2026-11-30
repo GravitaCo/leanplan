@@ -1,0 +1,45 @@
+{
+ "Costa": {
+  "fingerprint": "a3021ca3ac7c62aa4b2343223e6759a3ad7b250b05b7875c538f42d3c98bb3fd",
+  "items": [
+   "https://www.costa.co.uk/docs/branded-nutritional-info.pdf",
+   "https://www.costa.co.uk/docs/express-allergen-guide.pdf",
+   "https://www.costa.co.uk/docs/store-allergen-guide.pdf"
+  ],
+  "recorded": "2026-11-30"
+ },
+ "Greggs": {
+  "fingerprint": "18293c0e8756e6efc2d0af84a9aaa5b951a27e41ec3d12293d425f5cf0226742",
+  "items": [
+   "https://a.storyblok.com/f/94904/x/7dd8489dab/nutritional-information.pdf"
+  ],
+  "recorded": "2026-11-30"
+ },
+ "PizzaExpress": {
+  "fingerprint": "161d2d9b8ff0465a8402c35f424a2199fef89678c875ce34e7314428cb92d63b",
+  "items": [
+   "https://content-cdn.pizzaexpress.com/files/lj3txstz/production/13294855200defab10f0dcf4f178a8bae038b910.pdf",
+   "https://content-cdn.pizzaexpress.com/files/lj3txstz/production/13fc56df1fc780f7aa0a4d6bfc65c855bf8377e5.pdf",
+   "https://content-cdn.pizzaexpress.com/files/lj3txstz/production/1bebca8ed0449d8ab63c706b9f2450da4addd802.pdf",
+   "https://content-cdn.pizzaexpress.com/files/lj3txstz/production/249d05c98e46020bdd58394243c827e32870cf22.pdf",
+   "https://content-cdn.pizzaexpress.com/files/lj3txstz/production/4248f3d3421884e5e6206910b11c9bbe2776a89f.pdf",
+   "https://content-cdn.pizzaexpress.com/files/lj3txstz/production/981c035b36dbce94a881b5dc51b96165c6d59a17.pdf",
+   "https://content-cdn.pizzaexpress.com/files/lj3txstz/production/a05f61329218667a98dbed71e279850e99fd4c8d.pdf",
+   "https://content-cdn.pizzaexpress.com/files/lj3txstz/production/a9adac8b5712c5d922c561187d4f86f78566c18e.pdf",
+   "https://content-cdn.pizzaexpress.com/files/lj3txstz/production/acf889d0784f11b202265de63a611ee5f208184d.pdf",
+   "https://content-cdn.pizzaexpress.com/files/lj3txstz/production/b2599bdf0f44cd2527f0806993768637e9e24015.pdf",
+   "https://content-cdn.pizzaexpress.com/files/lj3txstz/production/bde1babff51653ddaf516f3c36f7f99b4b23c7cf.pdf",
+   "https://content-cdn.pizzaexpress.com/files/lj3txstz/production/d888da849dc764ed6bfda08e2d95ee16b69f5bef.pdf"
+  ],
+  "recorded": "2026-11-30"
+ },
+ "Starbucks": {
+  "fingerprint": "da76165e82f85f59c69066f620199ee30ce521099854ce8bd938bde0e511f39a",
+  "items": [
+   "https://www.starbucks.co.uk/sites/starbucks-uk-pwa/files/2026-08/AUT%2026_UK_AllergenBook_CORE_FOOD_v03-2.pdf",
+   "https://www.starbucks.co.uk/sites/starbucks-uk-pwa/files/2026-09/AUT_26_UK_AllergenBook_CORE_BEVERAGE_v04.pdf"
+  ],
+  "note": "the guides scripts/import/starbucks.py was last run on, not the page as of 30 Nov 2026",
+  "recorded": "2026-10-10"
+ }
+}
