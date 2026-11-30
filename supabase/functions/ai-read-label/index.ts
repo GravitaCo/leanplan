@@ -81,8 +81,13 @@ Rules:
 - Copy each value exactly as printed, including its unit and any symbol: "0.64g", "<0.5g", "trace", "2079kJ", "12%". Keep commas and decimal points exactly as printed.
 - Never calculate, convert, round, estimate or fill in a value. If a row or column is not printed, or you cannot read it with certainty, return an empty string for that cell and say so with low confidence if part of it is visible.
 - If energy is printed in one cell as kJ and kcal together (for example "2079kJ/497kcal"), put the kJ part in the kj row and the kcal part in the kcal row.
-- per100 is the "per 100 g" or "per 100 ml" column. serving is the column for one portion as sold (per serving, per portion, per pack, per bar, per biscuit, per slice). If there are several, use the first portion column for the product as sold, not "as prepared" or "with milk". ri is the "% reference intake" (%RI, %GDA) column; ri_basis says which column those percentages belong to.
-- serving_text is the portion the serving column is for, as printed, for example "30g" or "Per ½ pack (200g)". basis is "100g" or "100ml" from the per-100 column heading.
+- Read the per-100 column and the portion column separately, each from its own column. Never copy a figure from one into the other.
+- per100 is the "per 100 g" or "per 100 ml" column. If the label has one for the product as sold and one as prepared, use the as-sold one. If its only per-100 column is for the food prepared (made up with water or milk, "as prepared", "made up", often marked ** with a footnote such as "**when made up as per instructions"), copy that column.
+- serving is the column for one portion (per serving, per portion, per pot, per pack, per bar, per biscuit, per slice). Use the one on the same basis as per100: as sold with as sold, prepared with prepared. If the only portion column is on the other basis, copy it anyway; serving_state says which it is.
+- per100_state and serving_state: "as_sold" when that column is for the product as sold, "prepared" when its heading, a ** mark or a footnote says it is for the food prepared, made up or with milk, "unknown" when the label doesn't say. Look for the footnote under the table.
+- ri is the "% reference intake" (%RI, %GDA) column; ri_basis says which column those percentages belong to.
+- serving_text is the portion the serving column is for, as printed, with its weight or volume, for example "30g", "Per ½ pack (200g)" or "Per pot made up (168g)". basis is "100g" or "100ml" from the per-100 column heading.
+- net_text is the pack's net weight or volume as printed anywhere in the photos (for example "50g", "℮ 500 g", "4 x 22g"), or an empty string if none is shown. It is not the portion size.
 - Confidence per cell: "high" when every character is clear; "medium" when readable but small, curved or partly shaded; "low" when glare, blur, creases or cropping leave any character in doubt (for example 1 or 7, 5 or 6, 3 or 8, a missing decimal point).
 - From the front-of-pack photo, if one is given, copy the brand, the product name, the flavour or variety, and the pack size (for example "150g") as printed. Use empty strings when there is no front photo or a field isn't shown.
 - Set readable to false when no nutrition table is visible or it is too unclear to read at all.
@@ -90,6 +95,7 @@ Rules:
 
 Reply with only one JSON object and nothing else, no code fence, in exactly this shape. Every row has all three cells, and every cell has both keys:
 {"readable": true, "basis": "100g" | "100ml" | "unknown", "serving_text": "", "ri_basis": "per100" | "serving" | "none",
+ "per100_state": "as_sold" | "prepared" | "unknown", "serving_state": "as_sold" | "prepared" | "unknown", "net_text": "",
  "rows": {"kj": ROW, "kcal": ROW, "fat": ROW, "saturates": ROW, "carbohydrate": ROW, "sugars": ROW, "fibre": ROW, "protein": ROW, "salt": ROW, "alcohol": ROW},
  "front": {"brand": "", "product": "", "variety": "", "pack_size": ""}}
 where ROW is {"per100": CELL, "serving": CELL, "ri": CELL} and CELL is {"text": "as printed, or empty", "confidence": "high" | "medium" | "low"}.`
