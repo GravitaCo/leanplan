@@ -11,10 +11,13 @@ weights, so every food is per item (`each`), exactly as published. The snapshot 
 and nutrition fields. Deterministic: no AI, no guessing. Review the diff on each re-run.
 """
 import json, re, subprocess, sys
+from datetime import date
 
 SNAP = 'docs/data/snapshots/nandos-2026-09-25.json'
 OUT = 'src/core/data/chains/nandos.ts'
 URL = 'https://www.nandos.co.uk/food/menu/page-data/index/page-data.json'
+# an honest user agent naming the Tilo check (compliance register item 50(d)): never a browser's
+UA = 'TiloChainCheck/1.0 (+https://www.tilo.fit; weekly nutrition check)'
 
 # existing Tilo names are stable IDs (learned usuals match by name): keep them
 LEGACY = {
@@ -43,14 +46,14 @@ KIDS = {'Mains', 'Dino Sides'}  # Nandinos subsections that are kids' portions o
 
 
 def fetch():
-    out = subprocess.run(['curl', '-sSL', '--fail', '-A', 'Mozilla/5.0', URL], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(['curl', '-sSL', '--fail', '-A', UA, URL], capture_output=True, text=True, check=True).stdout
     menu = json.loads(out)['result']['data']['nandos']['menu']
     keep = ('id', 'displayName', 'subsection', 'restaurantGroup')
     sections = [{'id': s['id'], 'displayName': s['displayName'], 'items': [
         {**{k: it.get(k) for k in keep}, 'priceList': [p['displayName'] for p in it.get('priceList') or []],
          'nutritionalInfo': it['nutritionalInfo']} for it in s['items']]} for s in menu['sections']]
     snap = {'source': "Nando's UK menu (page data loaded by nandos.co.uk/food/menu)", 'url': URL,
-            'fetched': '2026-09-25', 'sections': sections}
+            'fetched': date.today().isoformat(), 'sections': sections}
     json.dump(snap, open(SNAP, 'w'), indent=1, ensure_ascii=False)
     print(f'saved {SNAP}')
 

@@ -14,10 +14,13 @@ figures and the serving is that exact weight; without one the food is per item (
 Deterministic: no AI, no guessing. Review the diff on each re-run.
 """
 import json, re, subprocess, sys, urllib.parse
+from datetime import date
 
 SNAP = 'docs/data/snapshots/burgerking-2026-09-25.json'
 OUT = 'src/core/data/chains/burgerking.ts'
 API = 'https://czqk28jt.apicdn.sanity.io/v2021-10-21/data/query/prod_bk_gb?query='
+# an honest user agent naming the Tilo check (compliance register item 50(d)): never a browser's
+UA = 'TiloChainCheck/1.0 (+https://www.tilo.fit; weekly nutrition check)'
 NUT = 'nutrition{calories,proteins,carbohydrates,sugar,fat,saturatedFat,fiber,salt,weight}'
 ITEM = f'_type, _id, "name": name.en, {NUT}'
 QUERY = ('*[_type=="menu" && name.en=="BK Menu"][0]{_id,_updatedAt,"sections": options[]->{_id,"name":name.en,'
@@ -68,10 +71,10 @@ SAUCES = 'DIPS'
 
 
 def fetch():
-    out = subprocess.run(['curl', '-sS', '--fail', API + urllib.parse.quote(QUERY)], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(['curl', '-sS', '--fail', '-A', UA, API + urllib.parse.quote(QUERY)], capture_output=True, text=True, check=True).stdout
     menu = json.loads(out)['result']
     snap = {'source': 'Burger King UK menu (Sanity dataset prod_bk_gb, read by burgerking.co.uk)',
-            'fetched': '2026-09-25', 'query': QUERY, 'menu': menu}
+            'fetched': date.today().isoformat(), 'query': QUERY, 'menu': menu}
     json.dump(snap, open(SNAP, 'w'), indent=1, ensure_ascii=False)
     print(f'saved {SNAP}')
 

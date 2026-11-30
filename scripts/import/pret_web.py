@@ -11,10 +11,13 @@ milk and caffeine option. The snapshot keeps only names, sections and nutrition.
 Deterministic: no AI, no guessing. Review the diff on each re-run.
 """
 import json, re, subprocess, sys
+from datetime import date
 
 SNAP = 'docs/data/snapshots/pret-2026-10-10.json'
 OUT = 'src/core/data/chains/pret.ts'
 SITE = 'https://www.pret.co.uk/en-GB'
+# an honest user agent naming the Tilo check (compliance register item 50(d)): never a browser's
+UA = 'TiloChainCheck/1.0 (+https://www.tilo.fit; weekly nutrition check)'
 CATEGORIES = ['hot-drinks', 'hot-food', 'breakfast', 'sandwiches-baguettes-wraps-and-flatbreads', 'cold-drinks',
               'super-plates-salads-and-protein-pots', 'sweet-and-savoury-snacks', 'fruit-and-fruit-pots',
               'little-pret-stars', 'veggie-and-vegan-friendly', 'pret-at-home']
@@ -24,7 +27,7 @@ NUTRIENTS = {'Energy (KJ)': 'kj', 'Energy (Kcal)': 'k', 'Protein (g)': 'p', 'Car
 # ---------------------------------------------------------------------------------------- fetch
 
 def page(url):
-    html = subprocess.run(['curl', '-sSL', '--fail', '-A', 'Mozilla/5.0', url], capture_output=True, text=True, check=True).stdout
+    html = subprocess.run(['curl', '-sSL', '--fail', '-A', UA, url], capture_output=True, text=True, check=True).stdout
     return json.loads(re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S).group(1))['props']['pageProps']
 
 
@@ -54,7 +57,7 @@ def fetch():
                                                     'default': v['defaultVariant'], **table(v['nutritionals'])} for v in full['variants']]
                 order.append(p['sku'])
     snap = {'source': 'Pret A Manger UK menu (data embedded in pret.co.uk/en-GB/products pages)',
-            'url': f'{SITE}/products', 'fetched': '2026-10-10', 'items': [items[s] for s in order]}
+            'url': f'{SITE}/products', 'fetched': date.today().isoformat(), 'items': [items[s] for s in order]}
     json.dump(snap, open(SNAP, 'w'), indent=1, ensure_ascii=False)
     print(f'saved {SNAP}: {len(order)} products')
 
