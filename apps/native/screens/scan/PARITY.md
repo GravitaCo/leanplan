@@ -72,6 +72,13 @@ signature).
 | Report this product (sp-6): reasons, Send off until one is picked, the three toasts | screen |
 | Duplicates: same barcode (dup-1) and likely same food (dup-2) ask first | N5's hook |
 
+**Native only (barcode serving audit, 30 Nov 2026; the web screen is frozen).** The shared draft now
+leaves the serving empty ("Needed") when Open Food Facts has no real one (no invented 100 g) and sets
+`draft.prepared` when the figures look like the food made up. Native then: never shows "These numbers
+are consistent" on a prepared draft; drops "· N servings" from the pack line on one (the pack is a dry
+weight); keeps the prepared note up after edits (`keep`); and hides a salt note once salt is edited
+(the web hides every non-serving note only when calories change).
+
 ## Scan the label (web LabelCaptureView)
 
 | Web behaviour or state | Native | Status |

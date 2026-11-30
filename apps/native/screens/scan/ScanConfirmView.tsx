@@ -147,9 +147,10 @@ export function ScanConfirmView({ draft, onBack, onClose, animate = true, onSave
     return still ? sugg : null
   }
 
-  // product-level notes mark calories until they're edited, the serving until it's typed
+  // product-level notes mark their field until it's edited (the serving until it's typed); a note on
+  // made-up figures stays, since it says what the serving means whatever is typed
   const kUnchanged = values.k === draft.values.k
-  const productNotes = draft.notes.filter((n) => (n.field === 'serving' ? !servingTouched : kUnchanged))
+  const productNotes = draft.notes.filter((n) => n.keep || (n.field === 'serving' ? !servingTouched : n.field === 'k' || n.field === 'name' ? kUnchanged : untouched(n.field)))
   const checked = checkLabel(values, { ml, name, usLabel: draft.usLabel, serving: g })
   // a label photo's own checks replace the general ones (they're stricter and name the cell)
   const problems = [...(info ? checked.filter((p) => p.kind === 'missing') : checked), ...productNotes]
@@ -169,7 +170,8 @@ export function ScanConfirmView({ draft, onBack, onClose, animate = true, onSave
     ...(live?.issues || []).filter((i) => !oneRow(i)).map((i) => i.msg),
   ])]
   const vague = draft.vague && name === draft.name
-  const allGood = !problems.length && !labelHard.length && !(live?.issues.length) && !lowConf.size
+  // made-up figures are never called consistent: they can hang together and still not be the pack as sold
+  const allGood = !problems.length && !labelHard.length && !(live?.issues.length) && !lowConf.size && !draft.prepared
 
   const pickKind = (k: FoodKind) => {
     setKind(k)
@@ -231,7 +233,8 @@ export function ScanConfirmView({ draft, onBack, onClose, animate = true, onSave
     setSugg(null)
   }
 
-  const servings = draft.pack && g > 0 ? Math.round((draft.pack / g) * 10) / 10 : null
+  // the pack is a dry weight: with made-up figures it isn't a number of servings
+  const servings = draft.pack && g > 0 && !draft.prepared ? Math.round((draft.pack / g) * 10) / 10 : null
   const gText = g > 0 ? `${round(g, 1)} ${unit}` : ''
   const fromLabel = draft.source === 'label'
 
