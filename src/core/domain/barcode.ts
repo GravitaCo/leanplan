@@ -416,8 +416,9 @@ export const PREPARED_NOTE = 'These figures look like they’re for the food pre
 export const preparedOnlyNote = (u: string) => `Open Food Facts only has figures for this prepared. If your label has a per 100 ${u} column as sold, copy that.`
 /** Squash and cordial: OFF can't say whether the figures are for it undiluted or diluted. */
 export const SQUASH_NOTE = 'Squash figures can be for it undiluted or diluted. Check which your pack gives.'
-export const servingOverPackNote = (s: number, pack: number, u: string) =>
-  `The serving (${s} ${u}) is bigger than the pack (${pack} ${u}), so it may be the prepared weight. Check the serving size on the pack.`
+/** `prepared`: only for food made up with water or milk; a serving copied from a bigger pack is the usual cause otherwise. */
+export const servingOverPackNote = (s: number, pack: number, u: string, prepared = false) =>
+  `The serving (${s} ${u}) is bigger than the pack (${pack} ${u})${prepared ? ', so it may be the prepared weight' : ''}. Check the serving size on the pack.`
 export const servingInMlNote = 'Open Food Facts gives the serving in ml, but these figures are per 100 g. Check the serving size on the pack.'
 export const bareServingNote = (s: number) => `Open Food Facts gives the serving as “${s}” with no unit. Check it’s ${s} g on the pack.`
 export const wholePackNote = (n: number, u: string) => `Open Food Facts lists no serving, so this is the whole pack (${n} ${u}). Check the pack.`
@@ -543,14 +544,15 @@ export function preparedNow(d: Pick<ScanDraft, 'prepared' | 'preparedBelow' | 'v
   return k === undefined || k === d.values.k || (d.preparedBelow !== undefined && k < d.preparedBelow)
 }
 
-/** Salt is 2.5 × sodium. A note when OFF's two lines disagree by more than 10% (and 0.03 g). */
+/** Salt is 2.5 × sodium. A note when OFF's two lines disagree by more than 10% (and 0.03 g). It never says
+ *  which is right: sodium is as often the wrong line (Heinz Beanz: salt 0.6 g is the pack's, sodium isn't). */
 export function saltSodiumNote(nutriments: OffProduct['nutriments'], ml = false): LabelProblem | undefined {
   const n = nutriments || {}
   const salt = num(n['salt_100g']), sodium = num(n['sodium_100g'])
   if (salt === undefined || sodium === undefined || salt <= 0 || sodium < 0) return undefined
   const expected = 2.5 * sodium
   if (Math.abs(salt - expected) <= Math.max(0.1 * Math.max(salt, expected), 0.03)) return undefined
-  return { field: 'salt', kind: 'odd', msg: `Salt (${saltText(salt)} g) and sodium (${saltText(sodium)} g) per 100 ${ml ? 'ml' : 'g'} don’t match. Salt should be about ${saltText(expected)} g. Check the salt on your pack.` }
+  return { field: 'salt', kind: 'odd', msg: `Salt (${saltText(salt)} g) and sodium (${saltText(sodium)} g) per 100 ${ml ? 'ml' : 'g'} don’t agree. Check the salt on your pack.` }
 }
 
 /** A salt figure in plain decimals, never exponent form: 2 decimals, or 2 significant figures when smaller. */
@@ -625,7 +627,7 @@ export function draftFromOff(barcode: string, raw: unknown, taken: Iterable<stri
   const eatFallback = serv !== undefined || kind !== 'eat' || prepared || wholePack || overPack || inMl ? undefined : unit ?? whole
   const eat = serv ?? eatFallback
   if (wholePack) servingNote('Open Food Facts lists the whole pack as one serving. Check the serving size on the pack.')
-  else if (overPack) servingNote(servingOverPackNote(given!, pack!, u))
+  else if (overPack) servingNote(servingOverPackNote(given!, pack!, u, !!why))
   else if (inMl) servingNote(servingInMlNote)
   else if (serv === undefined && !prepared) {
     if (whole !== undefined && eat === whole) servingNote(wholePackNote(whole, u), 'eat')

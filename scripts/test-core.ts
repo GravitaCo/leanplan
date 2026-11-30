@@ -2201,7 +2201,8 @@ function offRecordsAudit(): void {
     ['bare "36" serving: 36 g (fits the 288 g pack), with a note to check it; "4" on a 400 g pack is not a serving', draft('5057172484461').serving.cook === 36 && hasNote(draft('5057172484461'), /“36” with no unit/, 'serving') && draftFromOff('1', { serving_size: '4', quantity: '400 g', nutriments: { 'energy-kcal_100g': 380 } }, []).serving.cook === undefined],
     ['salt over 10 g: Moma porridge (10.9 g) flagged; typed values still nudged; a sauce isn\'t', saltNote(draft('5060146373074')) && checkLabel({ k: 200, p: 10, c: 20, f: 5, salt: 12 }).some((p) => p.field === 'salt') && !draftFromOff('1', { product_name: 'Light soy sauce', categories_tags: ['en:sauces', 'en:soy-sauces'], serving_quantity: 15, nutriments: { 'energy-kcal_100g': 60, proteins_100g: 6, carbohydrates_100g: 8, fat_100g: 0, salt_100g: 16 } }, []).notes.some((n) => n.field === 'salt')],
     ['salt under 0.005 g in a food: BOL soup (0.001 g) flagged', saltNote(draft('5060430292784'))],
-    ['salt ≠ 2.5 × sodium: Muscle Moose and King Pot Noodle Beef & Tomato flagged, with the expected figure', hasNote(draft('5056555203347'), /^Salt \(0\.23 g\) and sodium \(0\.31 g\) per 100 g don’t match\. Salt should be about 0\.77 g\./, 'salt') && hasNote(draft('8722700153276'), /don’t match/, 'salt')],
+    ['salt ≠ 2.5 × sodium: Muscle Moose and King Pot Noodle Beef & Tomato flagged, never claiming which is right', hasNote(draft('5056555203347'), /^Salt \(0\.23 g\) and sodium \(0\.31 g\) per 100 g don’t agree\. Check the salt on your pack\.$/, 'salt') && hasNote(draft('8722700153276'), /don’t agree/, 'salt')],
+    ['salt vs sodium, Heinz Beanz (salt 0.6 g right, sodium 0.497 g wrong): no figure claimed', saltSodiumNote({ salt_100g: 0.6, sodium_100g: 0.497 })?.msg === 'Salt (0.6 g) and sodium (0.5 g) per 100 g don’t agree. Check the salt on your pack.'],
     ['salt vs sodium: not when salt is 0, nor under 0.03 g apart', !saltSodiumNote({ salt_100g: 0, sodium_100g: 0.01 }) && !saltSodiumNote({ salt_100g: 0.05, sodium_100g: 0.01 })],
     ['salt figures never in exponent form', saltText(1e-7) === '0.0000001' && saltText(0.000225) === '0.00022' && saltText(14.0925) === '14.09' && saltText(0) === '0'],
     ['controls: canned soup, Weetabix, a dry noodle cup, porridge and hot chocolate powders are not flagged as prepared', ['5000157062673', '5010029000016', '8801043031011', '5060146373074', '5021991938771', '5034660021537'].every((c) => !draft(c).prepared && !draft(c).preparedWhy)],
@@ -2216,7 +2217,7 @@ function offRecordsAudit(): void {
   // must-not-flag: waters (a 1 L serving on a 500 ml bottle, salt of a few mg)
   const evian = draft('3068320055008'), volvic = draft('3057640257773')
   checks.push(
-    ['Evian: not flagged as prepared, no salt note; the 1000 ml serving on a 500 ml bottle is dropped with the serving note only', !evian.prepared && !evian.preparedWhy && !saltNote(evian) && noServing(evian) && hasNote(evian, /^The serving \(1000 ml\) is bigger than the pack \(500 ml\)/, 'serving') && evian.notes.length === 1],
+    ['Evian: not flagged as prepared, no salt note; the 1000 ml serving on a 500 ml bottle is dropped with the serving note only', !evian.prepared && !evian.preparedWhy && !saltNote(evian) && noServing(evian) && hasNote(evian, /^The serving \(1000 ml\) is bigger than the pack \(500 ml\)\. Check the serving size on the pack\.$/, 'serving') && evian.notes.length === 1],
     ['Volvic: not flagged, no salt note, consistent', !volvic.prepared && !saltNote(volvic) && consistent(volvic)],
   )
 
