@@ -70,6 +70,7 @@ export const SOURCES: Record<string, Source> = {
   // nutrition-accuracy, Nov 2026), so lager comes from the brands' UK product specifications.
   'carling-uk': { label: 'Carling Original 4% product specification, Sep 2022 (via One Stop)', url: 'https://www.onestop.co.uk/wp-content/uploads/Carling-Original-Lager-Beer-4-x-568ml-376364.pdf' },
   'stella-uk': { label: 'Stella Artois 4.6% product specification, Sep 2022 (via One Stop)', url: 'https://www.onestop.co.uk/wp-content/uploads/Stella-Artois-Belgium-Premium-Lager-4-x-568ml-400989.pdf' },
+  'heineken-uk': { label: 'Heineken 0.0 product specification, Sep 2022 (via One Stop)', url: 'https://www.onestop.co.uk/wp-content/uploads/Heineken-0.0-Lager-Beer-6-x-330ml-Cans-393632.pdf' },
   // Tilo's shared product list (docs/migrations/2026-10-10-shared-products.sql): a pack label read
   // by another Tilo user's label photo, saved as `<key>:<barcode>` with the tier it had when saved.
   // Here `err` is the tier's EXTRA margin, added on top of the capture margin and the label margin

@@ -55,7 +55,7 @@ export function foodModelSuite(): number {
   for (const [q, n] of [['fried egg', 'Egg, fried'], ['scrambled eggs', 'Egg, scrambled with milk and butter'], ['boiled egg', 'Egg, boiled'],
     ['poached egg', 'Egg, poached'], ['oyster sauce', 'Blue Dragon Oyster sauce'],
     // everyday foods batch 1 (docs/data/missing-foods-2026-11.md), and the one-word queries it must not take over
-    ['toast', 'Toast, white'], ['crumpet', 'Crumpet, toasted'], ['beer', 'Carling Original Lager'], ['lager', 'Carling Original Lager'], ['pint of bitter', 'Bitter (ale)'],
+    ['toast', 'Toast, white'], ['crumpet', 'Crumpet, toasted'], ['beer', 'Carling Original Lager'], ['lager', 'Carling Original Lager'], ['alcohol free beer', 'Heineken 0.0 Alcohol-free Lager'], ['0.0', 'Heineken 0.0 Alcohol-free Lager'], ['pint of bitter', 'Bitter (ale)'],
     ['boiled broccoli', 'Broccoli, boiled'], ['satsuma', 'Satsuma / clementine'], ['roast pork', 'Pork, roast'],
     ['stuffing', 'Stuffing, sage and onion (from a mix)'], ['twix', 'Caramel biscuit fingers, chocolate-covered'], ['salad cream', 'Salad cream'],
     ['hot cross bun', 'Hot cross bun, homemade'], ['fried bacon', 'Bacon, back, dry-fried'], ['gammon', 'Gammon joint, boiled'], ['mince pie', 'Mince pie'], ['steak', 'Sirloin steak, grilled'], ['latte', 'Latte or cappuccino'],

@@ -5,7 +5,7 @@
  * appends the new content hash to docs/data/food-pack-versions.json; `npm run check:pack` fails
  * until it has been run. Don't edit the first two numbers by hand.
  */
-export const FOOD_PACK_VERSION = 2
+export const FOOD_PACK_VERSION = 3
 export const FOOD_PACK_CREATED = '2026-11-30'
 
 /** Pack versions no app may use (a bad publish). Published in the signed manifest; an app holding
