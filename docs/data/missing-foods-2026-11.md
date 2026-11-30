@@ -5,7 +5,7 @@ Everyday UK foods people log that the built-in database did not have, checked on
 ## Counts
 
 - 470 everyday foods checked (the two lagers, sourced from brand labels, are listed under Drinks); before this batch, plain searches for most of them returned nothing or only a chain's item.
-- **155 added in batch 1**: 153 from CoFID (`src: 'cofid:<code>'`, values exactly as CoFID gives them) and two lagers from the brands' UK specifications (CoFID's lager reads about 25% low). Audit: `food-audit-2026-11-everyday.json`.
+- **156 added in batch 1**: 154 from CoFID (`src: 'cofid:<code>'`, values exactly as CoFID gives them) and two lagers from the brands' UK specifications (CoFID's lager reads about 25% low). Audit: `food-audit-2026-11-everyday.json`.
 - 276 more that CoFID covers, for later batches.
 - 15 were already in the database (a takeaway or curry-house entry on the same CoFID row), so not added again; 6 of them need an alias to be found. See "Search gaps".
 - 23 have no CoFID row: they need the brand's UK figures or a pack label (or USDA as a last resort).
@@ -530,7 +530,7 @@ Within each group: very common first, then common, then occasional; within a lev
 | Very common | Green tea | "green tea" | 17-171 Tea, green, infusion | Batch 1 (added) |
 | Very common | Herbal tea | "herbal tea" | 17-172 Tea, herbal, infusion | Batch 1 (added) |
 | Very common | Squash, no added sugar, diluted | "no added sugar squash" | 17-846 Fruit juice drink/squash, no sugar added, diluted | Batch 1 (added) |
-| Common | Lager, alcohol-free | "alcohol free beer" | 17-212 Lager, alcohol-free (7 kcal) | Held back: likely the same missing-carbohydrate gap as lager; source from a brand label |
+| Common | Lager, alcohol-free | "alcohol free beer" | 17-212 Lager, alcohol-free (7 kcal) | Batch 1 (added); likely the same missing-carbohydrate gap as lager: check against a brand label |
 | Common | Cream liqueur | "baileys" | 17-768 Liqueurs, cream | Batch 1 (added) |
 | Common | Bitter, premium (best bitter) | "best bitter" | 17-208 Beer, bitter, best, premium | Later batch |
 | Common | White wine, medium | "medium white wine" | 17-756 Wine, white, medium | Later batch |
@@ -609,3 +609,4 @@ In the database, but a natural phrasing does not find it first (an alias would f
 - Brand names: a brand alias stays only where the brand's current UK label is within about 5% per serving at the default portion, checked and recorded in the audit note: "twix" (493 vs 495 kcal/100 g; default two fingers, 50 g) and "hula hoops" (499 vs 480; default one 24 g bag, 4% low). Every other brand alias was dropped (frosties and shreddies were 7% out, Müller Light's 160 g pot differs from the 125 g default; the rest unverified). CoFID rows named after a brand carry generic names: "Chocolate bar, nougat and caramel" (Mars row; UK label 10% higher), "Chocolate bar, peanut, nougat and caramel" (Snickers row), "Stout" (Guinness row; UK label 6% lower). Brand foods with their own labels (Mars, Snickers, Guinness, Müller Light, Frosties) are candidates for a later batch, named after the brand.
 - Lager: CoFID's lager rows (17-749 standard, 17-751 premium) leave out the dextrin carbohydrate and read about 25% low against UK labels, so lager comes from the Carling Original (32 kcal, 2.4 g carbs per 100 ml) and Stella Artois 4.6% (39 kcal, 3.2 g) specifications. Carling carries the aliases "lager" and "beer". Bitter was checked against a label (John Smith's Extra Smooth 3.4%: 30 kcal per 100 ml, the same as CoFID) and stays on CoFID.
 - Hot cross bun is CoFID's homemade recipe (11-1084, the only row), and its name says so.
+- Names recorded in the food-pack ledger before these review changes stay in the renamed foods' `alias` field (logs under an old name count as the new food; they are not search aliases, so brand names don't surface the generic foods) ("Lager", "Lager, premium (about 5%)", "Mars bar (or similar)", "Snickers (or similar)", "Stout (Guinness)", "Bacon, back, fried", "Gammon, roast or boiled joint", "Hot cross bun"). Names are IDs and may never disappear.

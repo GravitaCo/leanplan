@@ -205,7 +205,7 @@
   "status": "new",
   "serving_g": 70,
   "serving_estimate": true,
-  "note": "Default 70 g = one bun. CoFID has only a homemade recipe (11-1084), no shop-bought row (an estimate, not a published portion)."
+  "note": "Default 70 g = one bun. CoFID has only a homemade recipe (11-1084), no shop-bought row (an estimate, not a published portion). Old name \"Hot cross bun\" kept in `alias` (food-pack names ledger: logs under the old name count as this food; not a search alias)."
  },
  {
   "n": "Teacake (currant bun)",
@@ -989,7 +989,7 @@
   "status": "new",
   "serving_g": 50,
   "serving_estimate": false,
-  "note": "Default 50 g, the same serving as \"Bacon, grilled\". Cooked without added fat, so flagged cook for the cooking-fat question."
+  "note": "Default 50 g, the same serving as \"Bacon, grilled\". Cooked without added fat, so flagged cook for the cooking-fat question. Old name \"Bacon, back, fried\" kept in `alias` (food-pack names ledger: logs under the old name count as this food; not a search alias)."
  },
  {
   "n": "Bacon, streaky, grilled",
@@ -1085,7 +1085,7 @@
   "status": "new",
   "serving_g": 150,
   "serving_estimate": false,
-  "note": "Default 150 g, the same serving as \"Gammon / ham steak, cooked\". CoFID 19-021 is the boiled joint."
+  "note": "Default 150 g, the same serving as \"Gammon / ham steak, cooked\". CoFID 19-021 is the boiled joint. Old name \"Gammon, roast or boiled joint\" kept in `alias` (food-pack names ledger: logs under the old name count as this food; not a search alias)."
  },
  {
   "n": "Sirloin steak, grilled",
@@ -1997,7 +1997,7 @@
   "status": "new",
   "serving_g": 51,
   "serving_estimate": true,
-  "note": "Default 51 g = one standard bar (an estimate, not a published portion). CoFID row 'Mars bar and own brand equivalents'. Generic name and no brand alias: the current UK Mars label is 448 kcal/100 g (228 kcal per 51 g bar), 10% above this row."
+  "note": "Default 51 g = one standard bar (an estimate, not a published portion). CoFID row 'Mars bar and own brand equivalents'. Generic name and no brand alias: the current UK Mars label is 448 kcal/100 g (228 kcal per 51 g bar), 10% above this row. Old name \"Mars bar (or similar)\" kept in `alias` (food-pack names ledger: logs under the old name count as this food; not a search alias)."
  },
  {
   "n": "Chocolate bar, peanut, nougat and caramel",
@@ -2013,7 +2013,7 @@
   "status": "new",
   "serving_g": 48,
   "serving_estimate": true,
-  "note": "Default 48 g = one standard bar (an estimate, not a published portion). CoFID row 'Topic/Snickers and own brand equivalents'. Generic name and no brand alias: UK Snickers labels give 495 to 510 kcal/100 g (label versions differ), 3 to 6% above this row."
+  "note": "Default 48 g = one standard bar (an estimate, not a published portion). CoFID row 'Topic/Snickers and own brand equivalents'. Generic name and no brand alias: UK Snickers labels give 495 to 510 kcal/100 g (label versions differ), 3 to 6% above this row. Old name \"Snickers (or similar)\" kept in `alias` (food-pack names ledger: logs under the old name count as this food; not a search alias)."
  },
  {
   "n": "Sugar-coated chocolate sweets",
@@ -2301,7 +2301,7 @@
   "status": "new",
   "serving_g": 568,
   "serving_estimate": true,
-  "note": "Default 568 ml = one pint (an estimate, not a published portion). CoFID gives drinks per 100 g; stored per 100 ml as the other drinks are (density about 1). Generic name: UK Guinness Draught labels give 35 kcal per 100 ml (Sainsbury's, Ocado listings), 6% below this row, so no brand alias."
+  "note": "Default 568 ml = one pint (an estimate, not a published portion). CoFID gives drinks per 100 g; stored per 100 ml as the other drinks are (density about 1). Generic name: UK Guinness Draught labels give 35 kcal per 100 ml (Sainsbury's, Ocado listings), 6% below this row, so no brand alias. Old name \"Stout (Guinness)\" kept in `alias` (food-pack names ledger: logs under the old name count as this food; not a search alias)."
  },
  {
   "n": "Cider, dry",
@@ -2464,7 +2464,7 @@
   "status": "new",
   "serving_g": 568,
   "serving_estimate": true,
-  "note": "Brand pack figures per 100 ml (the sheet heads the column 'per 100g'; it is the drink). Also published: 182 kcal, 1.1 g protein, 14 g carbohydrate, fat trace per 568 ml; one pint in the app = 182 kcal. Fat 'trace' stored as 0. Default 568 ml = one pint (an estimate). Replaces CoFID lager (17-749, 24 kcal), which leaves out the dextrin carbs and reads about 25% low (nutrition-accuracy, 30 Nov 2026). Takes the alias 'lager' (the old name 'Lager', never shipped in this form) and 'beer'."
+  "note": "Brand pack figures per 100 ml (the sheet heads the column 'per 100g'; it is the drink). Also published: 182 kcal, 1.1 g protein, 14 g carbohydrate, fat trace per 568 ml; one pint in the app = 182 kcal. Fat 'trace' stored as 0. Default 568 ml = one pint (an estimate). Replaces CoFID lager (17-749, 24 kcal), which leaves out the dextrin carbs and reads about 25% low (nutrition-accuracy, 30 Nov 2026). Takes the alias 'lager' (the old name 'Lager', never shipped in this form) and 'beer'. Old name \"Lager\" kept in `alias` (food-pack names ledger: logs under the old name count as this food; not a search alias)."
  },
  {
   "n": "Stella Artois Lager (4.6%)",
@@ -2483,6 +2483,22 @@
   "status": "new",
   "serving_g": 568,
   "serving_estimate": true,
-  "note": "Brand pack figures per 100 ml (the sheet heads the column 'per 100g'; it is the drink). Also published: 224 kcal, 2 g protein, 17.9 g carbohydrate, 0 g fat per 568 ml; one pint in the app = 222 kcal. Fat 'trace' stored as 0. Default 568 ml = one pint (an estimate). Replaces CoFID lager (17-749, 24 kcal), which leaves out the dextrin carbs and reads about 25% low (nutrition-accuracy, 30 Nov 2026)."
+  "note": "Brand pack figures per 100 ml (the sheet heads the column 'per 100g'; it is the drink). Also published: 224 kcal, 2 g protein, 17.9 g carbohydrate, 0 g fat per 568 ml; one pint in the app = 222 kcal. Fat 'trace' stored as 0. Default 568 ml = one pint (an estimate). Replaces CoFID lager (17-749, 24 kcal), which leaves out the dextrin carbs and reads about 25% low (nutrition-accuracy, 30 Nov 2026). Old name \"Lager, premium (about 5%)\" kept in `alias` (food-pack names ledger: logs under the old name count as this food; not a search alias)."
+ },
+ {
+  "n": "Lager, alcohol-free",
+  "ref": {
+   "source": "CoFID",
+   "code": "17-212",
+   "name": "Lager, alcohol-free",
+   "k": 7.0,
+   "p": 0.4,
+   "c": 1.5,
+   "f": 0.0
+  },
+  "status": "new",
+  "serving_g": 330,
+  "serving_estimate": true,
+  "note": "Default 330 ml = one 330 ml bottle (an estimate, not a published portion). CoFID gives drinks per 100 g; stored per 100 ml as the other drinks are (density about 1). Kept because the name is in the food-pack ledger; CoFID's lager rows read low (missing dextrin carbohydrate), and this row (7 kcal) likely does too: to check against UK alcohol-free lager labels (flagged to nutrition-accuracy, 30 Nov 2026)."
  }
 ]
