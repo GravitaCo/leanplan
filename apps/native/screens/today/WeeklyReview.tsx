@@ -31,6 +31,8 @@ import { pushSupported } from '@/data/push'
 import { BTN, font, num, tx, useTokens, type Tokens, GLYPH_ROOM } from '../../lib/theme'
 import { BareSheet } from '../../lib/ui/primitives'
 import { Icon, type IconName } from '../../lib/ui/icons'
+import { pushPermission } from '../../lib/platform/push'
+
 
 const ICON: Record<'mind' | 'move' | 'food' | 'weight', IconName> = { mind: 'heart', move: 'dumbbell', food: 'fork', weight: 'weight' }
 
@@ -551,7 +553,7 @@ export function ReviewDaySheet({ onClose }: { onClose: () => void }) {
   const showToast = useStore((s) => s.showToast)
   const remind = async () => {
     const ok = await setReviewPush(true)
-    showToast(ok ? LOOP.toastOn : typeof Notification !== 'undefined' && Notification.permission === 'denied' ? LOOP.toastDenied : LOOP.toastFailed)
+    showToast(ok ? LOOP.toastOn : pushPermission() === 'denied' ? LOOP.toastDenied : LOOP.toastFailed)
   }
   const sec = { backgroundColor: sheetCard, borderRadius: 22, padding: 16, gap: 10 }
   const d = (s: string) => <Text style={[tx(13, 400), { color: t.label2 }, { lineHeight: 19 }]}>{s}</Text>
