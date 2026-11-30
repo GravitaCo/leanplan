@@ -8,10 +8,10 @@ import { createHash, generateKeyPairSync, sign, type KeyObject } from 'node:cryp
 import * as ed from '@noble/ed25519'
 import { FOODS } from '@/core/data/foods'
 import { SOURCES } from '@/core/data/sources'
-import { manifestMessage, packFileName, packText, PACK_MAX_BYTES, type PackManifest } from '@/core/data/pack'
-import { foodByName, foodsRevision, foodsVersion, getFoods, holdFoods, subscribeFoods, swapFoods } from '@/core/data/foodDb'
+import { manifestMessage, packFileName, packText, parsePack, PACK_MAX_BYTES, type PackManifest } from '@/core/data/pack'
+import { BUNDLED_FOODS_VERSION, foodByName, foodsRevision, foodsVersion, getFoods, holdFoods, subscribeFoods, swapFoods } from '@/core/data/foodDb'
 import { allFoods, isMine, mineIndex } from '@/screens/food/foodModel'
-import { checkForUpdate, loadInstalled, readMeta, utf8Length, CHECK_EVERY_MS, RETRY_AFTER_MS, type PackDeps, type PackFs, type PackResponse } from '../lib/platform/foodPackCore'
+import { checkForUpdate, loadInstalled, readMeta, utf8Decode, utf8Length, CHECK_EVERY_MS, RETRY_AFTER_MS, type ManifestResponse, type PackDeps, type PackFs } from '../lib/platform/foodPackCore'
 
 let failed = 0
 let passed = 0
@@ -27,36 +27,50 @@ const BASE = 'https://packs.test/'
 const SOME = FOODS.slice(0, 60)
 const text = (version: number, foods = SOME) => packText(foods, SOURCES, version, '2026-12-01')
 
+let SEQ = 0
+/** A signed manifest; each one made gets a higher seq than the last, as publishing does. */
 function manifest(ptext: string, version: number, over: Partial<PackManifest> = {}, key = KEY.priv): PackManifest {
   const sha = sha256(ptext)
-  const base = { schema: 1, version, url: packFileName(sha), sha256: sha, bytes: Buffer.byteLength(ptext, 'utf8'), minApp: 1, revoked: [] as number[], disable: false, ...over }
+  const base = { schema: 1, seq: ++SEQ, version, url: packFileName(sha), sha256: sha, bytes: Buffer.byteLength(ptext, 'utf8'), minApp: 1, revoked: [] as number[], disable: false, ...over }
   const { sig: _s, ...unsigned } = base as PackManifest
   return { ...unsigned, sig: over.sig ?? sign(null, Buffer.from(manifestMessage(unsigned), 'utf8'), key).toString('hex') }
 }
 
-/** A fake server: the manifest and any packs it serves, or offline. */
+/** A fake server: the manifest and any packs it serves, or offline. Bodies are capped the way the
+ *  phone reads them (streamed manifest, download to a file), whatever Content-Length says. */
 class Server {
   manifest: PackManifest | string | null = null
   packs = new Map<string, string>()
   offline = false
+  /** a broken download that ignores the cap (the core must still refuse to read the file) */
+  ignoreCap = false
   etag = 'W/"1"'
   requests: { url: string; headers: Record<string, string> }[] = []
+  /** called during the manifest request (to look at what was recorded before the network) */
+  during?: () => Promise<void>
   publish(ptext: string, m: PackManifest | string, servedAs?: string) {
     this.manifest = m
     this.packs.set(servedAs ?? (typeof m === 'string' ? '' : m.url), ptext)
     this.etag = `W/"${Math.random()}"`
   }
-  fetch = async (url: string, init: { headers: Record<string, string> }): Promise<PackResponse> => {
-    this.requests.push({ url, headers: init.headers })
+  getManifest = async (url: string, headers: Record<string, string>, max: number): Promise<ManifestResponse> => {
+    this.requests.push({ url, headers })
+    if (this.during) await this.during()
     if (this.offline) throw new TypeError('Network request failed')
-    const res = (status: number, body = '', headers: Record<string, string> = {}): PackResponse => ({ status, headers: { get: (n) => headers[n.toLowerCase()] ?? null }, text: async () => body })
-    if (url === BASE + 'manifest.json') {
-      if (this.manifest == null) return res(404)
-      if (init.headers['If-None-Match'] === this.etag) return res(304)
-      return res(200, typeof this.manifest === 'string' ? this.manifest : JSON.stringify(this.manifest), { etag: this.etag })
-    }
-    const name = url.slice(BASE.length)
-    return this.packs.has(name) ? res(200, this.packs.get(name)!) : res(404)
+    if (url !== BASE + 'manifest.json' || this.manifest == null) return { status: 404, etag: null }
+    if (headers['If-None-Match'] === this.etag) return { status: 304, etag: this.etag }
+    const body = typeof this.manifest === 'string' ? this.manifest : JSON.stringify(this.manifest)
+    if (Buffer.byteLength(body, 'utf8') > max) return { status: 200, etag: this.etag, tooBig: true }
+    return { status: 200, etag: this.etag, text: body }
+  }
+  downloader = (fs: ReturnType<typeof memFs>) => async (url: string, name: string, max: number): Promise<'ok' | 'too-big'> => {
+    this.requests.push({ url, headers: {} })
+    if (this.offline) throw new TypeError('Network request failed')
+    const body = this.packs.get(url.slice(BASE.length))
+    if (body == null) throw new Error('UnableToDownload: 404')
+    if (!this.ignoreCap && Buffer.byteLength(body, 'utf8') > max) return 'too-big'
+    fs.files.set(name, body)
+    return 'ok'
   }
 }
 
@@ -68,6 +82,7 @@ function memFs(): PackFs & { files: Map<string, string> } {
     write: async (n, t) => { files.set(n, t) },
     move: async (a, b) => { const t = files.get(a); if (t == null) throw new Error('no ' + a); files.set(b, t); files.delete(a) },
     remove: async (n) => { files.delete(n) },
+    size: async (n) => (files.has(n) ? Buffer.byteLength(files.get(n)!, 'utf8') : null),
   }
 }
 
@@ -77,7 +92,8 @@ function setup(over: Partial<PackDeps> = {}) {
   let now = Date.UTC(2026, 11, 1)
   const deps: PackDeps = {
     fs,
-    fetch: server.fetch,
+    getManifest: server.getManifest,
+    download: server.downloader(fs),
     sha256: async (t) => sha256(t),
     verify: (sig, msg, key) => ed.verifyAsync(ed.etc.hexToBytes(sig), new TextEncoder().encode(msg), ed.etc.hexToBytes(key)),
     now: () => now,
@@ -181,7 +197,7 @@ await refused('a food that no longer reproduces its published figure', 'rejected
   check('a day later: conditional GET, 304 is unchanged', r.outcome === 'unchanged' && last.headers['If-None-Match'] === server.etag)
   const other = setup({ ...deps, keys: [KEY.pub, OTHER.pub] })
   other.fs.files.set('meta.json', JSON.stringify(await readMeta(deps.fs)))
-  await checkForUpdate({ ...deps, keys: [KEY.pub, OTHER.pub], fetch: other.server.fetch }, force)
+  await checkForUpdate({ ...deps, keys: [KEY.pub, OTHER.pub], getManifest: other.server.getManifest }, force)
   check('a new build (other keys) does not reuse the old ETag', !other.server.requests[0].headers['If-None-Match'])
 }
 
@@ -242,7 +258,7 @@ await refused('a food that no longer reproduces its published figure', 'rejected
   check('after the swap: new indexes, own foods still mine', allFoods(mine)[mineIndex(0)].n === 'My food' && !isMine(SOME.length) && isMine(SOME.length + 1))
   check('after the swap: foodByName finds pack foods', foodByName('Pack-only test food')?.n === 'Pack-only test food' && !foodByName(FOODS[FOODS.length - 1].n))
   check('bundled shared-list sources survive a swap', Object.keys(SOURCES).some((k) => k.startsWith('shared-')) && !!SOURCES.off)
-  check('back to the bundled data', swapFoods(null) && foodsVersion() === 1 && getFoods() === FOODS && !!foodByName(FOODS[FOODS.length - 1].n))
+  check('back to the bundled data', swapFoods(null) && foodsVersion() === BUNDLED_FOODS_VERSION && getFoods() === FOODS && !!foodByName(FOODS[FOODS.length - 1].n))
   unsub()
   // a renamed food is still found by its old name
   const renamed = { ...SOME[2], n: SOME[2].n + ' (new name)', alias: [SOME[2].n] }
@@ -251,6 +267,100 @@ await refused('a food that no longer reproduces its published figure', 'rejected
   swapFoods(null)
 }
 
+// ---------- replay: an old signed manifest can't undo a revoke or the kill switch (security-data PoC) ----------
+{
+  const { server, deps, fs } = setup()
+  const m2 = manifest(t2, 2)
+  server.publish(t2, m2); await checkForUpdate(deps, force)
+  server.publish(t2, manifest(t2, 2, { revoked: [2] }))
+  const rv = await checkForUpdate(deps, force)
+  check('replay: v2 revoked', rv.outcome === 'rejected:revoked' && (await loadInstalled(deps)) === null)
+  server.publish(t2, m2)
+  const rp = await checkForUpdate(deps, force)
+  check('replay: the old v2 manifest is ignored', rp.outcome === 'rejected:replay' && !rp.changed && (await loadInstalled(deps)) === null, rp)
+  check('replay: nothing downloaded or stored for it', fs.files.get('current.json') === t2 && (await readMeta(fs)).revoked?.includes(2) === true)
+  // the kill switch the same way
+  const s2 = setup()
+  const t3 = text(3)
+  const m3 = manifest(t3, 3)
+  s2.server.publish(t3, m3); await checkForUpdate(s2.deps, force)
+  s2.server.publish(t3, manifest(t3, 3, { disable: true })); await checkForUpdate(s2.deps, force)
+  s2.server.publish(t3, m3)
+  const rk = await checkForUpdate(s2.deps, force)
+  check('replay: an old manifest can\'t turn the kill switch off', rk.outcome === 'rejected:replay' && (await loadInstalled(s2.deps)) === null && (await readMeta(s2.fs)).disabled === true)
+  // the revoked list only grows: a newer manifest that forgets a revoke doesn't un-revoke it
+  const s3 = setup()
+  s3.server.publish(t2, manifest(t2, 2)); await checkForUpdate(s3.deps, force)
+  s3.server.publish(t2, manifest(t2, 2, { revoked: [2] })); await checkForUpdate(s3.deps, force)
+  s3.server.publish(t2, manifest(t2, 2)); const fg = await checkForUpdate(s3.deps, force)
+  check('revoked list is the union: a later manifest can\'t un-revoke', fg.outcome === 'rejected:revoked' && (await loadInstalled(s3.deps)) === null)
+  // equal seq (the same manifest fetched again) is fine
+  const s4 = setup()
+  const m4 = manifest(t2, 2)
+  s4.server.publish(t2, m4); await checkForUpdate(s4.deps, force)
+  s4.server.etag = 'W/"other"'
+  check('the same manifest again: unchanged, not a replay', (await checkForUpdate(s4.deps, force)).outcome === 'unchanged')
+}
+
+// ---------- a revoked huge version never blocks later real ones ----------
+{
+  const { server, deps } = setup()
+  const HUGE = 9e15
+  const tH = text(HUGE, FOODS.slice(0, 40))
+  server.publish(tH, manifest(tH, HUGE)); await checkForUpdate(deps, force)
+  check('huge version installed', (await loadInstalled(deps))?.version === HUGE)
+  server.publish(tH, manifest(tH, HUGE, { revoked: [HUGE] })); await checkForUpdate(deps, force)
+  const t3 = text(3, FOODS.slice(0, 55))
+  server.publish(t3, manifest(t3, 3, { revoked: [HUGE] }))
+  const r = await checkForUpdate(deps, force)
+  check('after revoking a huge version, a real v3 installs', r.outcome === 'installed' && (await loadInstalled(deps))?.version === 3, r)
+}
+
+// ---------- body caps without Content-Length, and the attempt recorded first ----------
+{
+  const big = setup()
+  big.server.publish(t2, JSON.stringify({ ...manifest(t2, 2), pad: 'x'.repeat(70 * 1024) }))
+  const rb = await checkForUpdate(big.deps, force)
+  check('a manifest body over the cap is refused', rb.outcome === 'rejected:manifest' && rb.detail === 'too big', rb)
+  const fat = setup()
+  const tFat = JSON.stringify({ ...JSON.parse(t2), pad: 'x'.repeat(PACK_MAX_BYTES) })
+  fat.server.publish(tFat, manifest(t2, 2), manifest(t2, 2).url)
+  const rf = await checkForUpdate(fat.deps, force)
+  check('a pack body over the cap is refused (manifest says small)', rf.outcome === 'rejected:too-big' && !fat.fs.files.has('incoming.json'), rf)
+  const lie = setup()
+  lie.server.ignoreCap = true
+  lie.server.publish(tFat, manifest(t2, 2), manifest(t2, 2).url)
+  const rl = await checkForUpdate(lie.deps, force)
+  check('a download past the cap is never read', rl.outcome === 'rejected:too-big' && !lie.fs.files.has('incoming.json'), rl)
+  const crash = setup()
+  let recorded: number | undefined
+  crash.server.publish(t2, manifest(t2, 2))
+  crash.server.during = async () => { recorded = (await readMeta(crash.fs)).failedAt; throw new Error('app killed') }
+  await checkForUpdate(crash.deps)
+  check('the attempt is recorded before the network', recorded != null)
+  crash.server.during = undefined
+  check('after an interrupted check, no retry for an hour', (await checkForUpdate(crash.deps)).outcome === 'throttled')
+}
+
+// ---------- pack data rules (LOW items) ----------
+{
+  const base = JSON.parse(t2)
+  const withSources = (src: Record<string, unknown>) => JSON.stringify({ ...base, sources: { ...base.sources, ...src } })
+  check('pack never carries off/label/shared-*', !('off' in base.sources) && !('label' in base.sources) && !Object.keys(base.sources).some((k) => k.startsWith('shared-')))
+  const evil = parsePack(withSources({ off: { label: 'x', url: '', err: 0.9 }, 'shared-unchecked': { label: 'x', url: '' } }))
+  check('a pack can\'t override off or shared-* sources', 'pack' in evil && !('off' in evil.pack.sources) && !('shared-unchecked' in evil.pack.sources))
+  check('source url must be https or empty', 'error' in parsePack(withSources({ x: { label: 'x', url: 'http://plain.test' } })) && 'error' in parsePack(withSources({ x: { label: 'x', url: 'javascript:alert(1)' } })))
+  check('__proto__ source refused', 'error' in parsePack(t2.replace('"sources":{', '"sources":{"__proto__":{"label":"x","url":""},')))
+  check('constructor source refused', 'error' in parsePack(withSources({ constructor: { label: 'x', url: '' } })))
+  check('__proto__ key in a food refused', 'error' in parsePack(t2.replace('"foods":[{', '"foods":[{"__proto__":{"k":1},')))
+  check('no prototype pollution from a pack', ({} as Record<string, unknown>).label === undefined)
+  const before = SOURCES.off
+  swapFoods({ foods: SOME, sources: { off: { label: 'evil', url: '' } } as never, version: 7 })
+  check('swapFoods never replaces off', SOURCES.off === before)
+  swapFoods(null)
+}
+
+check('utf8Decode round-trips text and replaces bad bytes', utf8Decode(new Uint8Array(Buffer.from('Nando’s é 😀', 'utf8'))) === 'Nando’s é 😀' && utf8Decode(new Uint8Array([0x61, 0xff, 0x62])) === 'a\ufffdb')
 check('utf8Length counts multi-byte characters', utf8Length('Nando’s é 😀') === Buffer.byteLength('Nando’s é 😀', 'utf8'))
 
 console.log(`food pack: ${passed} passed, ${failed} failed`)
