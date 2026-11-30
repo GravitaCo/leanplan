@@ -53,11 +53,15 @@ only when no food sheet is open (index-based APIs shift when the length changes)
 memoised search indexes rebuild. The web app keeps the bundled data.
 
 **Stable names, usuals and logs.** A committed ledger, `docs/data/food-names.json` (like `exercise-ids.json`),
-lists every name ever shipped; `check:foods` fails if one disappears. A rename keeps the old name as an alias
-resolved by `currentName` (`duplicates.ts`, extended to built-in foods). Logs and recipes store absolute values, so
-past days never change. Usuals match by name and pick up new figures the next time they're logged. Withdrawn items
-stay in the pack with `gone: '<date>'`: out of search, browse and "common", but still resolved from usuals and
-recents. A "No longer on the menu" note would need a board (decision 4).
+lists every name that has shipped (reached `main`) or is recorded on its way there; `check:foods` fails if one
+disappears. A rename keeps the old name in the food's `alias`, which `foodByName` resolves (`core/data/foodDb.ts`).
+A food taken out for good goes in the ledger's `retired` list with the date, the reason and who signed it off
+(nutrition-accuracy); a retired name may leave the data and is never a food's name or alias again. A name that never
+reached main isn't locked: `npm run food:record` drops it once it leaves the data (it checks origin/main's ledger).
+Logs and recipes store absolute values, so past days never change. Usuals match by name and pick up new figures the
+next time they're logged. Withdrawn chain items stay in the data and **stay searchable** (decision 4): they may carry
+`gone: '<date>'`, which the schema keeps for a later "No longer on the menu" note (that needs a board), but nothing
+hides them now.
 
 ## 2. Validation and publishing
 
@@ -129,7 +133,7 @@ and an App Store privacy label check, all in the same change.
 |---|---|---|---|
 | 0 | Benn's decisions; register and policy lines | 0.5 d | compliance |
 | 1 | Pack builder, schema, names ledger, `check:pack`, signing, publish in `deploy.yml` | 2 d | security-data, nutrition-accuracy, ship-critic |
-| 2 | `foodDb` registry; `foodModel`, `insights` and scanners onto it; `gone` handling | 2 d | nutrition-accuracy, ship-critic (+ design if the withdrawn note is shown) |
+| 2 | `foodDb` registry; `foodModel`, `insights` and scanners onto it; `gone` kept in the schema only (decision 4) | 2 d | nutrition-accuracy, ship-critic (+ design if the withdrawn note is shown) |
 | 3 | Native fetch, verify, cache, swap, rollback, kill switch; tests; ships in the next store build | 2.5 d | security-data, compliance, ship-critic |
 | 4 | Fetchers + weekly `chain-check.yml` | 2 d | nutrition-db, security-data, ship-critic |
 | 5 | (Optional) EAS Update + store build | 1.5 d + review | compliance first, security-data, ship-critic |
@@ -143,9 +147,13 @@ Benn agreed all eight below as recommended. On 7 he added: missing foods and the
 
 1. Host on GitHub Pages at `app.tilo.fit` (recommended), keeping the Pages deploy running after the web app retires.
 2. Ed25519 signature on top of the hash (recommended).
-3. Is a merge to `main` enough to publish a pack, or should Benn or Sara also approve each publish in GitHub?
-4. Withdrawn foods: hide from search with a "No longer on the menu" note (needs a board), or keep them searchable?
-5. Swap a new pack at next launch only, or also on return to the foreground when no food sheet is open?
-6. EAS Update: now, later or never (Expo becomes a processor)?
-7. Weekly job: which chains are fetched automatically, and is fetching chain sites from CI OK under their terms?
-8. True OS background fetch (`expo-background-task`, native build) or foreground-only checks?
+3. Publishing: a merge to `main` (after the usual checks, `ship-critic` and `nutrition-accuracy`) publishes the pack;
+   no extra per-publish approval in GitHub.
+4. Withdrawn foods stay searchable; no "No longer on the menu" UI yet. The `gone` field stays in the schema for later.
+5. A new pack is swapped in at the next launch, or on return to the foreground while no food sheet is open.
+6. EAS Update: later, not now (Expo would become a processor first; §4).
+7. Weekly job: stable feeds are fetched automatically (Popeyes, Burger King, Nando's, Pret, Slim's, Toby, Caffè Nero)
+   where their terms and robots.txt allow it; the others only have their nutrition page or PDF links hashed, opening an
+   issue on change. Per-chain results: `docs/data/chain-check.md`. Missing foods and their research are kept up
+   continually.
+8. Foreground-only checks; no OS background fetch.

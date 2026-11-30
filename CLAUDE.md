@@ -137,8 +137,11 @@ setting (`prefers-color-scheme`); there is no in-app override.
 - **Food pack** (`docs/plans/food-data-pack.md`): `deploy.yml` publishes every built-in food as a signed pack at
   `app.tilo.fit/packs/`, and the native app swaps it in (`apps/native/lib/platform/foodPack.ts`). Read built-in foods
   through `core/data/foodDb.ts` (`getFoods`, `foodByName`), never a module constant. After changing foods (or the revoked list or kill switch) run
-  `npm run food:record` (names ledger `docs/data/food-names.json`, version in `core/data/packVersion.ts`); a name
-  may never disappear (keep it as the renamed food's `alias`). Signing key: `docs/food-pack-signing.md`.
+  `npm run food:record` (names ledger `docs/data/food-names.json`, version in `core/data/packVersion.ts`); a shipped
+  name may never just disappear: keep it as the renamed food's `alias`, or **retire** it (the ledger's `retired`
+  list, with date, reason and sign-off), which needs `nutrition-accuracy` sign-off; a retired name is never aliased
+  to a different food. Signing key and build order: `docs/food-pack-signing.md`. Weekly chain checks:
+  `docs/data/chain-check.md`.
 
 ## Exercise demo videos
 

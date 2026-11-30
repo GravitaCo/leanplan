@@ -37,6 +37,13 @@ Never set the secret as a repository secret: only in the `food-pack` environment
    the version and seq. If it fails with "doesn't match any public key", the secret and `packKeys.ts` are from
    different key pairs: repeat from step 1.
 
+## Build order for the app
+
+Build the native app (store or TestFlight) **only from `main`, after its deploy has finished.** A build
+bundles `PACK_MANIFEST_SEQ` as its replay floor: a phone ignores any manifest with a lower seq. A build
+made from a branch whose seq is ahead of what `app.tilo.fit/packs/manifest.json` serves would ignore
+every published manifest (revokes and the kill switch included) until main catches up.
+
 ## Rotate it
 
 1. `npm run pack:keygen` for a new pair.
