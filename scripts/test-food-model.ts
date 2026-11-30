@@ -49,6 +49,11 @@ export function foodModelSuite(): number {
   check('search: the Whopper first, trimmed and any case', sr.foods[0]?.f.n === 'Burger King Whopper', sr.foods.slice(0, 3).map((o) => o.f.n))
   check('search: my food found, with its index', searchFoods(st(), all, 'whopper').foods.some((o) => o.f === mine && isMine(o.i)))
   check('search: at most 50', searchFoods(st(), all, 'chicken').foods.length === 50)
+  for (const [q, n] of [['fried egg', 'Egg, fried'], ['scrambled eggs', 'Egg, scrambled with milk and butter'], ['boiled egg', 'Egg, boiled'],
+    ['poached egg', 'Egg, poached'], ['oyster sauce', 'Blue Dragon Oyster sauce']] as const)
+    check(`search: "${q}" finds ${n} first`, searchFoods(st(), all, q).foods[0]?.f.n === n)
+  check('search: "yorkshire pudding" lists the frozen and homemade puddings first', searchFoods(st(), all, 'yorkshire pudding').foods.slice(0, 5)
+    .every((o) => /^Aunt Bessie's|^Yorkshire pudding, homemade$/.test(o.f.n)))
   const withRecipe = st({ recipes: [{ id: 'r1', name: 'Chicken curry', servings: 4, items: [asIngredient(food('Chicken breast, raw, skinless'))] }] })
   check('search: recipes holding every word', searchFoods(withRecipe, all, 'curry chicken').recipes.length === 1 && searchFoods(withRecipe, all, 'beef curry').recipes.length === 0)
   const br = browseFoods(st({ customFoods: [] }), allFoods([]), DAY, 'lunch')

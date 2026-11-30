@@ -458,6 +458,7 @@ const BASE: Food[] = [
   },
   {
     "n": "Egg, fried",
+    "aka": ["fried egg"],
     "k": 200,
     "p": 14.7,
     "c": 0.0,
@@ -503,7 +504,7 @@ const BASE: Food[] = [
     "p": 14.6,
     "c": 0.0,
     "f": 10.4,
-    "g": 90,
+    "g": 86,
     "cat": "eggs",
     "cook": true,
     "src": "cofid:12-963"
@@ -1224,7 +1225,8 @@ const BASE: Food[] = [
     "src": "cofid:11-960"
   },
   {
-    "n": "Aunt Bessie's Golden Yorkshire pudding (12 pack)",
+    "n": "Aunt Bessie's Golden Yorkshires (12 pack)",
+    "aka": ["yorkshires", "yorkshire pudding"],
     "k": 53,
     "p": 1.6,
     "c": 7.9,
@@ -1243,7 +1245,8 @@ const BASE: Food[] = [
     }
   },
   {
-    "n": "Aunt Bessie's Golden Yorkshire pudding (18 pack or 10 Glorious)",
+    "n": "Aunt Bessie's Glorious Golden Yorkshires (10 or 18 pack)",
+    "aka": ["yorkshires", "yorkshire pudding"],
     "k": 56,
     "p": 1.0,
     "c": 7.5,
@@ -1262,7 +1265,8 @@ const BASE: Food[] = [
     }
   },
   {
-    "n": "Aunt Bessie's Large Yorkshire pudding",
+    "n": "Aunt Bessie's Proper Good Large Yorkshires",
+    "aka": ["yorkshires", "yorkshire pudding"],
     "k": 72,
     "p": 1.4,
     "c": 11.0,
@@ -1281,7 +1285,8 @@ const BASE: Food[] = [
     }
   },
   {
-    "n": "Aunt Bessie's Gigantic Yorkshire pudding",
+    "n": "Aunt Bessie's Gigantic Yorkshire (125 g)",
+    "aka": ["yorkshires", "yorkshire pudding"],
     "k": 366,
     "p": 7.7,
     "c": 56.0,
@@ -2146,7 +2151,8 @@ const BASE: Food[] = [
     "src": "cofid:17-721"
   },
   {
-    "n": "Oyster sauce",
+    "n": "Blue Dragon Oyster sauce",
+    "aka": ["oyster sauce"],
     "k": 125,
     "p": 2.4,
     "c": 28.4,

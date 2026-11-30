@@ -1,122 +1,213 @@
 [
- {
-  "n": "Egg, boiled",
-  "ref": {
-   "source": "CoFID",
-   "code": "12-940",
-   "name": "Eggs, chicken, whole, boiled",
-   "k": 143.0,
-   "p": 14.1,
-   "c": 0.0,
-   "f": 9.6
+  {
+    "n": "Egg, boiled",
+    "ref": {
+      "source": "CoFID",
+      "code": "12-940",
+      "name": "Eggs, chicken, whole, boiled",
+      "k": 143.0,
+      "p": 14.1,
+      "c": 0.0,
+      "f": 9.6
+    },
+    "status": "new",
+    "serving_g": 50,
+    "note": "Boiled in water, no added fat. Default 50 g = one medium egg, the same one-egg weight as \"Egg, whole (1 = 50g)\" (boiling changes the weight little: water 75.4 g vs 76.8 g raw)."
   },
-  "status": "new",
-  "serving_g": 50,
-  "note": "Boiled in water, no added fat. Default 50 g = one medium egg, the same one-egg weight as \"Egg, whole (1 = 50g)\" (boiling changes the weight little: water 75.4 g vs 76.8 g raw)."
- },
- {
-  "n": "Egg, poached",
-  "ref": {
-   "source": "CoFID",
-   "code": "12-943",
-   "name": "Eggs, chicken, whole, poached",
-   "k": 149.0,
-   "p": 13.3,
-   "c": 0.0,
-   "f": 10.6
+  {
+    "n": "Egg, poached",
+    "ref": {
+      "source": "CoFID",
+      "code": "12-943",
+      "name": "Eggs, chicken, whole, poached",
+      "k": 149.0,
+      "p": 13.3,
+      "c": 0.0,
+      "f": 10.6
+    },
+    "status": "new",
+    "serving_g": 50,
+    "note": "Poached in water, no added fat. Default 50 g = one medium egg, as \"Egg, whole (1 = 50g)\"."
   },
-  "status": "new",
-  "serving_g": 50,
-  "note": "Poached in water, no added fat. Default 50 g = one medium egg, as \"Egg, whole (1 = 50g)\"."
- },
- {
-  "n": "Egg, scrambled with milk and butter",
-  "ref": {
-   "source": "CoFID",
-   "code": "12-945",
-   "name": "Eggs, chicken, scrambled, with semi-skimmed milk",
-   "k": 237.0,
-   "p": 11.0,
-   "c": 0.7,
-   "f": 21.2
+  {
+    "n": "Egg, scrambled with milk and butter",
+    "ref": {
+      "source": "CoFID",
+      "code": "12-945",
+      "name": "Eggs, chicken, scrambled, with semi-skimmed milk",
+      "k": 237.0,
+      "p": 11.0,
+      "c": 0.7,
+      "f": 21.2
+    },
+    "status": "new",
+    "serving_g": 120,
+    "note": "CoFID recipe. Fat already included (fat 21.2 g, saturated 10.82 g = 51% of fat vs 34% in egg, so butter), so no cooking-fat question, like \"Egg, fried\". Default 120 g = two eggs with milk and butter (assumed, not a published portion)."
   },
-  "status": "new",
-  "serving_g": 120,
-  "note": "CoFID recipe. Fat already included (fat 21.2 g, saturated 10.82 g = 51% of fat vs 34% in egg, so butter), so no cooking-fat question, like \"Egg, fried\". Default 120 g = two eggs with milk and butter (assumed, not a published portion)."
- },
- {
-  "n": "Egg, scrambled, no milk",
-  "ref": {
-   "source": "CoFID",
-   "code": "12-963",
-   "name": "Eggs, chicken, whole, scrambled, without milk",
-   "k": 152.0,
-   "p": 14.6,
-   "c": 0.0,
-   "f": 10.4
+  {
+    "n": "Egg, scrambled, no milk",
+    "ref": {
+      "source": "CoFID",
+      "code": "12-963",
+      "name": "Eggs, chicken, whole, scrambled, without milk",
+      "k": 152.0,
+      "p": 14.6,
+      "c": 0.0,
+      "f": 10.4
+    },
+    "status": "new",
+    "serving_g": 86,
+    "note": "Calculated by CoFID from raw egg: water loss only, no added fat (fat:protein the same as raw egg), so flagged cook for the cooking-fat question. Default 90 g = two 50 g eggs after cooking (100 g x 131/152 kcal). Default 86 g = two 50 g eggs scrambled (100 g x 131/152 by energy; 100 x 12.6/14.6 by protein), so two eggs log the same as two \"Egg, whole\" (nutrition-accuracy, 30 Nov 2026)."
   },
-  "status": "new",
-  "serving_g": 90,
-  "note": "Calculated by CoFID from raw egg: water loss only, no added fat (fat:protein the same as raw egg), so flagged cook for the cooking-fat question. Default 90 g = two 50 g eggs after cooking (100 g x 131/152 kcal)."
- },
- {
-  "n": "Omelette, plain",
-  "ref": {
-   "source": "CoFID",
-   "code": "12-946",
-   "name": "Omelette, plain, homemade",
-   "k": 191.0,
-   "p": 10.9,
-   "c": 0.0,
-   "f": 16.4
+  {
+    "n": "Omelette, plain",
+    "ref": {
+      "source": "CoFID",
+      "code": "12-946",
+      "name": "Omelette, plain, homemade",
+      "k": 191.0,
+      "p": 10.9,
+      "c": 0.0,
+      "f": 16.4
+    },
+    "status": "new",
+    "serving_g": 120,
+    "note": "CoFID recipe. Fat already included (16.4 g, 20% saturated, so vegetable oil), no cooking-fat question. Default 120 g = a two-egg omelette (assumed). The takeaway foo yung estimates also start from 12-946."
   },
-  "status": "new",
-  "serving_g": 120,
-  "note": "CoFID recipe. Fat already included (16.4 g, 20% saturated, so vegetable oil), no cooking-fat question. Default 120 g = a two-egg omelette (assumed). The takeaway foo yung estimates also start from 12-946."
- },
- {
-  "n": "Omelette, cheese",
-  "ref": {
-   "source": "CoFID",
-   "code": "12-947",
-   "name": "Omelette, cheese, homemade",
-   "k": 268.0,
-   "p": 15.9,
-   "c": 0.0,
-   "f": 22.7
+  {
+    "n": "Omelette, cheese",
+    "ref": {
+      "source": "CoFID",
+      "code": "12-947",
+      "name": "Omelette, cheese, homemade",
+      "k": 268.0,
+      "p": 15.9,
+      "c": 0.0,
+      "f": 22.7
+    },
+    "status": "new",
+    "serving_g": 150,
+    "note": "CoFID recipe (Wiles et al. 1980). Fat included (cheese and cooking fat). Default 150 g = a two-egg omelette with cheese (assumed)."
   },
-  "status": "new",
-  "serving_g": 150,
-  "note": "CoFID recipe (Wiles et al. 1980). Fat included (cheese and cooking fat). Default 150 g = a two-egg omelette with cheese (assumed)."
- },
- {
-  "n": "Omelette, Spanish",
-  "ref": {
-   "source": "CoFID",
-   "code": "12-957",
-   "name": "Omelette, Spanish, homemade",
-   "k": 112.0,
-   "p": 5.6,
-   "c": 5.9,
-   "f": 7.6
+  {
+    "n": "Omelette, Spanish",
+    "ref": {
+      "source": "CoFID",
+      "code": "12-957",
+      "name": "Omelette, Spanish, homemade",
+      "k": 112.0,
+      "p": 5.6,
+      "c": 5.9,
+      "f": 7.6
+    },
+    "status": "new",
+    "serving_g": 150,
+    "note": "CoFID recipe (egg, potato, onion, oil). Fat included. Default 150 g = a slice (assumed)."
   },
-  "status": "new",
-  "serving_g": 150,
-  "note": "CoFID recipe (egg, potato, onion, oil). Fat included. Default 150 g = a slice (assumed)."
- },
- {
-  "n": "Yorkshire pudding, homemade",
-  "ref": {
-   "source": "CoFID",
-   "code": "11-960",
-   "name": "Yorkshire pudding, made with semi-skimmed milk, homemade",
-   "k": 197.0,
-   "p": 6.7,
-   "c": 25.6,
-   "f": 8.3
+  {
+    "n": "Yorkshire pudding, homemade",
+    "ref": {
+      "source": "CoFID",
+      "code": "11-960",
+      "name": "Yorkshire pudding, made with semi-skimmed milk, homemade",
+      "k": 197.0,
+      "p": 6.7,
+      "c": 25.6,
+      "f": 8.3
+    },
+    "status": "new",
+    "serving_g": 40,
+    "note": "CoFID recipe with semi-skimmed milk (the usual UK milk); whole milk 11-1146 = 211 kcal, skimmed 11-1135 = 190. Default 40 g = one homemade pudding from a muffin tin (assumed). Shop-bought frozen puddings: the Aunt Bessie's items, per pudding."
   },
-  "status": "new",
-  "serving_g": 40,
-  "note": "CoFID recipe with semi-skimmed milk (the usual UK milk); whole milk 11-1146 = 211 kcal, skimmed 11-1135 = 190. Default 40 g = one homemade pudding from a muffin tin (assumed). Shop-bought frozen puddings: the Aunt Bessie's items, per pudding."
- }
+  {
+    "n": "Aunt Bessie's Golden Yorkshires (12 pack)",
+    "ref": {
+      "source": "Aunt Bessie's UK product page",
+      "urls": [
+        "https://www.auntbessies.co.uk/ranges/yorkshire-puddings/12-golden-yorkshires"
+      ],
+      "per": "1 baked pudding (the page: 1 serving = 1 baked pudding)",
+      "k": 53,
+      "p": 1.6,
+      "c": 7.9,
+      "f": 1.6,
+      "fetched": "2026-11-30"
+    },
+    "status": "new",
+    "serving": "1 pudding",
+    "note": "Per-pudding figures as declared on the label; one serving in the app = the published figure."
+  },
+  {
+    "n": "Aunt Bessie's Glorious Golden Yorkshires (10 or 18 pack)",
+    "ref": {
+      "source": "Aunt Bessie's UK product page",
+      "urls": [
+        "https://www.auntbessies.co.uk/ranges/yorkshire-puddings/10-glorious-golden-yorkshires",
+        "https://www.auntbessies.co.uk/ranges/yorkshire-puddings/18-golden-yorkshires"
+      ],
+      "per": "1 baked pudding (the page: 1 serving = 1 baked pudding)",
+      "k": 56,
+      "p": 1.0,
+      "c": 7.5,
+      "f": 2.4,
+      "fetched": "2026-11-30"
+    },
+    "status": "new",
+    "serving": "1 pudding",
+    "note": "Per-pudding figures as declared on the label; one serving in the app = the published figure."
+  },
+  {
+    "n": "Aunt Bessie's Proper Good Large Yorkshires",
+    "ref": {
+      "source": "Aunt Bessie's UK product page",
+      "urls": [
+        "https://www.auntbessies.co.uk/ranges/yorkshire-puddings/10-proper-good-large-yorkshires"
+      ],
+      "per": "1 baked pudding (the page: 1 serving = 1 baked pudding)",
+      "k": 72,
+      "p": 1.4,
+      "c": 11,
+      "f": 2.5,
+      "fetched": "2026-11-30"
+    },
+    "status": "new",
+    "serving": "1 pudding",
+    "note": "Per-pudding figures as declared on the label; one serving in the app = the published figure."
+  },
+  {
+    "n": "Aunt Bessie's Gigantic Yorkshire (125 g)",
+    "ref": {
+      "source": "Aunt Bessie's UK product page",
+      "urls": [
+        "https://www.auntbessies.co.uk/ranges/yorkshire-puddings/1-gigantic-yorkshire"
+      ],
+      "per": "1 baked pudding (the page: 1 serving = 1 baked pudding)",
+      "k": 366,
+      "p": 7.7,
+      "c": 56,
+      "f": 12,
+      "fetched": "2026-11-30"
+    },
+    "status": "new",
+    "serving": "1 pudding",
+    "note": "Per-pudding figures as declared on the label; one serving in the app = the published figure."
+  },
+  {
+    "n": "Blue Dragon Oyster sauce",
+    "ref": {
+      "source": "Blue Dragon UK product page",
+      "urls": [
+        "https://www.bluedragon.co.uk/products/oyster-sauce"
+      ],
+      "per": "100 g",
+      "k": 125,
+      "p": 2.4,
+      "c": 28.4,
+      "f": 0.2,
+      "fetched": "2026-11-30"
+    },
+    "status": "new",
+    "serving_g": 15,
+    "note": "Named after the brand: oyster sauces vary widely (about 85 to 170 kcal/100 g). 15 g = 1 tbsp, an estimate (the sauce is denser than water). The page warns packs on sale may carry older figures."
+  }
 ]

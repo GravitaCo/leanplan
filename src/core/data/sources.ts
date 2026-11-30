@@ -65,7 +65,7 @@ export const SOURCES: Record<string, Source> = {
   // Packaged foods CoFID has no row for: the brand's own UK product page (the pack's figures),
   // fetched 30 Nov 2026. Pack labels, so no menu margin.
   'bluedragon-uk': { label: 'Blue Dragon UK, Nov 2026', url: 'https://www.bluedragon.co.uk/products/oyster-sauce' },
-  'auntbessies-uk': { label: 'Aunt Bessie’s UK, Nov 2026', url: 'https://www.auntbessies.co.uk/ranges/yorkshire-puddings' },
+  'auntbessies-uk': { label: 'Aunt Bessie’s UK product pages, Nov 2026', url: 'https://www.auntbessies.co.uk/ranges/yorkshire-puddings' },
   // Tilo's shared product list (docs/migrations/2026-10-10-shared-products.sql): a pack label read
   // by another Tilo user's label photo, saved as `<key>:<barcode>` with the tier it had when saved.
   // Here `err` is the tier's EXTRA margin, added on top of the capture margin and the label margin
