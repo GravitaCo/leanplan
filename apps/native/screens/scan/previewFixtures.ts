@@ -16,7 +16,7 @@ export const OFF_PRODUCT = {
   categories_tags: ['en:crisps'], countries_tags: ['en:united-kingdom'], last_modified_t: Math.floor(NOW / 1000),
 }
 
-/** Crown Field Instant Oats pot (4335619182639) as Open Food Facts holds it (30 Nov 2026): the made-up
+/** Crown Field Instant Oats pot (4335619182639) as Open Food Facts holds it (30 Nov 2026): the prepared
  *  column filed as sold, a "1 portion (100 g)" placeholder serving, salt 0.000225 g. The barcode
  *  serving audit's case (docs/audits/2026-11-30-barcode-serving-audit.md). */
 export const CROWN_FIELD = {
@@ -25,7 +25,7 @@ export const CROWN_FIELD = {
   categories_tags: ['en:plant-based-foods-and-beverages', 'en:plant-based-foods', 'en:breakfasts', 'en:cereals-and-potatoes', 'en:cereals-and-their-products', 'en:breakfast-cereals'], countries_tags: ['en:united-kingdom'],
   data_quality_warnings_tags: ['en:nutrition-value-under-0-001-g-salt', 'en:nutrition-value-very-low-for-category-energy'], last_modified_t: Math.floor(NOW / 1000),
 }
-/** The same pot's label as Benn reported it (made up with water): per 100 g and per pot (168 g); rows
+/** The same pot's label as Benn reported it (prepared with water): per 100 g and per pot (168 g); rows
  *  he didn't give are left empty, never filled in. */
 const CROWN_LABEL: Partial<Record<LabelRowKey, [string, string]>> = {
   kcal: ['112kcal', '188kcal'], fat: ['1.2g', '2.0g'], carbohydrate: ['19.7g', '33.1g'], protein: ['4.7g', '7.9g'], salt: ['0.09g', ''],
@@ -55,10 +55,10 @@ export function previewDrafts(): Record<string, ScanDraft> {
   const shared = (reads: number, verified?: boolean) => draftFromShared(flapjack(reads, verified)!, CODE, taken)
   return {
     off: draftFromOff('5000157024671', OFF_PRODUCT, taken, NOW),
-    // the figures look made up: no serving, the note, never "consistent"
+    // the figures look prepared: no serving, the note, never "consistent"
     prepared: draftFromOff('4335619182639', CROWN_FIELD, taken, NOW),
-    // the label says so itself (the ** column): the made-up pot is the serving
-    'prepared-label': draftFromLabel({ ...readOf(CROWN_LABEL), serving_text: 'Per pot made up (168g)', per100_state: 'prepared', serving_state: 'prepared', net_text: '50g', front: { brand: 'Crown Field', product: 'Instant Oats', variety: '', pack_size: '' } }, { barcode: '4335619182639', taken }),
+    // the label says so itself (the ** column): the prepared pot is the serving
+    'prepared-label': draftFromLabel({ ...readOf(CROWN_LABEL), serving_text: 'Per prepared pot (168g)', per100_state: 'prepared', serving_state: 'prepared', net_text: '50g', front: { brand: 'Crown Field', product: 'Instant Oats', variety: '', pack_size: '' } }, { barcode: '4335619182639', taken }),
     label: draftFromLabel(readOf(GRANOLA), { barcode: CODE, taken }),
     // a 1/7 misread: fat per 100 read as 1.1 g where the serving column says 2.1 g for 30 g
     misread: draftFromLabel(readOf({ ...GRANOLA, fat: ['1.1g', '2.1g'] }), { barcode: CODE, taken }),

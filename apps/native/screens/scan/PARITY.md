@@ -73,11 +73,14 @@ signature).
 | Duplicates: same barcode (dup-1) and likely same food (dup-2) ask first | N5's hook |
 
 **Native only (barcode serving audit, 30 Nov 2026; the web screen is frozen).** The shared draft now
-leaves the serving empty ("Needed") when Open Food Facts has no real one (no invented 100 g) and sets
-`draft.prepared` when the figures look like the food made up. Native then: never shows "These numbers
-are consistent" on a prepared draft; drops "· N servings" from the pack line on one (the pack is a dry
-weight); keeps the prepared note up after edits (`keep`); and hides a salt note once salt is edited
-(the web hides every non-serving note only when calories change).
+leaves the serving empty ("Needed") when Open Food Facts has no real one (no invented 100 g), and sets
+`draft.prepared` when the figures look like they're for the food prepared (with water or milk). Native
+then, while the calories still look prepared (`preparedNow`): never shows "These numbers are
+consistent", drops "· N servings" from the pack line (the pack is a dry weight) and keeps the prepared
+note up; typing the as-sold figures brings it back to normal. A serving note for one reading
+(`onlyFor`, e.g. the whole-pack default eaten as is) shows only while that reading is picked; a salt
+note goes once salt is edited, and high salt isn't questioned for sauces, stock and seasonings
+(`draft.salty`). The web hides every non-serving note only when calories change.
 
 ## Scan the label (web LabelCaptureView)
 

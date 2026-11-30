@@ -20,7 +20,7 @@ import { latestConsent } from '@/data/consent'
 import { SHARED_PRODUCTS_ENABLED } from '@/data/sharedProducts'
 import { sameAsFound, shareDecision, shareEligible, TIER_SOURCE } from '@/core/domain/sharedProduct'
 import type { Food, MealSlot } from '@/core/types'
-import { checkLabel, foodFromConfirmed, type FoodKind, type LabelField, type LabelValues, type ScanDraft } from '@/core/domain/barcode'
+import { checkLabel, foodFromConfirmed, preparedNow, type FoodKind, type LabelField, type LabelValues, type ScanDraft } from '@/core/domain/barcode'
 import { cellId, kjFromKcal, labelIssues, parseCell, parseServing, servingRef, SERVING_NEEDED, type LabelIssue, type LabelTexts } from '@/core/domain/label'
 import { CONFIRM, NAME_HINT, SHARE_CHECK } from '@/copy/scan'
 import { CREATE_FOOD } from '@/copy/food'
@@ -147,11 +147,14 @@ export function ScanConfirmView({ draft, onBack, onClose, animate = true, onSave
     return still ? sugg : null
   }
 
-  // product-level notes mark their field until it's edited (the serving until it's typed); a note on
-  // made-up figures stays, since it says what the serving means whatever is typed
+  // product-level notes mark their field until it's edited (the serving until it's typed). The note on
+  // prepared figures stays while the calories still look prepared (typing the as-sold figures ends it);
+  // a serving note for one reading shows only while that reading is picked
   const kUnchanged = values.k === draft.values.k
-  const productNotes = draft.notes.filter((n) => n.keep || (n.field === 'serving' ? !servingTouched : n.field === 'k' || n.field === 'name' ? kUnchanged : untouched(n.field)))
-  const checked = checkLabel(values, { ml, name, usLabel: draft.usLabel, serving: g })
+  const stillPrepared = preparedNow(draft, values.k)
+  const productNotes = draft.notes.filter((n) => (!n.onlyFor || n.onlyFor === kind)
+    && (n.keep ? stillPrepared : n.field === 'serving' ? !servingTouched : n.field === 'k' || n.field === 'name' ? kUnchanged : untouched(n.field)))
+  const checked = checkLabel(values, { ml, name, usLabel: draft.usLabel, serving: g, salty: draft.salty })
   // a label photo's own checks replace the general ones (they're stricter and name the cell)
   const problems = [...(info ? checked.filter((p) => p.kind === 'missing') : checked), ...productNotes]
   const missing = problems.some((p) => p.kind === 'missing')
@@ -170,8 +173,8 @@ export function ScanConfirmView({ draft, onBack, onClose, animate = true, onSave
     ...(live?.issues || []).filter((i) => !oneRow(i)).map((i) => i.msg),
   ])]
   const vague = draft.vague && name === draft.name
-  // made-up figures are never called consistent: they can hang together and still not be the pack as sold
-  const allGood = !problems.length && !labelHard.length && !(live?.issues.length) && !lowConf.size && !draft.prepared
+  // prepared figures aren't called consistent: they can hang together and still not be the food as sold
+  const allGood = !problems.length && !labelHard.length && !(live?.issues.length) && !lowConf.size && !stillPrepared
 
   const pickKind = (k: FoodKind) => {
     setKind(k)
@@ -233,8 +236,8 @@ export function ScanConfirmView({ draft, onBack, onClose, animate = true, onSave
     setSugg(null)
   }
 
-  // the pack is a dry weight: with made-up figures it isn't a number of servings
-  const servings = draft.pack && g > 0 && !draft.prepared ? Math.round((draft.pack / g) * 10) / 10 : null
+  // the pack is a dry weight: with prepared figures it isn't a number of servings
+  const servings = draft.pack && g > 0 && !stillPrepared ? Math.round((draft.pack / g) * 10) / 10 : null
   const gText = g > 0 ? `${round(g, 1)} ${unit}` : ''
   const fromLabel = draft.source === 'label'
 
