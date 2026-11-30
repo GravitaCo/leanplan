@@ -55,7 +55,7 @@ import { coverage, coverageGate, usableWith } from '@/core/domain/libraryCoverag
 import { scaleFood, recipeTotals, amountText, roundAmount } from '@/core/domain/nutrition'
 import { buildLogged, findWeightAim, findWeightStep, fmtClock, lastTime, later, parseRx, plannedSets, readyToStepUp, restFor, restHint, rirFor, sameRange, setCount, setsLine, SHORTER_RIR, slotsOf, splitLogged, stintMins, swapInto, targetFor, USUAL_RIR, warmupSlot } from '@/core/domain/guided'
 import { plannedOn, swapDays, weekWarnings } from '@/core/domain/week'
-import { loadStateFrom } from '@/data/persistence'
+import { DATA_VERSION, loadStateFrom } from '@/data/persistence'
 import { checkDigitOk, classifyProduct, confirmLiveRead, draftFromOff, expandUpcE, findByBarcode, foodFromConfirmed, guessCategory, isPer100ml, normalizeBarcode, productName, checkLabel, servingNotes, isMealProduct, isVagueName, servingIsWholePack, packFromQuantity, multipackUnit, isUsLabel, staleYear, linkableFood, MAX_NAME, OFF_FIELDS, NO_SERVING_NOTE, PREPARED_NOTE, SQUASH_NOTE, isRehydrated, preparedNow, preparedName, PREPARED_SUFFIX, scanDoubt, saltSodiumNote, saltText, type LabelValues, type OffProduct, type ScanDraft } from '@/core/domain/barcode'
 import { lookupProduct } from '@/data/products'
 import { cellId, draftFromLabel, emptyLabelDraft, frontName, labelIssues, parseCell, parseServing, servingRef, suggestFix, textsFromRead, validateLabelRead, variants, SERVING_NEEDED, SERVING_OTHER_BASIS, LABEL_PREPARED_NOTE, LABEL_PREPARED_SERVING_NOTE, packFromNet, type LabelRead } from '@/core/domain/label'
@@ -69,6 +69,7 @@ import { DOUBT_ERR, isMenuSource, OFF_UNCHECKED, sourceErr, sourceOf } from '@/c
 import { CUSTOM_FOOD_META, fromServerFood, toServerFood } from '@/data/sync'
 import type { Food } from '@/core/types'
 import { updatedFood } from '@/core/domain/duplicates'
+import { PORTION } from '@/copy/food'
 import { consentSuite } from './test-consent'
 import { onboardingSuite } from './test-onboarding'
 import { engineSuite } from './test-engine'
@@ -2304,6 +2305,68 @@ function offRecordsAudit(): void {
   for (const [n, ok] of checks) { if (!ok) bad++; console.log(ok ? 'PASS' : 'FAIL', 'off records:', n) }
 }
 
+// Scanned foods saved before the serving fix with a 100 g/ml serving (persistence DATA_VERSION 1): in
+// doubt (wider margin, the serving note), marked on this device with no network, until saved again.
+async function scanServingMigration(): Promise<void> {
+  const checks: [string, boolean][] = []
+  const OLD = '2026-10-01T09:00:00.000Z'
+  const f = (x: Partial<Food>): Food => ({ id: uuid(), n: 'X', k: 380, p: 10, c: 60, f: 6, g: 100, _u: OLD, ...x })
+  const foods = [
+    f({ n: 'Scanned oats', barcode: '4335619182639', src: 'off:4335619182639' }),
+    f({ n: 'Scanned, no barcode kept', src: 'off:5000000000001' }),
+    f({ n: 'Label photo', barcode: '5000000000002', src: 'label' }),
+    f({ n: 'Typed, no barcode', src: undefined }),
+    f({ n: 'Scanned 30 g', barcode: '5000000000003', src: 'off:5000000000003', g: 30 }),
+    f({ n: 'Scanned per item', barcode: '5000000000004', src: 'off:5000000000004', each: true }),
+    f({ n: 'Scanned, no serving', barcode: '5000000000005', noServing: true }),
+    f({ n: 'Scanned, no time', barcode: '5000000000006', _u: undefined }),
+  ]
+  const s = loadStateFrom({ days: {}, customFoods: foods.map((x) => ({ ...x })) } as never)
+  const doubt = (n: string, st = s) => st.customFoods.find((x) => x.n === n)?.doubt
+  checks.push(
+    ['migration: version 1 recorded, with the moment it ran', DATA_VERSION === 1 && s._data?.v === 1 && Date.parse(s._data.scanServingsBefore!) > Date.parse(OLD)],
+    ['migration: scanned 100 g foods saved before it are in doubt (barcode, OFF source, label photo, no time)', ['Scanned oats', 'Scanned, no barcode kept', 'Label photo', 'Scanned, no time'].every((n) => doubt(n) === 'serving')],
+    ['migration: typed foods without a barcode, other servings, per-item foods and foods with no serving are left alone', ['Typed, no barcode', 'Scanned 30 g', 'Scanned per item', 'Scanned, no serving'].every((n) => doubt(n) === undefined)],
+    ['migration: no upload forced (nothing marked dirty), so an old copy never overwrites a newer server edit', s.customFoods.every((x) => !x._dirty)],
+  )
+  const oats = s.customFoods.find((x) => x.n === 'Scanned oats')!
+  const e = buildEntry(oats, { mode: 'serv', serv: 1 }, 'breakfast', DEFAULT_PROFILE, { custom: true, fat: null, askFat: false }).entry
+  checks.push(
+    ['migration: a doubtful food logs ±30% and isn\'t credited "Your pack label"', e.err === DOUBT_ERR && sourceOf(oats)?.text === `${OFF_UNCHECKED} · 4335619182639`],
+    ['migration: the portion view\'s note is the existing note pattern\'s wording', PORTION.servingInDoubt === 'This serving may not be the one on your pack. Check the pack for its serving size.'],
+  )
+  // later loads keep the moment; a food saved again (serving edited: updatedFood, a new _u) isn't re-marked
+  const again = loadStateFrom(JSON.parse(JSON.stringify(s)))
+  const edited = updatedFood(oats, { ...oats, g: 40, doubt: undefined })
+  edited._u = new Date(Date.parse(s._data!.scanServingsBefore!) + 60_000).toISOString()
+  again.customFoods = again.customFoods.map((x) => (x.id === oats.id ? edited : x))
+  const third = loadStateFrom(JSON.parse(JSON.stringify(again)))
+  const kept100 = loadStateFrom(JSON.parse(JSON.stringify({ ...again, customFoods: [{ ...oats, doubt: undefined, _u: edited._u }] })))
+  checks.push(
+    ['migration: runs once (the moment is kept on later loads)', again._data?.scanServingsBefore === s._data?.scanServingsBefore && third._data?.scanServingsBefore === s._data?.scanServingsBefore],
+    ['migration: the mark clears when the food\'s serving is saved again (40 g), and a 100 g saved since stays clear', doubt('Scanned oats', third) === undefined && third.customFoods.find((x) => x.id === oats.id)?.g === 40 && kept100.customFoods[0].doubt === undefined],
+    ['migration: a bad _data is reset, never thrown on', (() => { const x = loadStateFrom({ days: {}, customFoods: [], _data: 'junk' } as never); return x._data?.v === 1 })()],
+  )
+  // a fresh device marks foods it pulls that were last saved before it first ran; the mark syncs in meta
+  {
+    const srv: Record<string, any[]> = { settings: [], day_logs: [], recipes: [], custom_foods: [
+      { ...toServerFood(f({ n: 'Old scan', barcode: '5000000000007', src: 'off:5000000000007' }), LOCAL_USER, true), updated_at: OLD },
+      { ...toServerFood(f({ n: 'New scan', barcode: '5000000000008', src: 'off:5000000000008' }), LOCAL_USER, true), updated_at: '2099-01-01T00:00:00.000Z' },
+    ] }
+    const q = loadStateFrom(null)
+    const qm = ensureMeta(q, false)
+    const rf = globalThis.fetch
+    globalThis.fetch = fakeServer(srv).fetchFn
+    try { await pullAll(q, qm) } finally { globalThis.fetch = rf }
+    const old = q.customFoods.find((x) => x.n === 'Old scan')!
+    checks.push(
+      ['migration: a fresh device marks pulled foods last saved before it ran, not newer ones', old.doubt === 'serving' && q.customFoods.find((x) => x.n === 'New scan')?.doubt === undefined && !old._dirty],
+      ['migration: the mark travels in custom_foods.meta with the food\'s next upload; _data never syncs', (toServerFood(old, LOCAL_USER, true) as any).meta.doubt === 'serving' && !JSON.stringify(toServerFood(old, LOCAL_USER, true)).includes('scanServingsBefore')],
+    )
+  }
+  for (const [n, ok] of checks) { if (!ok) bad++; console.log(ok ? 'PASS' : 'FAIL', 'old scans:', n) }
+}
+
 // Legal texts gated on first-run onboarding (ONBOARDING_ENABLED) and on Mind (WELLBEING_ENABLED),
 // each flag on its own passages. Onboarding on with Mind off: main's text as of 2026-10-09 (the
 // fixture). Onboarding off (what's published today), with Mind off or on: nothing that only
@@ -2342,4 +2405,4 @@ function legalOnboardingGate(): void {
   for (const [n, ok] of checks) { if (!ok) bad++; console.log(ok ? 'PASS' : 'FAIL', 'legal onboarding gate:', n) }
 }
 
-backupRestore().then(importCarryOver).then(accountOwner).then(legacyAndGuest).then(syncResilience).then(barcodeScan).then(labelScan).then(offRecordsAudit).then(timeouts).then(feedbackForm).then(legalOnboardingGate).then(routinesMissing).then(async () => { bad += await consentSuite(fakeServer) }).then(() => { bad += onboardingSuite() }).then(() => { bad += engineSuite() }).then(async () => { bad += await wizardSuite(fakeServer) }).then(() => { bad += wizardAnswersSuite() }).then(() => { bad += summaryModelSuite() }).then(async () => { bad += await wellbeingSuite(fakeServer) }).then(() => { bad += loopSuite() }).then(() => { bad += planSuite() }).then(async () => { bad += await sharedProductsSuite() }).then(async () => { bad += await duplicatesSuite(fakeServer) }).then(() => { bad += foodModelSuite() }).then(() => process.exit(bad ? 1 : 0), (e) => { console.error(e); process.exit(1) })
+backupRestore().then(importCarryOver).then(accountOwner).then(legacyAndGuest).then(syncResilience).then(barcodeScan).then(labelScan).then(offRecordsAudit).then(scanServingMigration).then(timeouts).then(feedbackForm).then(legalOnboardingGate).then(routinesMissing).then(async () => { bad += await consentSuite(fakeServer) }).then(() => { bad += onboardingSuite() }).then(() => { bad += engineSuite() }).then(async () => { bad += await wizardSuite(fakeServer) }).then(() => { bad += wizardAnswersSuite() }).then(() => { bad += summaryModelSuite() }).then(async () => { bad += await wellbeingSuite(fakeServer) }).then(() => { bad += loopSuite() }).then(() => { bad += planSuite() }).then(async () => { bad += await sharedProductsSuite() }).then(async () => { bad += await duplicatesSuite(fakeServer) }).then(() => { bad += foodModelSuite() }).then(() => process.exit(bad ? 1 : 0), (e) => { console.error(e); process.exit(1) })

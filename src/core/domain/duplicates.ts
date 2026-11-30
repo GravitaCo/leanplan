@@ -129,6 +129,28 @@ export function markDifferent(a: Food, b: Food): void {
 export const FOOD_META_KEYS = ['each', 'src', 'ref', 'cat', 'cook', 'barcode', 'eat', 'notSame', 'alias', 'doubt', 'noServing'] as const
 /** A Food.doubt value as the app writes it (anything else from the server or a backup is dropped). */
 export const isFoodDoubt = (x: unknown): x is FoodDoubt => x === 'prepared' || x === 'serving'
+/**
+ * A food saved from a scan before the serving fix (docs/audits/2026-11-30-barcode-serving-audit.md):
+ * scanned (a barcode, or an Open Food Facts source), a serving of exactly 100 g or ml, and last saved
+ * (`_u`, this device's or the server's time) before `before`, the moment this device first ran the
+ * fix (persistence DATA_VERSION 1). Its 100 may be the invented one, and a real 100 can't be told from
+ * it, so it's in doubt until the food is saved again. Per-item foods, foods with no serving and foods
+ * already in doubt are left alone. A food with no time at all counts as old.
+ */
+export function oldScanServing(f: Food, before: string | undefined): boolean {
+  if (!before || !f.id || f.each || f.doubt || f.noServing || f.g !== 100) return false
+  if (!f.barcode && !/^off:/.test(f.src ?? '')) return false
+  const u = f._u ? Date.parse(f._u) : NaN
+  return !(u >= Date.parse(before))
+}
+
+/** Mark old scanned 100 g servings as in doubt (oldScanServing). Not marked dirty: no upload is
+ *  forced, so an old device copy never overwrites a newer edit on the server; the mark travels in
+ *  `meta` with the food's next upload, and every device re-derives it on load and after a pull. */
+export function markOldScanServings(foods: Food[] | undefined, before: string | undefined): void {
+  for (const f of foods || []) if (f && oldScanServing(f, before)) f.doubt = 'serving'
+}
+
 /** Room left under the server's cap for jsonb's own overhead. */
 export const META_BUDGET = 1700
 /** The most earlier names one food keeps, and their longest length. */

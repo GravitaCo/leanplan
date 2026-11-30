@@ -86,6 +86,8 @@ export const PORTION = {
   perItem: (maker: string) => `Values are for one item, as ${maker} publishes them.`,
   theMaker: 'the maker',
   oneServing: (amount: string) => `One serving is ${amount}.`,
+  /** a saved scanned food whose serving is in doubt (Food.doubt 'serving'), like the scan's NO_SERVING_NOTE (30 Nov 2026) */
+  servingInDoubt: 'This serving may not be the one on your pack. Check the pack for its serving size.',
   howMany: 'How many?',
   fewer: 'Fewer',
   more: 'More',
