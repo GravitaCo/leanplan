@@ -21,6 +21,8 @@ OUT = 'src/core/data/chains/burgerking.ts'
 API = 'https://czqk28jt.apicdn.sanity.io/v2021-10-21/data/query/prod_bk_gb?query='
 # an honest user agent naming the Tilo check (compliance register item 50(d)): never a browser's
 UA = 'TiloChainCheck/1.0 (+https://www.tilo.fit; weekly nutrition check)'
+# curl follows no redirect (--max-redirs 0: another host's robots.txt hasn't been read) and its error goes
+# to stderr, so the weekly check can tell a block (403/429) from a failure
 NUT = 'nutrition{calories,proteins,carbohydrates,sugar,fat,saturatedFat,fiber,salt,weight}'
 ITEM = f'_type, _id, "name": name.en, {NUT}'
 QUERY = ('*[_type=="menu" && name.en=="BK Menu"][0]{_id,_updatedAt,"sections": options[]->{_id,"name":name.en,'
@@ -71,7 +73,7 @@ SAUCES = 'DIPS'
 
 
 def fetch():
-    out = subprocess.run(['curl', '-sS', '--fail', '-A', UA, API + urllib.parse.quote(QUERY)], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(['curl', '-sS', '--fail', '-L', '--max-redirs', '0', '-A', UA, API + urllib.parse.quote(QUERY)], stdout=subprocess.PIPE, text=True, check=True).stdout
     menu = json.loads(out)['result']
     snap = {'source': 'Burger King UK menu (Sanity dataset prod_bk_gb, read by burgerking.co.uk)',
             'fetched': date.today().isoformat(), 'query': QUERY, 'menu': menu}

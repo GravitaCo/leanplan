@@ -7,8 +7,9 @@ from common import get, main, require_terms, run_importer
 
 URL = 'https://allergens.mbplc.io/AllergenGuideTobyEstate.html'
 TERMS = {'status': 'blocked', 'checked': '2026-11-30',
-         'note': 'the guide and tobycarvery.co.uk answer 403 to an honest user agent: a block we never get around. '
-                 'Imported by hand only'}
+         'note': "the guide and tobycarvery.co.uk's terms page answered 403 to this check's fetch on 30 Nov 2026 "
+                 "(curl with the same user agent got 200, so it looks like bot protection): a block we don't work around, "
+                 "and the terms couldn't be read. Imported by hand only"}
 
 
 def run():

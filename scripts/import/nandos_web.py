@@ -18,6 +18,8 @@ OUT = 'src/core/data/chains/nandos.ts'
 URL = 'https://www.nandos.co.uk/food/menu/page-data/index/page-data.json'
 # an honest user agent naming the Tilo check (compliance register item 50(d)): never a browser's
 UA = 'TiloChainCheck/1.0 (+https://www.tilo.fit; weekly nutrition check)'
+# curl follows no redirect (--max-redirs 0: another host's robots.txt hasn't been read) and its error goes
+# to stderr, so the weekly check can tell a block (403/429) from a failure
 
 # existing Tilo names are stable IDs (learned usuals match by name): keep them
 LEGACY = {
@@ -46,7 +48,7 @@ KIDS = {'Mains', 'Dino Sides'}  # Nandinos subsections that are kids' portions o
 
 
 def fetch():
-    out = subprocess.run(['curl', '-sSL', '--fail', '-A', UA, URL], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(['curl', '-sS', '--fail', '-L', '--max-redirs', '0', '-A', UA, URL], stdout=subprocess.PIPE, text=True, check=True).stdout
     menu = json.loads(out)['result']['data']['nandos']['menu']
     keep = ('id', 'displayName', 'subsection', 'restaurantGroup')
     sections = [{'id': s['id'], 'displayName': s['displayName'], 'items': [

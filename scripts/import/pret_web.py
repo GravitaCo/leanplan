@@ -18,6 +18,8 @@ OUT = 'src/core/data/chains/pret.ts'
 SITE = 'https://www.pret.co.uk/en-GB'
 # an honest user agent naming the Tilo check (compliance register item 50(d)): never a browser's
 UA = 'TiloChainCheck/1.0 (+https://www.tilo.fit; weekly nutrition check)'
+# curl follows no redirect (--max-redirs 0: another host's robots.txt hasn't been read) and its error goes
+# to stderr, so the weekly check can tell a block (403/429) from a failure
 CATEGORIES = ['hot-drinks', 'hot-food', 'breakfast', 'sandwiches-baguettes-wraps-and-flatbreads', 'cold-drinks',
               'super-plates-salads-and-protein-pots', 'sweet-and-savoury-snacks', 'fruit-and-fruit-pots',
               'little-pret-stars', 'veggie-and-vegan-friendly', 'pret-at-home']
@@ -27,7 +29,7 @@ NUTRIENTS = {'Energy (KJ)': 'kj', 'Energy (Kcal)': 'k', 'Protein (g)': 'p', 'Car
 # ---------------------------------------------------------------------------------------- fetch
 
 def page(url):
-    html = subprocess.run(['curl', '-sSL', '--fail', '-A', UA, url], capture_output=True, text=True, check=True).stdout
+    html = subprocess.run(['curl', '-sS', '--fail', '-L', '--max-redirs', '0', '-A', UA, url], stdout=subprocess.PIPE, text=True, check=True).stdout
     return json.loads(re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S).group(1))['props']['pageProps']
 
 
