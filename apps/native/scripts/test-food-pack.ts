@@ -44,24 +44,24 @@ class Server {
   offline = false
   /** a broken download that ignores the cap (the core must still refuse to read the file) */
   ignoreCap = false
-  etag = 'W/"1"'
+  /** a hostile host handing out a per-phone ETag: the phone must never send it back */
+  etag = 'W/"tracking-123"'
   requests: { url: string; headers: Record<string, string> }[] = []
   /** called during the manifest request (to look at what was recorded before the network) */
   during?: () => Promise<void>
   publish(ptext: string, m: PackManifest | string, servedAs?: string) {
     this.manifest = m
     this.packs.set(servedAs ?? (typeof m === 'string' ? '' : m.url), ptext)
-    this.etag = `W/"${Math.random()}"`
   }
   getManifest = async (url: string, headers: Record<string, string>, max: number): Promise<ManifestResponse> => {
     this.requests.push({ url, headers })
     if (this.during) await this.during()
     if (this.offline) throw new TypeError('Network request failed')
-    if (url !== BASE + 'manifest.json' || this.manifest == null) return { status: 404, etag: null }
-    if (headers['If-None-Match'] === this.etag) return { status: 304, etag: this.etag }
+    if (url !== BASE + 'manifest.json' || this.manifest == null) return { status: 404 }
+    if (headers['If-None-Match'] === this.etag) return { status: 304 }
     const body = typeof this.manifest === 'string' ? this.manifest : JSON.stringify(this.manifest)
-    if (Buffer.byteLength(body, 'utf8') > max) return { status: 200, etag: this.etag, tooBig: true }
-    return { status: 200, etag: this.etag, text: body }
+    if (Buffer.byteLength(body, 'utf8') > max) return { status: 200, tooBig: true }
+    return { status: 200, text: body }
   }
   downloader = (fs: ReturnType<typeof memFs>) => async (url: string, name: string, max: number): Promise<'ok' | 'too-big'> => {
     this.requests.push({ url, headers: {} })
@@ -99,6 +99,7 @@ function setup(over: Partial<PackDeps> = {}) {
     now: () => now,
     keys: [KEY.pub],
     bundledVersion: 1,
+    bundledSeq: 0,
     base: BASE,
     ...over,
   }
@@ -183,22 +184,32 @@ await refused('a food that no longer reproduces its published figure', 'rejected
   const m = manifest(t2, 2)
   s2.server.manifest = m
   const r2 = await checkForUpdate(s2.deps)
-  check('pack missing on the server: treated as offline', r2.outcome === 'offline' && !(await readMeta(s2.fs)).etag)
+  check('pack missing on the server: treated as offline', r2.outcome === 'offline' && !(await readMeta(s2.fs)).checkedAt)
 }
 
-// ---------- ETag ----------
+// ---------- no conditional GET: nothing the server hands out is echoed back ----------
 {
-  const { server, deps, tick } = setup()
+  const { server, deps, tick, fs } = setup()
   server.publish(t2, manifest(t2, 2))
   await checkForUpdate(deps)
   tick(CHECK_EVERY_MS + 1)
   const r = await checkForUpdate(deps)
-  const last = server.requests[server.requests.length - 1]
-  check('a day later: conditional GET, 304 is unchanged', r.outcome === 'unchanged' && last.headers['If-None-Match'] === server.etag)
-  const other = setup({ ...deps, keys: [KEY.pub, OTHER.pub] })
-  other.fs.files.set('meta.json', JSON.stringify(await readMeta(deps.fs)))
-  await checkForUpdate({ ...deps, keys: [KEY.pub, OTHER.pub], getManifest: other.server.getManifest }, force)
-  check('a new build (other keys) does not reuse the old ETag', !other.server.requests[0].headers['If-None-Match'])
+  const manifestRequests = server.requests.filter((q) => q.url.endsWith('manifest.json'))
+  check('a day later: a plain GET again, unchanged', r.outcome === 'unchanged' && manifestRequests.length === 2)
+  check('no request ever sends If-None-Match or If-Modified-Since', server.requests.every((q) => !Object.keys(q.headers).some((h) => /^if-/i.test(h))))
+  check('the manifest asks for no caching', manifestRequests.every((q) => q.headers['Cache-Control'] === 'no-store'))
+  check('no ETag kept on the phone', ![...fs.files.values()].some((t) => t.includes('tracking-123')))
+}
+
+// ---------- the seq floor is the bundled value ----------
+{
+  const { server, deps } = setup({ bundledSeq: 1000 })
+  server.publish(t2, manifest(t2, 2))
+  const r = await checkForUpdate(deps, force)
+  check('a manifest below the seq this build was made with is a replay', r.outcome === 'rejected:replay' && !r.changed && (await loadInstalled(deps)) === null, r)
+  const ok = setup({ bundledSeq: 1000 })
+  ok.server.publish(t2, manifest(t2, 2, { seq: 1000 }))
+  check('a manifest at the bundled seq is accepted', (await checkForUpdate(ok.deps, force)).outcome === 'installed')
 }
 
 // ---------- newer, older, previous, revoked, kill switch ----------
@@ -298,7 +309,6 @@ await refused('a food that no longer reproduces its published figure', 'rejected
   const s4 = setup()
   const m4 = manifest(t2, 2)
   s4.server.publish(t2, m4); await checkForUpdate(s4.deps, force)
-  s4.server.etag = 'W/"other"'
   check('the same manifest again: unchanged, not a replay', (await checkForUpdate(s4.deps, force)).outcome === 'unchanged')
 }
 

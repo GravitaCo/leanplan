@@ -8,11 +8,14 @@
  * return to the foreground, and any failure leaves the data in use as it is.
  *
  * Files (in the pack folder): `current.json` and `previous.json` (verified packs), `incoming.json`
- * (a download being checked) and `meta.json` (what each file should be, the manifest's ETag, when we
- * last tried and checked, the highest manifest `seq` seen, the revoked list and the kill switch).
+ * (a download being checked) and `meta.json` (what each file should be, when we last tried and
+ * checked, the highest manifest `seq` seen, the revoked list and the kill switch). No ETag is kept or
+ * sent: the manifest is a plain GET at most once a day, so nothing the server hands out is ever echoed
+ * back (compliance register item 50(f)).
  *
  * A manifest counts only when it parses and is signed by a key the app trusts, and its `seq` isn't
- * below the highest seen (an old signed manifest replayed can't undo a revoke or the kill switch).
+ * below the highest seen or the one this build was made with (an old signed manifest replayed can't
+ * undo a revoke or the kill switch).
  * The revoked list only grows (the union of every one seen). A pack is installed only when its
  * schema and minApp are ones this app reads, its version is above both the bundled copy and the
  * installed one still allowed, and isn't revoked; then the download stays under the size cap, its
@@ -42,7 +45,6 @@ export interface PackFs {
 
 export interface ManifestResponse {
   status: number
-  etag: string | null
   /** the body, read up to the limit (200 only) */
   text?: string
   /** the body went past the limit and was abandoned */
@@ -65,6 +67,8 @@ export interface PackDeps {
   keys: readonly string[]
   /** the version of the foods bundled in this build */
   bundledVersion: number
+  /** the manifest seq this build was made with (PACK_MANIFEST_SEQ): the floor for any manifest */
+  bundledSeq: number
   base?: string
 }
 
@@ -72,9 +76,6 @@ interface Installed { version: number; sha256: string; manifest: PackManifest }
 export interface PackMeta {
   current?: Installed
   previous?: Installed
-  /** the manifest's ETag, and the build it was seen by (a new build or key asks afresh) */
-  etag?: string
-  etagFor?: string
   checkedAt?: number
   /** set before every network attempt and cleared by a definitive answer, so a crash or a failure
    *  waits RETRY_AFTER_MS instead of trying again at once */
@@ -204,42 +205,40 @@ export async function checkForUpdate(deps: PackDeps, opts: { force?: boolean } =
   // recorded before any network use: if the app dies mid-check, the next try waits RETRY_AFTER_MS
   try { await save({ failedAt: now }) } catch { return { outcome: 'offline', changed: false, detail: 'meta not writable' } }
 
-  const etagFor = `${deps.bundledVersion}|${deps.keys.join(',')}|${PACK_SCHEMA}|${PACK_APP_LEVEL}`
   const offline = (detail: string): CheckResult => ({ outcome: 'offline', changed: false, detail })
-  /** a definitive answer: clear the failure mark, and remember the ETag (when given) so this manifest
-   *  isn't fetched again until it changes */
-  const settle = async (outcome: CheckOutcome, etag: string | null, extra: PackMeta = {}, changed = false, detail?: string): Promise<CheckResult> => {
-    try { await save({ ...extra, checkedAt: now, failedAt: undefined, etag: etag ?? undefined, etagFor: etag ? etagFor : undefined }) } catch { /* the failure mark stays */ }
+  /** a definitive answer: clear the failure mark and record the check */
+  const settle = async (outcome: CheckOutcome, extra: PackMeta = {}, changed = false, detail?: string): Promise<CheckResult> => {
+    try { await save({ ...extra, checkedAt: now, failedAt: undefined }) } catch { /* the failure mark stays */ }
     return { outcome, changed, detail }
   }
 
   // ── the manifest ──
   let res: ManifestResponse
   try {
-    const headers: Record<string, string> = { Accept: 'application/json' }
-    if (meta.etag && meta.etagFor === etagFor) headers['If-None-Match'] = meta.etag
+    // a plain GET: no conditional request, and no cache that could revalidate with an ETag
+    const headers: Record<string, string> = { Accept: 'application/json', 'Cache-Control': 'no-store' }
     res = await deps.getManifest(base + 'manifest.json', headers, MANIFEST_MAX_BYTES)
   } catch (e) { return offline(String(e)) }
-  if (res.status === 304) return settle('unchanged', meta.etag ?? null)
   if (res.status !== 200) return offline(`manifest HTTP ${res.status}`)
-  const etag = res.etag
-  if (res.tooBig || res.text == null || utf8Length(res.text) > MANIFEST_MAX_BYTES) return settle('rejected:manifest', etag, {}, false, 'too big')
+  if (res.tooBig || res.text == null || utf8Length(res.text) > MANIFEST_MAX_BYTES) return settle('rejected:manifest', {}, false, 'too big')
   let raw: unknown
-  try { raw = JSON.parse(res.text) } catch { return settle('rejected:manifest', etag, {}, false, 'not JSON') }
+  try { raw = JSON.parse(res.text) } catch { return settle('rejected:manifest', {}, false, 'not JSON') }
   const pm = parseManifest(raw)
-  if ('error' in pm) return settle('rejected:manifest', etag, {}, false, pm.error)
+  if ('error' in pm) return settle('rejected:manifest', {}, false, pm.error)
   const m = pm.manifest
-  if (!deps.keys.some(isPackKey)) return settle('rejected:no-key', etag)
-  if (!(await manifestTrusted(m, deps.keys, deps.verify))) return settle('rejected:signature', etag)
-  // an old signed manifest replayed: ignored entirely (no control, no install, no ETag)
-  if (m.seq < (meta.seq ?? 0)) return settle('rejected:replay', null, { etag: undefined, etagFor: undefined }, false, `seq ${m.seq} < ${meta.seq}`)
+  if (!deps.keys.some(isPackKey)) return settle('rejected:no-key')
+  if (!(await manifestTrusted(m, deps.keys, deps.verify))) return settle('rejected:signature')
+  // an old signed manifest replayed: ignored entirely (no control, no install). The floor is the
+  // highest seq seen, and never below the one this build was made with
+  const floor = Math.max(meta.seq ?? 0, deps.bundledSeq)
+  if (m.seq < floor) return settle('rejected:replay', {}, false, `seq ${m.seq} < ${floor}`)
 
   // signed and current from here on: the kill switch and the revoked list apply whatever the pack is
   const wantedBefore = wantedVersion(meta, deps.bundledVersion)
   const control: PackMeta = { seq: m.seq, revoked: [...new Set([...(meta.revoked ?? []), ...m.revoked])].sort((a, b) => a - b), disabled: m.disable }
   const after = { ...meta, ...control }
   const controlChanged = wantedVersion(after, deps.bundledVersion) !== wantedBefore
-  const done = (outcome: CheckOutcome, detail?: string) => settle(outcome, etag, control, controlChanged, detail)
+  const done = (outcome: CheckOutcome, detail?: string) => settle(outcome, control, controlChanged, detail)
   if (m.disable) return done('disabled')
   if (m.schema > PACK_SCHEMA) return done('rejected:schema')
   if (m.minApp > PACK_APP_LEVEL) return done('rejected:app')
@@ -275,7 +274,7 @@ export async function checkForUpdate(deps: PackDeps, opts: { force?: boolean } =
     else await fs.remove(CURRENT)
     await fs.move(INCOMING, CURRENT)
     const previous = keepCurrent ? meta.current : meta.previous
-    return settle('installed', etag, { ...control, current: { version: m.version, sha256: m.sha256, manifest: m }, previous }, true)
+    return settle('installed', { ...control, current: { version: m.version, sha256: m.sha256, manifest: m }, previous }, true)
   } catch (e) {
     await drop()
     return offline(`install: ${String(e)}`)

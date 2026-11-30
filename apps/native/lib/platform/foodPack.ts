@@ -18,6 +18,7 @@ import { CryptoDigestAlgorithm, digest, digestStringAsync } from 'expo-crypto'
 import { fetch as expoFetch } from 'expo/fetch'
 import * as ed from '@noble/ed25519'
 import { BUNDLED_FOODS_VERSION, foodsVersion, swapFoods } from '@/core/data/foodDb'
+import { PACK_MANIFEST_SEQ } from '@/core/data/packVersion'
 import { PACK_PUBLIC_KEYS } from '@/core/data/packKeys'
 import { checkForUpdate, loadInstalled, readMeta, utf8Decode, wantedVersion, type ManifestResponse, type PackDeps, type PackFs } from './foodPackCore'
 
@@ -63,24 +64,23 @@ const fs: PackFs = {
 async function getManifest(url: string, headers: Record<string, string>, max: number): Promise<ManifestResponse> {
   const ctl = new AbortController()
   const res = await expoFetch(url, { headers, credentials: 'omit', signal: ctl.signal })
-  const etag = res.headers.get('etag')
-  if (res.status !== 200) { ctl.abort(); return { status: res.status, etag } }
-  if (Number(res.headers.get('content-length') ?? 0) > max) { ctl.abort(); return { status: 200, etag, tooBig: true } }
+  if (res.status !== 200) { ctl.abort(); return { status: res.status } }
+  if (Number(res.headers.get('content-length') ?? 0) > max) { ctl.abort(); return { status: 200, tooBig: true } }
   const reader = res.body?.getReader()
-  if (!reader) return { status: 200, etag, tooBig: true }
+  if (!reader) return { status: 200, tooBig: true }
   const chunks: Uint8Array[] = []
   let n = 0
   for (;;) {
     const { done, value } = await reader.read()
     if (done) break
     n += value.byteLength
-    if (n > max) { ctl.abort(); try { await reader.cancel() } catch { /* already stopped */ } return { status: 200, etag, tooBig: true } }
+    if (n > max) { ctl.abort(); try { await reader.cancel() } catch { /* already stopped */ } return { status: 200, tooBig: true } }
     chunks.push(value)
   }
   const all = new Uint8Array(n)
   let at = 0
   for (const c of chunks) { all.set(c, at); at += c.byteLength }
-  return { status: 200, etag, text: utf8Decode(all) }
+  return { status: 200, text: utf8Decode(all) }
 }
 
 /** The pack, straight to a file in the pack folder; abandoned (and deleted) once it passes `max`. */
@@ -92,6 +92,7 @@ async function download(url: string, name: string, max: number): Promise<'ok' | 
     await File.downloadFileAsync(url, dest, {
       idempotent: true,
       signal: ctl.signal,
+      headers: { 'Cache-Control': 'no-store' },
       onProgress: ({ bytesWritten, totalBytes }) => { if (bytesWritten > max || totalBytes > max) { over = true; ctl.abort() } },
     })
   } catch (e) {
@@ -112,6 +113,7 @@ export const packDeps: PackDeps = {
   now: () => Date.now(),
   keys: PACK_PUBLIC_KEYS,
   bundledVersion: BUNDLED_FOODS_VERSION,
+  bundledSeq: PACK_MANIFEST_SEQ,
 }
 
 /** Puts the pack meta says to use into the registry, unless it's already in use or a sheet is open. */
