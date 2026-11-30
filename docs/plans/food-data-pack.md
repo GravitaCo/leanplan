@@ -36,7 +36,7 @@ adds egress and bucket configuration; an Edge Function adds compute and logs for
 stale). The Pages deploy must keep running as the pack publisher after the web app is retired.
 
 **Fetching (`apps/native/lib/platform/foodPack.ts`).** After first paint (`InteractionManager`) and when the app
-returns to the foreground, at most every 24 h. A conditional GET on the manifest (`If-None-Match`). Never blocks
+returns to the foreground, at most every 24 h. A plain GET on the manifest (no ETag kept or sent, so nothing the server hands out is echoed back). Never blocks
 launch, search or save; any failure is silent and the current data stays. True OS background fetch would need
 `expo-background-task` and a native build (decision 8).
 
@@ -109,14 +109,16 @@ and an App Store privacy label check, all in the same change.
   sign-in and without health consent because it carries no personal data. GitHub sees only the IP and user agent,
   already covered by register row 55, whose purpose becomes "deliver the site and food updates to the app". One
   line in the privacy policy; `compliance` sign-off.
-- Hash-named pack files never change; the manifest is re-checked with ETags.
+- Hash-named pack files never change; the manifest is fetched whole (a few hundred bytes) at most once a day.
 - Hash plus signature; 5 MB size cap; the app never runs anything from the pack (JSON only, schema-validated).
 - Replay: the manifest carries a signed `seq` (`PACK_MANIFEST_SEQ`) that goes up with every manifest change; phones ignore
   any manifest below the highest seq seen and keep the union of every revoked list (security-data review, 30 Nov 2026).
 - Signing runs in its own deploy job, `sign` (environment `food-pack`), with no dependency install or build; the build job
   passes it the pack and an unsigned manifest. See `docs/food-pack-signing.md`.
-- Limits: a hosting takeover can't forge a manifest, but can freeze an old one (phones miss later revokes), and could use
-  per-device ETags to recognise phones (`docs/food-pack-signing.md`, Known limits).
+- Limits: a hosting takeover can't forge a manifest, but can freeze an old one (phones miss later revokes)
+  (`docs/food-pack-signing.md`, Known limits). The conditional GET was dropped so per-device ETags can't recognise phones.
+- The signer also checks the pack's foods and sources hash to the content recorded for its version, and the phone's
+  replay floor is never below the seq it was built with.
 - The signing key sits in a GitHub environment limited to `main`, with documented rotation (the app accepts two
   public keys).
 - `nutrition-db` checks each chain's terms and robots.txt before automating it.

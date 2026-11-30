@@ -711,9 +711,8 @@ Added 2026-09-28 (onboarding wizard review, before `ONBOARDING_ENABLED` goes on)
         header, cookie, query string or user or device ID, so GitHub sees only what any request
         carries (IP address, user agent with app and OS version, time): row 55, purpose widened to
         "deliver the site and food updates to the app", basis 6(1)(f). It reveals nothing about what
-        the person eats, so it isn't health data and needs no Art. 9(2)(a) consent. The `ETag` sent
-        back in `If-None-Match` is GitHub's content hash, the same for every install, not an
-        identifier. Conditions that keep it this way (a change to any of them comes back here): no
+        the person eats, so it isn't health data and needs no Art. 9(2)(a) consent. No `ETag` is kept or
+        sent back (item (f)), so nothing the server hands out is echoed. Conditions that keep it this way (a change to any of them comes back here): no
         per-user, per-chain or per-diet pack choice or query parameter (that would reveal diet and
         so health data by inference); no fetch triggered by what the person opens or logs; no
         analytics or error reporting on the fetch; the host stays our own domain on Pages.
@@ -735,7 +734,7 @@ Added 2026-09-28 (onboarding wizard review, before `ONBOARDING_ENABLED` goes on)
         used as a free web-hosting service to run your online business ... or providing commercial
         software as a service (SaaS)" (docs.github.com, GitHub Pages limits, checked 2026-11-30).
         This already applies to the web app; serving a free app's static data is low-volume
-        (~130 KB, conditional GETs, soft limit 100 GB a month), but if Tilo becomes paid, or the
+        (~130 KB, a small manifest GET once a day, soft limit 100 GB a month), but if Tilo becomes paid, or the
         traffic grows, move the packs to Supabase Storage or a CDN under a DPA. Not legal advice.
     (d) Weekly chain check (GitHub Actions): fetches public nutrition pages; no user data, so not
         GDPR processing of Tilo users, and PECR doesn't apply (it protects the user's device, not a
@@ -755,22 +754,23 @@ Added 2026-09-28 (onboarding wizard review, before `ONBOARDING_ENABLED` goes on)
     (e) EAS Update is deferred, so Expo isn't a processor. If it's adopted, it needs its own row
         (a per-install `eas-client-id` is a device identifier), DPA, transfer mechanism, policy
         text and label check first (plan §4).
-    (f) Residual risk (security-data, 2026-11-30; `docs/food-pack-signing.md`, Known limits): the
-        phone stores the manifest's ETag and sends it back in `If-None-Match`
+    (f) Residual risk REMOVED (2026-11-30, security-data recommendation): the phone no longer
+        keeps or sends an ETag; the manifest is a plain GET with `Cache-Control: no-store`, at most
+        once a day (`apps/native/lib/platform/foodPackCore.ts`, tested). Record of the risk as it
+        was: the phone stored the manifest's ETag and sent it back in `If-None-Match`
         (`apps/native/lib/platform/foodPackCore.ts`). GitHub Pages' ETags are content-based, the
         same for every phone, so in normal running it identifies no one and (a) holds. After a
         takeover of `app.tilo.fit` (Pages, DNS or CNAME), a hostile host could hand each phone its
         own ETag and recognise it on later checks, following one install across IP addresses (an
         online identifier, Recital 30; the PECR reg. 6 "access to stored information" point
         too). The signature doesn't stop this: the host can serve an old signed manifest with any
-        ETag. Accepted as residual because it needs a takeover first, the request still carries no
-        account, cookie or device ID, and the pack says nothing about the person. Condition: it
-        stays acceptable only while the ETag is the only value the phone echoes back and the host
-        is ours. A takeover of `app.tilo.fit` is a personal data breach to assess under Art. 33
-        (item 11), and the response includes a store build that stops sending the stored ETag. If
-        this ever needs closing outright, drop the conditional GET (the manifest is small, so a
-        full GET once a day costs little). The privacy and cookie policy lines don't change: they
-        describe our own service, and "no device number" stays true of it.
+        ETag. It was accepted as residual, then closed by dropping the conditional GET before any
+        build shipped. Condition now: the phone echoes back nothing the server hands out (no ETag,
+        cookie or other stored server value); a change to that comes back here. iOS's own HTTP
+        cache is asked not to store the response (`no-store`). A takeover of `app.tilo.fit` is
+        still a personal data breach to assess under Art. 33 (item 11). The privacy and cookie
+        policy lines don't change: "a note of which update it is" stays true (the phone keeps the
+        version and manifest of each stored update), and "no device number" stays true.
 
 Future changes that need the compliance agent first: any AI feature
 (`docs/plans/ai-platform-plan.md`), analytics or error tracking, email marketing (PECR

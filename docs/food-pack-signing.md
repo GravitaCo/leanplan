@@ -70,7 +70,9 @@ Phones check at most once a day, when the app is opened or comes back to the for
   none. Phones then never hear of a later revoke or kill switch; they ignore anything older than what
   they've already seen, but can't tell they're missing something newer. A store build with new
   bundled data (and, if needed, a rotated key) is the fallback.
-- **ETags could track devices after a hosting takeover.** Each phone sends back the manifest's ETag
-  (`If-None-Match`). GitHub Pages gives every phone the same ETag, but a host under someone else's
-  control could hand out a unique ETag per phone and recognise it on later checks. The request carries
-  no account, cookie or device ID; compliance is adding this to the register.
+- **No ETag tracking (removed 30 Nov 2026).** The phone used to send the manifest's ETag back
+  (`If-None-Match`), which a host under someone else's control could have used to recognise a phone.
+  It no longer keeps or sends one: the manifest is a plain GET (with `Cache-Control: no-store`) at
+  most once a day, and the request carries no account, cookie, device ID or anything the server
+  handed out earlier. One limit remains outside the app's code: iOS's own HTTP cache could in
+  principle revalidate a cached response; the request asks it not to store one.
