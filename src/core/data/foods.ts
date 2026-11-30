@@ -4747,7 +4747,7 @@ const BASE: Food[] = [
   {
     "n": "Heineken 0.0 Alcohol-free Lager",
     "alias": ["Lager, alcohol-free"],
-    "aka": ["alcohol free beer", "0.0", "alcohol-free lager", "alcohol free lager", "heineken 0.0", "heineken zero"],
+    "aka": ["alcohol free beer", "0.0", "alcohol-free lager", "alcohol free lager", "heineken 0.0", "heineken zero", "non alcoholic beer", "non-alcoholic beer", "0% beer"],
     "k": 21,
     "p": 0.0,
     "c": 4.8,
