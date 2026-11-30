@@ -87,13 +87,35 @@ export function isMenuSource(src: string | undefined): boolean {
   return !!src && SOURCES[src.split(':')[0]]?.err === MENU_ERR
 }
 
+/** A saved scanned food left in doubt (Food.doubt): new wording (30 Nov 2026), after shared-unchecked's
+ *  "not yet checked" */
+export const OFF_UNCHECKED = 'Open Food Facts, not yet checked against your pack'
+
 /** A custom food saved from a barcode scan (values read from Open Food Facts, then confirmed). */
 const isScanned = (f: Pick<Food, 'src' | 'id'>) => !!f.id && !!f.src && f.src.split(':')[0] === 'off'
 
+/**
+ * The margin floor for a saved scanned food whose figures are still in doubt (Food.doubt: saved with
+ * figures that still look prepared, or a serving the app filled itself and the user left untouched).
+ * Set by nutrition-accuracy, PROVISIONALLY (30 Nov 2026, audit docs/audits/2026-11-30-barcode-serving-audit.md
+ * fix 6, approved by Benn): ±30%, the class of the other per-100 sources with no checked per-portion
+ * figure (cofid-takeaway, takeaway-lab) and a quick estimate with a label margin (0.25 + 0.03,
+ * rounded). It's a floor, like any source error: a serving logs ±30%, not ±15%; grams ±30%, not ±11%.
+ * It is about honesty, not a fix: Crown Field's pot logs 112 ± 34 kcal against a true 188 (−40%), and
+ * no margin covers a 3.4× basis error. Under ±50% (the cap Benn set), and at ≥ 0.2 the entry shows ≈
+ * and can be raised for a quick check (estimate.ts isEstimate, isFlagged). Revisit with real logs.
+ */
+export const DOUBT_ERR = 0.3
+
+/** A saved custom food whose figures are in doubt (see DOUBT_ERR). */
+export const inDoubt = (f: Pick<Food, 'id' | 'doubt'>): boolean => !!f.id && !!f.doubt
+
 /** The source's minimum error for a food, or 0. A scanned food is the user's own pack, checked
  *  line by line before saving, so it gets the same margin as a label typed in (Benn, Sept 2026:
- *  the pack is the most accurate information we have). */
-export function sourceErr(f: Pick<Food, 'src' | 'id'>): number {
+ *  the pack is the most accurate information we have), unless a flag was left unresolved at Save
+ *  (inDoubt: DOUBT_ERR). */
+export function sourceErr(f: Pick<Food, 'src' | 'id' | 'doubt'>): number {
+  if (inDoubt(f) && !isSharedSource(f.src)) return DOUBT_ERR
   if (isScanned(f)) return 0
   // the tier's extra margin (added, not compared: buildEntry)
   if (isSharedSource(f.src)) return SOURCES[f.src!.split(':')[0]].err ?? 0
@@ -102,8 +124,12 @@ export function sourceErr(f: Pick<Food, 'src' | 'id'>): number {
 
 /** Human line for a food's source: "UK CoFID 2021 · 19-539", "Your label", or null if unchecked.
  *  A scanned food keeps its Open Food Facts line (with the barcode), like built-in OFF foods. */
-export function sourceOf(f: Pick<Food, 'src' | 'id'>): { text: string; url: string } | null {
+export function sourceOf(f: Pick<Food, 'src' | 'id' | 'doubt'>): { text: string; url: string } | null {
   if (isSharedSource(f.src)) { const [key, code] = f.src!.split(':'); return { text: code ? `${SOURCES[key].label} · ${code}` : SOURCES[key].label, url: '' } }
+  // a flag left unresolved at Save: not credited as the user's checked pack. Open Food Facts stays
+  // attributed (ODbL); a label photo's figures read as not yet checked (PORTION.sourceUnchecked)
+  if (inDoubt(f) && isScanned(f)) return { text: `${OFF_UNCHECKED} · ${f.src!.split(':')[1] ?? ''}`.replace(/ · $/, ''), url: SOURCES.off.url }
+  if (inDoubt(f)) return null
   if (f.id && !isScanned(f)) return { text: 'Your label', url: '' }
   // checked line by line against the user's own pack: credit that, not the crowdsourced record
   if (isScanned(f)) return { text: `Your pack label (found via Open Food Facts) · ${f.src!.split(':')[1] ?? ''}`.replace(/ · $/, ''), url: SOURCES.off.url }

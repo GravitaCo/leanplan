@@ -24,7 +24,8 @@ export function useDuplicateSave(onSaved: (f: Food) => void, from: NewFrom) {
   const save = (next: Omit<Food, 'id'>) => {
     const step = duplicateSaveStep(customFoods || [], next)
     // nothing would change: it's the saved food, opened as it is
-    if (step.kind === 'open') onSaved(step.food)
+    // the same figures saved again with a flag now resolved (Food.doubt): the doubt goes, quietly
+    if (step.kind === 'open') onSaved(step.food.doubt && !next.doubt ? updateCustomFood(step.food.id!, next) ?? step.food : step.food)
     else if (step.kind === 'save') onSaved(saveCustomFood(next))
     else setAsk({ kind: step.kind, saved: step.saved, next, from })
   }

@@ -4,7 +4,7 @@ import { DEFAULT_TARGET, DEFAULT_PROFILE } from '@/core/data/constants'
 import { DEFAULT_SCHEDULE } from '@/core/data/workouts'
 import { parseYmd, todayStr, ymd } from '@/core/domain/date'
 import { ensureBurnSwitch } from '@/core/domain/insights'
-import { NOT_SAME_MAX, cleanAlias, fitMeta } from '@/core/domain/duplicates'
+import { NOT_SAME_MAX, cleanAlias, fitMeta, isFoodDoubt } from '@/core/domain/duplicates'
 import { checkinOrNull, cleanProfileMind, validCheckin } from '@/core/domain/checkin'
 import { nowIso, uuid, UUID_RE } from './supabase'
 import { cleanConsents, healthLoggingAllowed, unsyncedConsents, type ConsentLog } from './consent'
@@ -81,6 +81,7 @@ export function loadStateFrom(input: PersistedState | null): PersistedState {
       if (ids.length) f.notSame = ids; else delete f.notSame
     }
     cleanAlias(f)
+    if (f.doubt !== undefined && !isFoodDoubt(f.doubt)) delete f.doubt
     if (f.notSame || f.alias) fitMeta(f)
   }
   if (!Array.isArray(s.recipes)) s.recipes = []

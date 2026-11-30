@@ -53,12 +53,21 @@ export interface Food {
   /** custom foods only: names this food had before, or of foods merged into it (boards dup-1,
    *  dup-4). Logs under those names count as this food; days are never rewritten */
   alias?: string[]
+  /** custom foods only: saved from a scan (barcode or label photo) while a flag on the confirm view
+   *  was still unresolved, so its figures aren't treated as a checked pack label (wider margin,
+   *  sources.ts DOUBT_ERR; audit 2026-11-30 fix 6). 'prepared': the figures still looked like the
+   *  food made up (preparedNow); 'serving': the serving was the app's own fill (the whole pack, or
+   *  a guessed unit) and left untouched. Cleared when the food is saved again without the flag */
+  doubt?: FoodDoubt
   /** sync metadata (custom foods only) */
   _u?: string
   _dirty?: boolean
 }
 
 export type FoodUnit = 'g' | 'ml' | 'item'
+
+/** Why a saved scanned food's figures are in doubt (Food.doubt). */
+export type FoodDoubt = 'prepared' | 'serving'
 
 export type DietPattern = 'none' | 'pescatarian' | 'vegetarian' | 'vegan'
 

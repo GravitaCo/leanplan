@@ -7,7 +7,7 @@
  * the per-100 g column, misread digits), so nothing from it is saved without the user checking
  * it against their pack: checkLabel() says which fields to look at, never blocks.
  */
-import type { Food, FoodCategory, FoodRef } from '@/core/types'
+import type { Food, FoodCategory, FoodDoubt, FoodRef } from '@/core/types'
 import { checkPer100 } from './checks'
 import type { LabelInfo } from './label'
 import type { ShareToken } from '../../../supabase/functions/_shared/shared-product'
@@ -678,7 +678,7 @@ export function linkableFood(foods: Food[], name: string): Food | undefined {
 }
 
 /** The food to save once the user has confirmed the values (per-100 values kept exactly). */
-export function foodFromConfirmed(d: { barcode: string; name: string; values: LabelValues; ml: boolean; kind: FoodKind; meal?: boolean; cat?: FoodCategory; g: number; source?: 'off' | 'label'; ref?: FoodRef; sharedSrc?: string }): Omit<Food, 'id'> {
+export function foodFromConfirmed(d: { barcode: string; name: string; values: LabelValues; ml: boolean; kind: FoodKind; meal?: boolean; cat?: FoodCategory; g: number; source?: 'off' | 'label'; ref?: FoodRef; sharedSrc?: string; doubt?: FoodDoubt }): Omit<Food, 'id'> {
   const v = d.values
   // a label photo is the user's own pack: cited like a typed label, with the barcode when there was one.
   // A shared-list product saved unchanged keeps its tier's source (`shared-…:<barcode>`)
@@ -693,7 +693,29 @@ export function foodFromConfirmed(d: { barcode: string; name: string; values: La
   // only a true meal eaten as is becomes 'ready'; crisps stay 'snacks', a drink 'drinks'
   const cat = d.kind === 'eat' && d.meal ? 'ready' : d.cat
   if (cat) food.cat = cat
+  // saved with a flag still up (scanDoubt): not a checked pack label, so a wider margin. Not when one
+  // serving reproduces the pack's own printed per-serving line (ref: a label photo's prepared pot)
+  if (d.doubt && !food.ref) food.doubt = d.doubt
   return food
+}
+
+/**
+ * What's still in doubt when a scanned food (barcode or label photo) is saved, as the confirm view
+ * stands at Save (audit 2026-11-30 fix 6): 'prepared' while the calories still look like the food
+ * made up (preparedNow: unchanged, or still under the low-energy limit); else 'serving' while a
+ * serving note is still showing for the picked reading and the serving is still the app's own fill
+ * (the whole pack, or "36" read as grams), untouched. Typing the as-sold figures, or typing (or
+ * re-typing) the serving, resolves it. Salt notes don't count: they don't move the calories.
+ */
+export function scanDoubt(
+  d: Pick<ScanDraft, 'prepared' | 'preparedBelow' | 'values' | 'notes' | 'serving'>,
+  now: { k: number | undefined; kind: FoodKind; g: number; servingTouched: boolean },
+): FoodDoubt | undefined {
+  if (preparedNow(d, now.k)) return 'prepared'
+  const filled = d.serving[now.kind]
+  if (now.servingTouched || filled === undefined || now.g !== filled) return undefined
+  const noted = d.notes.some((n) => n.field === 'serving' && n.kind === 'odd' && (!n.onlyFor || n.onlyFor === now.kind))
+  return noted ? 'serving' : undefined
 }
 
 /* ---------------- accuracy checks ---------------- */

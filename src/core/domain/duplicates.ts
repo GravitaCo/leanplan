@@ -12,7 +12,7 @@
  * rewritten (sync uploads whole days, so rewriting old ones could overwrite another device's).
  * Only the user's own foods (customFoods) are ever compared, never the built-in database.
  */
-import type { DayLog, Food } from '../types'
+import type { DayLog, Food, FoodDoubt } from '../types'
 
 /** The match rule, signed off by nutrition-accuracy (Oct 2026). */
 export const DUP_RULES = {
@@ -126,7 +126,9 @@ export function markDifferent(a: Food, b: Food): void {
  * The Food fields that travel in `custom_foods.meta` (data/sync.ts), kept here so the size cap can
  * be checked in core. The server caps meta at 2048 bytes (docs/migrations/2026-09-custom-foods-meta.sql).
  */
-export const FOOD_META_KEYS = ['each', 'src', 'ref', 'cat', 'cook', 'barcode', 'eat', 'notSame', 'alias'] as const
+export const FOOD_META_KEYS = ['each', 'src', 'ref', 'cat', 'cook', 'barcode', 'eat', 'notSame', 'alias', 'doubt'] as const
+/** A Food.doubt value as the app writes it (anything else from the server or a backup is dropped). */
+export const isFoodDoubt = (x: unknown): x is FoodDoubt => x === 'prepared' || x === 'serving'
 /** Room left under the server's cap for jsonb's own overhead. */
 export const META_BUDGET = 1700
 /** The most earlier names one food keeps, and their longest length. */

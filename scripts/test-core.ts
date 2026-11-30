@@ -56,7 +56,7 @@ import { scaleFood, recipeTotals, amountText, roundAmount } from '@/core/domain/
 import { buildLogged, findWeightAim, findWeightStep, fmtClock, lastTime, later, parseRx, plannedSets, readyToStepUp, restFor, restHint, rirFor, sameRange, setCount, setsLine, SHORTER_RIR, slotsOf, splitLogged, stintMins, swapInto, targetFor, USUAL_RIR, warmupSlot } from '@/core/domain/guided'
 import { plannedOn, swapDays, weekWarnings } from '@/core/domain/week'
 import { loadStateFrom } from '@/data/persistence'
-import { checkDigitOk, classifyProduct, confirmLiveRead, draftFromOff, expandUpcE, findByBarcode, foodFromConfirmed, guessCategory, isPer100ml, normalizeBarcode, productName, checkLabel, servingNotes, isMealProduct, isVagueName, servingIsWholePack, packFromQuantity, multipackUnit, isUsLabel, staleYear, linkableFood, MAX_NAME, OFF_FIELDS, NO_SERVING_NOTE, PREPARED_NOTE, SQUASH_NOTE, isRehydrated, preparedNow, saltSodiumNote, saltText, type LabelValues, type OffProduct, type ScanDraft } from '@/core/domain/barcode'
+import { checkDigitOk, classifyProduct, confirmLiveRead, draftFromOff, expandUpcE, findByBarcode, foodFromConfirmed, guessCategory, isPer100ml, normalizeBarcode, productName, checkLabel, servingNotes, isMealProduct, isVagueName, servingIsWholePack, packFromQuantity, multipackUnit, isUsLabel, staleYear, linkableFood, MAX_NAME, OFF_FIELDS, NO_SERVING_NOTE, PREPARED_NOTE, SQUASH_NOTE, isRehydrated, preparedNow, scanDoubt, saltSodiumNote, saltText, type LabelValues, type OffProduct, type ScanDraft } from '@/core/domain/barcode'
 import { lookupProduct } from '@/data/products'
 import { cellId, draftFromLabel, emptyLabelDraft, frontName, labelIssues, parseCell, parseServing, servingRef, suggestFix, textsFromRead, validateLabelRead, variants, SERVING_NEEDED, SERVING_OTHER_BASIS, LABEL_PREPARED_NOTE, LABEL_PREPARED_SERVING_NOTE, packFromNet, type LabelRead } from '@/core/domain/label'
 import { scaleFood as scaleFoodRef } from '@/core/domain/nutrition'
@@ -65,9 +65,10 @@ import { measureFrame, qualityIssue, toGray } from '@/core/domain/labelQuality'
 import { LABEL_ROWS, LABEL_SCHEMA } from '../supabase/functions/_shared/label-read'
 import { sharedProductsSuite } from './test-shared-products'
 import { ingredientsFirst, isMadeFood, kitchenCandidates } from '@/core/domain/suggest'
-import { isMenuSource, sourceErr, sourceOf } from '@/core/data/sources'
+import { DOUBT_ERR, isMenuSource, OFF_UNCHECKED, sourceErr, sourceOf } from '@/core/data/sources'
 import { CUSTOM_FOOD_META, fromServerFood, toServerFood } from '@/data/sync'
 import type { Food } from '@/core/types'
+import { updatedFood } from '@/core/domain/duplicates'
 import { consentSuite } from './test-consent'
 import { onboardingSuite } from './test-onboarding'
 import { engineSuite } from './test-engine'
@@ -2183,6 +2184,36 @@ function offRecordsAudit(): void {
     ['Crown Field: typing the as-sold figures (376 kcal) ends the prepared state; 112 or a still-low figure keeps it', !preparedNow(crown, 376) && preparedNow(crown, 112) && preparedNow(crown, 150) && preparedNow(crown, undefined)],
   )
 
+  // audit fix 6: a flag left up at Save widens the margin and drops "Your pack label" (Benn, 30 Nov 2026)
+  {
+    const save = (d: ScanDraft, k: number | undefined, g: number, servingTouched: boolean) => {
+      const values = { ...d.values, k }
+      const doubt = scanDoubt(d, { k, kind: d.kind, g, servingTouched })
+      const food: Food = { ...foodFromConfirmed({ barcode: d.barcode, name: d.name, values, ml: d.ml, kind: d.kind, meal: d.meal, cat: d.cat, g, doubt }), id: uuid() }
+      return { food, entry: buildEntry(food, { mode: 'serv', serv: 1 }, 'breakfast', DEFAULT_PROFILE, { custom: true, fat: null, askFat: false }).entry, grams: buildEntry(food, { mode: 'g', grams: 50, learned: null }, 'breakfast', DEFAULT_PROFILE, { custom: true, fat: null, askFat: false }).entry }
+    }
+    // Crown Field: figures unchanged (the serving has to be typed: it's Needed)
+    const asIs = save(crown, crown.values.k, 50, true)
+    const fixed = save(crown, 376, 50, true)
+    const weeta = draft('5010029000016'), volv = draft('3057640257773')
+    const w = save(weeta, weeta.values.k, weeta.serving[weeta.kind]!, false), v = save(volv, volv.values.k, volv.serving[volv.kind] ?? 330, true)
+    const bar = draftFromOff('1', { product_name: 'Fruit and nut bar', quantity: '45 g', product_quantity: 45, categories_tags: ['en:snacks', 'en:cereal-bars'], nutriments: { 'energy-kcal_100g': 420, proteins_100g: 8, carbohydrates_100g: 50, fat_100g: 20 } }, [])
+    checks.push(
+      ['doubt: Crown Field saved with its figures unchanged → flagged "prepared"', asIs.food.doubt === 'prepared'],
+      ['doubt: …so a serving logs ±30% (DOUBT_ERR) through buildEntry, not the pack label’s ±15%; grams ±30%, not ±11%', DOUBT_ERR === 0.3 && asIs.entry.err === DOUBT_ERR && asIs.grams.err === DOUBT_ERR && Math.round(asIs.entry.k * asIs.entry.err!) === 17],
+      ['doubt: …and the source line is not "Your pack label" (Open Food Facts stays credited)', sourceOf(asIs.food)?.text === `${OFF_UNCHECKED} · 4335619182639` && !/Your pack label/.test(sourceOf(asIs.food)!.text) && sourceErr(asIs.food) === DOUBT_ERR],
+      ['doubt: Crown Field with the as-sold 376 kcal typed → no flag, the normal margin (±15% a serving) and "Your pack label"', fixed.food.doubt === undefined && fixed.entry.err === 0.15 && fixed.grams.err === 0.11 && /^Your pack label/.test(sourceOf(fixed.food)!.text)],
+      ['doubt: still under the low-energy limit (150 kcal typed) stays flagged', save(crown, 150, 50, true).food.doubt === 'prepared'],
+      ['doubt: Weetabix and Volvic → no flag, normal margin', w.food.doubt === undefined && v.food.doubt === undefined && w.entry.err === 0.15 && v.entry.err === 0.15],
+      ['doubt: the whole-pack fill (45 g bar) left untouched → "serving", ±30%; typed (even 45 again) → none', save(bar, 420, 45, false).food.doubt === 'serving' && save(bar, 420, 45, false).entry.err === DOUBT_ERR && save(bar, 420, 45, true).food.doubt === undefined && save(bar, 420, 30, false).food.doubt === undefined],
+      ['doubt: the bare "36" serving read as grams, untouched → "serving"; a salt-only note → no flag', scanDoubt(draft('5057172484461'), { k: draft('5057172484461').values.k, kind: 'cook', g: 36, servingTouched: false }) === 'serving' && save(draft('5060430292784'), draft('5060430292784').values.k, 400, true).food.doubt === undefined],
+      ['doubt: a label photo saved in doubt (no printed per-serving line) reads "Source not yet checked" (no source line), ±30%', (() => { const f = { ...foodFromConfirmed({ barcode: '', name: 'X', values: crown.values, ml: false, kind: 'cook', g: 50, source: 'label', doubt: 'prepared' }), id: uuid() }; return f.doubt === 'prepared' && sourceOf(f) === null && sourceErr(f) === DOUBT_ERR })()],
+      ['doubt: a shared-list food in doubt floors at ±30% too; built-in foods never carry it', buildEntry({ id: uuid(), n: 'S', k: 100, p: 1, c: 1, f: 1, g: 100, src: 'shared-verified:1', doubt: 'serving' }, { mode: 'serv', serv: 1 }, 'breakfast', DEFAULT_PROFILE, { custom: true, fat: null, askFat: false }).entry.err === DOUBT_ERR && sourceErr({ src: 'off:1', doubt: 'prepared' }) === 0],
+      ['doubt: syncs in custom_foods.meta (no schema change); an odd value from the server is dropped', (toServerFood(asIs.food, LOCAL_USER, true) as any).meta.doubt === 'prepared' && fromServerFood({ ...toServerFood(asIs.food, LOCAL_USER, true), updated_at: 'z' }).doubt === 'prepared' && fromServerFood({ id: 'x', name: 'O', kcal: 1, protein: 1, carbs: 1, fat: 1, grams: 100, ml: false, updated_at: 'z', meta: { doubt: 'yes' } }).doubt === undefined],
+      ['doubt: updating the saved food with resolved figures clears it (updatedFood never carries it over)', updatedFood(asIs.food, fixed.food).doubt === undefined && updatedFood(asIs.food, asIs.food).doubt === 'prepared'],
+    )
+  }
+
   // the audit's sample (§3) and the controls: what each record now does
   const AUDIT = ['0634158938702', '4088600025513', '4335619182639', '5000118203497', '5000118203541', '5000118203664', '5000147030125', '5000157062673', '5000157074829', '5000175409078', '5000354917431', '5000354919527', '5010029000016', '5052910410306', '5053947691140', '5054781507857', '5054781507871', '5056555203347', '5057172484461', '5059319033501', '5060146373074', '5060430292784', '8722700153276', '8801043031011']
   const consistentNow = Object.keys(recs).filter((c) => consistent(draft(c))).sort()
@@ -2253,6 +2284,7 @@ function offRecordsAudit(): void {
   checks.push(
     ['label read (Crown Field): prepared, the serving-filled note, serving 168 g prepared, pack 50 g from the net weight', ld.prepared === true && hasNote(ld, LABEL_PREPARED_SERVING_NOTE, 'k') && ld.serving.cook === 168 && ld.pack === 50],
     ['label read (Crown Field): the columns agree, and one pot logs 188 kcal from the per-pot line', !lr.issues.length && lref?.k === 188 && lentry.k === 188],
+    ['label read (Crown Field): still prepared at Save, but the pot reproduces the printed line (ref), so not in doubt', scanDoubt(ld, { k: ld.values.k, kind: ld.kind, g: 168, servingTouched: false }) === 'prepared' && foodFromConfirmed({ barcode: ld.barcode, name: ld.name, values: ld.values, ml: false, kind: ld.kind, g: 168, source: 'label', ref: lref, doubt: 'prepared' }).doubt === undefined],
     ['label read: prepared with no serving read: the note asks for the prepared weight, no "No serving size" note too', hasNote(noServ, LABEL_PREPARED_NOTE, 'k') && !hasNote(noServ, NO_SERVING_NOTE) && noServ.serving.cook === undefined],
     ['label read: a portion column on the other basis is not paired, the serving is Needed with the note (as sold: without the water or milk)', mixed.serving.cook === undefined && hasNote(mixed, SERVING_OTHER_BASIS.replace(/\.$/, ', without the water or milk.'), 'serving') && !Object.keys(mixed.label!.texts.serving).length],
     ['label read: no serving anywhere → no invented 100 g', draftFromLabel({ ...crownRead, per100_state: 'as_sold', serving_state: 'unknown', serving_text: '', rows: { ...crownRead.rows, kcal: row('380kcal'), fat: row('7g'), carbohydrate: row('60g'), protein: row('12g') } }, { taken: [] }).serving.cook === undefined],

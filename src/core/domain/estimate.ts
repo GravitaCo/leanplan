@@ -16,7 +16,7 @@ import type {
 } from '@/core/types'
 import { r1 } from './date'
 import { amountText, roundAmount, scaleFood, unitOf } from './nutrition'
-import { isSharedSource, sourceErr } from '@/core/data/sources'
+import { DOUBT_ERR, inDoubt, isSharedSource, sourceErr } from '@/core/data/sources'
 
 /** Extra relative error when the cooking-fat question is skipped: we don't add fat we
  *  weren't told about, we just say we're less sure. */
@@ -180,8 +180,9 @@ export function buildEntry(
   // labels copied by hand are a little less certain than the curated database
   // menu-label sources (restaurant chains) are wider than a weighed portion can make them
   // a saved shared-list product adds its tier's extra margin to both (margins add)
+  // a scanned food saved with a flag unresolved (Food.doubt) never logs tighter than DOUBT_ERR
   const err = isSharedSource(food.src)
-    ? sharedErr(how, sourceErr(food))
+    ? Math.max(sharedErr(how, sourceErr(food)), inDoubt(food) ? DOUBT_ERR : 0)
     : +Math.max(CAPTURE_ERR[how] + (opts.custom ? OWN_LABEL_ERR : 0), sourceErr(food)).toFixed(2)
   const entry: LoggedFood = { n: food.n, grams, k: r1(s.k), p: r1(s.p), c: r1(s.c), f: r1(s.f), meal, src: opts.custom ? 'custom' : 'db', how, err }
   if (unit !== 'g') entry.unit = unit

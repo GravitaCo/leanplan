@@ -20,7 +20,7 @@ import { latestConsent } from '@/data/consent'
 import { SHARED_PRODUCTS_ENABLED } from '@/data/sharedProducts'
 import { sameAsFound, shareDecision, shareEligible, TIER_SOURCE } from '@/core/domain/sharedProduct'
 import type { Food, MealSlot } from '@/core/types'
-import { checkLabel, foodFromConfirmed, preparedNow, type FoodKind, type LabelField, type LabelValues, type ScanDraft } from '@/core/domain/barcode'
+import { checkLabel, foodFromConfirmed, preparedNow, scanDoubt, type FoodKind, type LabelField, type LabelValues, type ScanDraft } from '@/core/domain/barcode'
 import { cellId, kjFromKcal, labelIssues, parseCell, parseServing, servingRef, SERVING_NEEDED, type LabelIssue, type LabelTexts } from '@/core/domain/label'
 import { CONFIRM, NAME_HINT, SHARE_CHECK } from '@/copy/scan'
 import { CREATE_FOOD } from '@/copy/food'
@@ -192,7 +192,10 @@ export function ScanConfirmView({ draft, onBack, onClose, animate = true, onSave
     const ref = live && Number.isInteger(g) ? servingRef(live, printed, g) : undefined
     // a shared product saved with its figures unchanged keeps its tier's source and margin
     const sharedSrc = shared && sameAsFound(shared, values, ml) ? `${TIER_SOURCE[shared.tier]}:${draft.barcode}` : undefined
-    return foodFromConfirmed({ barcode: draft.barcode, name, values, ml, kind, meal: draft.meal, cat: draft.cat, g, source: draft.source === 'shared' ? 'label' : draft.source, ref, sharedSrc })
+    // a flag still up at Save (figures that still look prepared, the app's own serving untouched):
+    // saved with a wider margin and not credited as the user's checked pack (audit fix 6)
+    const doubt = scanDoubt(draft, { k: values.k, kind, g, servingTouched })
+    return foodFromConfirmed({ barcode: draft.barcode, name, values, ml, kind, meal: draft.meal, cat: draft.cat, g, source: draft.source === 'shared' ? 'label' : draft.source, ref, sharedSrc, doubt })
   }
   // sp-9: only a read that may join the list (shareEligible: signed, not in Open Food Facts, unchanged)
   const canShare = !!shareFor && !missing && SHARED_PRODUCTS_ENABLED && shareEligible(draft, { name, values, ml })
