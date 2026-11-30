@@ -14,7 +14,7 @@
  *
  * No DOM, no network, so a native build (on-device text recognition) can reuse it unchanged.
  */
-import { checkLabel, packFromQuantity, uniqueName, type FoodKind, type LabelField, type LabelValues, type ScanDraft } from './barcode'
+import { checkLabel, multipackUnit, NO_SERVING_NOTE, packFromQuantity, PREPARED_NOTE, servingOverPackNote, uniqueName, type FoodKind, type LabelField, type LabelProblem, type LabelValues, type ScanDraft } from './barcode'
 import { frontName, parseCell, parseServing, type Col, type Parsed } from '../../../supabase/functions/_shared/label-parse'
 import { LABEL_ROWS, type LabelRead, type LabelRowKey } from '../../../supabase/functions/_shared/label-read'
 
@@ -375,6 +375,12 @@ export function draftFromLabel(read: LabelRead, opts: { barcode?: string; base?:
   const { base } = opts
   const ml = read.basis === '100ml' ? true : read.basis === '100g' ? false : !!base?.ml
   const texts = textsFromRead(read, ml)
+  // a portion column on the other basis from the per-100 one (as sold beside made up): the two can't
+  // be paired, so its figures and its serving aren't used (audit 30 Nov 2026)
+  const per100State = read.per100_state ?? 'unknown', servState = read.serving_state ?? 'unknown'
+  const hasServCol = LABEL_ROWS.some((row) => !!read.rows[row].serving.text)
+  const mixed = hasServCol && per100State !== 'unknown' && servState !== 'unknown' && per100State !== servState
+  if (mixed) { texts.serving = {}; texts.servingText = ''; if (texts.riBasis === 'serving') texts.riBasis = 'none' }
   const { parsed } = labelIssues(texts)
   const values: LabelValues = {}
   const marks: string[] = []
@@ -390,14 +396,27 @@ export function draftFromLabel(read: LabelRead, opts: { barcode?: string; base?:
     const f = ROW_FIELD[row], r = read.rows[row]
     for (const col of ['per100', 'serving', 'ri'] as Col[]) if (r[col].text && r[col].confidence === 'low') lowConf.push(cellId(f, col))
   }
-  const g = parseServing(read.serving_text)
+  const g = mixed ? undefined : parseServing(read.serving_text)
   // a per-serving column with no readable serving size: the size must be typed (a default of
   // 100 g would pair the column with the wrong amount)
-  const servingNeeded = g === undefined && LABEL_ROWS.some((row) => !!read.rows[row].serving.text)
+  const servingNeeded = !mixed && g === undefined && hasServCol
   const fromFront = frontName(read.front)
   const baseName = fromFront || base?.baseName || ''
   const kind: FoodKind = base?.kind ?? 'cook'
   const serv = g !== undefined ? Math.round(g * 10) / 10 : undefined
+  const pack = packFromNet(read.net_text) ?? packFromQuantity(read.front.pack_size) ?? base?.pack
+  const overPack = serv !== undefined && pack !== undefined && serv > pack * 1.02
+  // figures for the food made up: the label says so, or (when it doesn't say) the serving outweighs
+  // the pack or Open Food Facts' figures looked made up. Then a dry weight is never the default
+  const prepared = per100State === 'prepared' || (per100State === 'unknown' && (overPack || !!base?.prepared))
+  const fallback = (k: FoodKind) => (prepared ? undefined : base?.serving[k])
+  const notes: LabelProblem[] = []
+  if (mixed) notes.push({ field: 'serving', kind: 'odd', msg: SERVING_OTHER_BASIS })
+  else if (servingNeeded) notes.push({ field: 'serving', kind: 'odd', msg: SERVING_NEEDED })
+  else if (overPack && per100State !== 'prepared') notes.push({ field: 'serving', kind: 'odd', msg: servingOverPackNote(serv!, pack!, ml ? 'ml' : 'g') })
+  else if (serv === undefined && (prepared || base?.serving[kind] === undefined)) notes.push({ field: 'serving', kind: 'odd', msg: NO_SERVING_NOTE })
+  if (per100State === 'prepared') notes.push({ field: 'k', kind: 'odd', msg: LABEL_PREPARED_NOTE, keep: true })
+  else if (prepared) notes.push({ field: 'k', kind: 'odd', msg: PREPARED_NOTE, keep: true })
   return {
     barcode: opts.barcode ?? base?.barcode ?? '',
     name: baseName ? uniqueName(baseName, opts.taken) : '',
@@ -408,19 +427,32 @@ export function draftFromLabel(read: LabelRead, opts: { barcode?: string; base?:
     kind,
     meal: base?.meal ?? false,
     cat: base?.cat,
-    serving: servingNeeded ? { eat: undefined, cook: undefined } : { eat: serv ?? base?.serving.eat, cook: serv ?? base?.serving.cook ?? 100 },
-    pack: packFromQuantity(read.front.pack_size) ?? base?.pack,
+    // never an invented 100 g: the label's serving, else Open Food Facts' (not with made-up figures), else typed
+    serving: servingNeeded ? { eat: undefined, cook: undefined } : { eat: serv ?? fallback('eat'), cook: serv ?? fallback('cook') },
+    pack,
     wholePack: false,
     liquid: ml || !!base?.liquid,
     vague: false,
-    notes: servingNeeded ? [{ field: 'serving', kind: 'odd', msg: SERVING_NEEDED }] : [],
+    notes,
     usLabel: false,
     source: 'label',
+    ...(prepared ? { prepared: true } : {}),
     label: { texts, suggestion: suggestFix(texts, lowConf), lowConf, marks, nameFromFront: !!fromFront },
   }
 }
 
 export const SERVING_NEEDED = 'The label has a per-serving column, but its serving size couldn’t be read. Add it from the pack.'
+/** The label's per-serving column and its per-100 column aren't on the same basis (as sold, made up). */
+export const SERVING_OTHER_BASIS = 'The label’s per-serving column isn’t on the same basis as its per 100 column (one is for the food made up), so it isn’t used. Add the serving from the pack.'
+/** The label itself says its figures are for the food prepared (the ** column). */
+export const LABEL_PREPARED_NOTE = 'Your label gives these figures for the food made up, not as sold. Enter the made-up weight as the serving, not the dry weight.'
+
+/** The pack size from a net weight as printed ("℮ 50 g", "Net weight: 1.5kg"); not a multipack's. */
+export function packFromNet(t: string | undefined): number | undefined {
+  if (!t || multipackUnit(t).multi) return undefined
+  const m = t.match(/(\d+(?:[.,]\d+)?)\s*(kg|g|ml|cl|l)\b/i)
+  return m ? packFromQuantity(m[1] + ' ' + m[2]) : undefined
+}
 
 /**
  * The pack's own per-serving figures, to save with the food as its `ref` so one serving logs
@@ -445,7 +477,7 @@ export function emptyLabelDraft(opts: { barcode?: string; base?: ScanDraft; take
   return {
     barcode: opts.barcode ?? b?.barcode ?? '', name: baseName ? uniqueName(baseName, opts.taken) : '', baseName,
     values: {}, kcalFromKj: false, ml: b?.ml ?? false, kind: b?.kind ?? 'cook', meal: b?.meal ?? false, cat: b?.cat,
-    serving: { eat: b?.serving.eat, cook: b?.serving.cook ?? 100 }, pack: b?.pack, wholePack: false, liquid: b?.liquid ?? false,
+    serving: { eat: b?.serving.eat, cook: b?.serving.cook }, pack: b?.pack, wholePack: false, liquid: b?.liquid ?? false,
     vague: false, notes: [], usLabel: false, source: 'label',
     label: { texts: { per100: {}, serving: {}, ri: {}, servingText: '', ml: b?.ml ?? false, riBasis: 'none' }, suggestion: null, lowConf: [], marks: [], nameFromFront: false },
   }

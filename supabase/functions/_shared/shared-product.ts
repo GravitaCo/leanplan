@@ -189,6 +189,8 @@ export function valuesFlags(v: SharedValues): 'salt'[] {
 export function valuesFromRead(read: LabelRead): SharedValues | null {
   if (!read.readable || (read.basis !== '100g' && read.basis !== '100ml')) return null
   if (read.rows.alcohol.per100.text) return null
+  // figures for the food made up aren't the product as sold, and the list keeps no state: not shared
+  if (read.per100_state === 'prepared') return null
   // the kJ and kcal figures of the per-100 column must agree (label.ts labelIssues, rule 1)
   const kjText = read.rows.kj.per100.text
   const name = cleanName(frontName(read.front))

@@ -12,6 +12,7 @@ import { dietFit, partsOf, swapsFor } from '@/core/domain/diet'
 import { isStaple, suggestRecipes } from '@/core/domain/suggest'
 import LIVE from './fixtures-live-servings.json'
 import LEGAL_ONBOARDING from './fixtures-legal-onboarding.json'
+import OFF_RECORDS from './fixtures-off-records.json'
 import { privacyPolicy } from '@/core/legal/privacy'
 import { termsOfUse } from '@/core/legal/terms'
 import { cookiePolicy } from '@/core/legal/cookies'
@@ -53,9 +54,9 @@ import { scaleFood, recipeTotals, amountText, roundAmount } from '@/core/domain/
 import { buildLogged, findWeightAim, findWeightStep, fmtClock, lastTime, later, parseRx, plannedSets, readyToStepUp, restFor, restHint, rirFor, sameRange, setCount, setsLine, SHORTER_RIR, slotsOf, splitLogged, stintMins, swapInto, targetFor, USUAL_RIR, warmupSlot } from '@/core/domain/guided'
 import { plannedOn, swapDays, weekWarnings } from '@/core/domain/week'
 import { loadStateFrom } from '@/data/persistence'
-import { checkDigitOk, classifyProduct, confirmLiveRead, draftFromOff, expandUpcE, findByBarcode, foodFromConfirmed, guessCategory, isPer100ml, normalizeBarcode, productName, checkLabel, servingNotes, isMealProduct, isVagueName, servingIsWholePack, packFromQuantity, multipackUnit, isUsLabel, staleYear, linkableFood, MAX_NAME, OFF_FIELDS, type LabelValues, type OffProduct } from '@/core/domain/barcode'
+import { checkDigitOk, classifyProduct, confirmLiveRead, draftFromOff, expandUpcE, findByBarcode, foodFromConfirmed, guessCategory, isPer100ml, normalizeBarcode, productName, checkLabel, servingNotes, isMealProduct, isVagueName, servingIsWholePack, packFromQuantity, multipackUnit, isUsLabel, staleYear, linkableFood, MAX_NAME, OFF_FIELDS, NO_SERVING_NOTE, PREPARED_NOTE, isRehydrated, type LabelValues, type OffProduct, type ScanDraft } from '@/core/domain/barcode'
 import { lookupProduct } from '@/data/products'
-import { cellId, draftFromLabel, emptyLabelDraft, frontName, labelIssues, parseCell, parseServing, servingRef, suggestFix, textsFromRead, validateLabelRead, variants, SERVING_NEEDED, type LabelRead } from '@/core/domain/label'
+import { cellId, draftFromLabel, emptyLabelDraft, frontName, labelIssues, parseCell, parseServing, servingRef, suggestFix, textsFromRead, validateLabelRead, variants, SERVING_NEEDED, SERVING_OTHER_BASIS, LABEL_PREPARED_NOTE, packFromNet, type LabelRead } from '@/core/domain/label'
 import { scaleFood as scaleFoodRef } from '@/core/domain/nutrition'
 import { LABEL_SCAN_ENABLED } from '@/data/labelReader'
 import { measureFrame, qualityIssue, toGray } from '@/core/domain/labelQuality'
@@ -1579,7 +1580,8 @@ async function barcodeScan(): Promise<void> {
   checks.push(
     ['classify: ready meals, sandwiches, pizzas, soups, meal kits, prepared salads are eat-as-is meals', ['en:meals', 'en:sandwiches', 'en:pizzas', 'en:soups', 'en:meal-kits', 'en:prepared-salads'].map((t) => classifyProduct([t]) === 'eat' && isMealProduct([t])).every(Boolean)],
     ['classify: pasta, milk, sauces, soup mixes, pizza sauce are for cooking', [['en:pastas'], ['en:milks'], ['en:sauces', 'en:pizza-sauces'], ['en:soup-mixes'], []].map((t) => classifyProduct(t)).every((k) => k === 'cook')],
-    ['classify: lasagne is a meal, default serving = the pack (400 g), 100 g as an ingredient', lasagne.kind === 'eat' && lasagne.meal && lasagne.serving.eat === 400 && lasagne.serving.cook === 100],
+    // the pack is the evidence either way; there's no invented 100 g for the ingredient reading (audit 30 Nov 2026)
+    ['classify: lasagne is a meal, default serving = the pack (400 g), as an ingredient too', lasagne.kind === 'eat' && lasagne.meal && lasagne.serving.eat === 400 && lasagne.serving.cook === 400],
     ['category guess: milk dairy, oil fats, salmon fish, crisps snacks, cola drinks, unknown none', [['en:dairies', 'en:milks'], ['en:vegetable-oils'], ['en:fishes'], ['en:crisps'], ['en:beverages', 'en:sodas'], ['en:something']].map((t) => guessCategory(t) ?? '-').join() === 'dairy,fats,fish,snacks,drinks,-'],
   )
   const asMeal = foodFromConfirmed({ barcode: '4006381333931', name: 'Tesco Beef Lasagne', values: lasagne.values, ml: false, kind: 'eat', meal: true, cat: 'grains', g: 400 })
@@ -1670,18 +1672,22 @@ async function barcodeScan(): Promise<void> {
   checks.push(
     ['per-serving: OFF derived per-100 from a per-serving label → note on kcal', perServ.notes.length === 1 && perServ.notes[0].field === 'k' && /per-serving label/.test(perServ.notes[0].msg)],
     ['per-serving: per-100 lines equal the per-serving ones for a 30 g serving → note', sameLines.length === 1 && /30 g serving/.test(sameLines[0].msg)],
-    ['per-serving: different lines, or a ~100 g serving, → no note', fine.length === 0 && about100.length === 0],
+    ['per-serving: different lines, or a ~100 g serving, → no per-serving note', fine.length === 0 && about100.length === 0],
+    // OFF's "1 portion (100 g)" placeholder (audit 30 Nov 2026): it was a confident "One serving is 100 g"; now no serving and the note
+    ['placeholder: a 100 g serving with the per-100 lines is no serving; the user gives it', (() => { const x = draftFromOff('1', { serving_size: '1 portion (100 g)', serving_quantity: 100, nutriments: { 'energy-kcal_100g': 150, 'energy-kcal_serving': 150, proteins_100g: 5, proteins_serving: 5 } }, []); return x.serving.cook === undefined && x.serving.eat === undefined && x.notes.some((n) => n.field === 'serving' && n.msg === NO_SERVING_NOTE) })()],
+    ['placeholder: a 100 g pack backs a 100 g serving (a real one)', draftFromOff('1', { quantity: '100 g', product_quantity: 100, serving_quantity: 100, nutriments: { 'energy-kcal_100g': 150, 'energy-kcal_serving': 150 } }, []).serving.cook === 100],
+    ['no serving from OFF: never an invented 100 g, for either reading', (() => { const x = draftFromOff('1', { product_name: 'Cornflakes', categories_tags: ['en:breakfast-cereals'], nutriments: { 'energy-kcal_100g': 378 } }, []); return x.serving.cook === undefined && x.serving.eat === undefined })()],
     ['OFF_FIELDS asks for nutriments, last_modified_t and the quantity unit', ['nutriments', 'last_modified_t', 'product_quantity_unit'].every((f) => OFF_FIELDS.split(',').includes(f))],
     // naming a nutrient as a field empties nutriments in the live API (checked Sept 2026)
     ['OFF_FIELDS names no nutrient (top-level fields only)', OFF_FIELDS.split(',').every((f) => !/_(100g|serving)$|^energy/.test(f))],
     ['multipack: "4 x 250g" → one unit is 250 g; "250 g x 4" too; "6 x" without a weight → none', multipackUnit('4 x 250g').unit === 250 && multipackUnit('250 g x 4').unit === 250 && multipackUnit('6 x pots').multi && multipackUnit('6 x pots').unit === undefined && !multipackUnit('400 g').multi],
-    ['multipack ready meal: default serving is one unit, not the whole pack', draftFromOff('4006381333931', { product_name: 'Soup', quantity: '4 x 300 g', product_quantity: 1200, categories_tags: ['en:soups'], nutriments: {} }, []).serving.eat === 300 && draftFromOff('4006381333931', { quantity: '6 x pots', product_quantity: 750, categories_tags: ['en:meals'], nutriments: {} }, []).serving.eat === 100],
+    ['multipack ready meal: default serving is one unit, not the whole pack', draftFromOff('4006381333931', { product_name: 'Soup', quantity: '4 x 300 g', product_quantity: 1200, categories_tags: ['en:soups'], nutriments: {} }, []).serving.eat === 300 && (() => { const x = draftFromOff('4006381333931', { quantity: '6 x pots', product_quantity: 750, categories_tags: ['en:meals'], nutriments: {} }, []); return x.serving.eat === undefined && x.serving.cook === undefined && x.notes.some((n) => n.msg === NO_SERVING_NOTE) })()],
     ['ml: product_quantity_unit wins over the quantity text', isPer100ml({ product_quantity_unit: 'g', quantity: '500 ml' }) === false && isPer100ml({ product_quantity_unit: 'ml', quantity: '500 g' }) === true],
     ['ml: ice cream sold in ml stays per 100 g', isPer100ml({ quantity: '500 ml', product_quantity_unit: 'ml', categories_tags: ['en:frozen-desserts', 'en:ice-creams'] }) === false],
     ['US-only label detected; a UK one or one sold in both is not', isUsLabel(['en:united-states']) && !isUsLabel(['en:united-kingdom', 'en:united-states']) && !isUsLabel(['en:united-kingdom']) && !isUsLabel(undefined)],
     ['stale: last edit over 3 years ago gives the year; recent none', staleYear(Date.UTC(2021, 5, 1) / 1000, Date.UTC(2026, 8, 25)) === 2021 && staleYear(Date.UTC(2025, 0, 1) / 1000, Date.UTC(2026, 8, 25)) === undefined && staleYear('x') === undefined],
     ['bad OFF data: wrong types dropped, no throw', (() => { const x = draftFromOff('4006381333931', { product_name: 42, brands: ['x'], categories_tags: 'en:meals', countries_tags: [1, 'en:united-states'], nutriments: { 'energy-kcal_100g': { a: 1 }, proteins_100g: '5' } }, []); return x.name === '' && x.kind === 'cook' && x.values.k === undefined && x.values.p === 5 && x.usLabel })()],
-    ['bad OFF data: not an object at all', draftFromOff('4006381333931', null, []).name === '' && draftFromOff('4006381333931', 'junk', []).notes.length === 0],
+    ['bad OFF data: not an object at all', draftFromOff('4006381333931', null, []).name === '' && draftFromOff('4006381333931', 'junk', []).notes.map((n) => n.msg).join() === NO_SERVING_NOTE],
     ['name capped at 120 characters', draftFromOff('4006381333931', { product_name: 'x'.repeat(500) }, []).name.length === MAX_NAME],
     ['link: a saved food of the same name without a barcode is reused; one with a barcode or a built-in is not', linkableFood([{ id: 'a', n: 'Heinz Baked Beanz', k: 1, p: 1, c: 1, f: 1, g: 100 }], ' heinz baked beanz')?.id === 'a' && !linkableFood([{ id: 'a', n: 'Heinz Baked Beanz', k: 1, p: 1, c: 1, f: 1, g: 100, barcode: '1' }], 'Heinz Baked Beanz') && !linkableFood([{ n: 'Heinz Baked Beanz', k: 1, p: 1, c: 1, f: 1, g: 100 }], 'Heinz Baked Beanz') && d.baseName === 'Heinz Baked Beanz'],
   )
@@ -1865,7 +1871,10 @@ function labelScan(): void {
   // the schema and its validator (server and client share them)
   const good = read(crisps)
   checks.push(
-    ['validate: a well-formed read passes', JSON.stringify(validateLabelRead(JSON.parse(JSON.stringify(good)))) === JSON.stringify(good)],
+    // a read from before the states and net weight existed: they come back unknown and empty
+    ['validate: a well-formed read passes', (() => { const v = validateLabelRead(JSON.parse(JSON.stringify(good)))!; const { per100_state, serving_state, net_text, ...rest } = v; return JSON.stringify(rest) === JSON.stringify(good) && per100_state === 'unknown' && serving_state === 'unknown' && net_text === '' })()],
+    ['validate: states and net weight kept; a bad state or an over-long net weight is rejected', (() => { const v = validateLabelRead({ ...good, per100_state: 'prepared', serving_state: 'as_sold', net_text: '℮ 50 g' }); return v?.per100_state === 'prepared' && v.serving_state === 'as_sold' && v.net_text === '℮ 50 g' })()
+      && validateLabelRead({ ...good, per100_state: 'made up' }) === null && validateLabelRead({ ...good, net_text: 'x'.repeat(200) }) === null],
     ['validate: a missing row, a bad enum or an over-long cell is rejected', validateLabelRead({ ...good, rows: { ...good.rows, salt: undefined } }) === null
       && validateLabelRead({ ...good, basis: 'per pack' }) === null
       && validateLabelRead({ ...good, rows: { ...good.rows, fat: { ...good.rows.fat, per100: { text: 'x'.repeat(200), confidence: 'high' } } } }) === null
@@ -2134,6 +2143,89 @@ function feedbackForm(): void {
   for (const [n, ok] of checks) { if (!ok) bad++; console.log(ok ? 'PASS' : 'FAIL', 'feedback:', n) }
 }
 
+// Real Open Food Facts records (scripts/fixtures-off-records.json, frozen 30 Nov 2026) from the barcode
+// serving audit (docs/audits/2026-11-30-barcode-serving-audit.md), run through the logging path:
+// draftFromOff → the confirm view's checks → foodFromConfirmed → buildEntry. Before the fix, 22 of these
+// 24 said "These numbers are consistent" and 10 defaulted to a 100 g/ml serving.
+function offRecordsAudit(): void {
+  const checks: [string, boolean][] = []
+  const recs = (OFF_RECORDS as unknown as { records: Record<string, unknown> }).records
+  const NOW = Date.UTC(2026, 10, 30)
+  const draft = (code: string) => draftFromOff(code, recs[code], [], NOW)
+  /** what the confirm view lists as problems, with the draft's own serving (as ScanConfirmView) */
+  const problems = (d: ScanDraft, g = d.serving[d.kind] ?? 0) => [...checkLabel(d.values, { ml: d.ml, name: d.name, usLabel: d.usLabel, serving: g }), ...d.notes]
+  /** "These numbers are consistent with each other." (ScanConfirmView's allGood for an Open Food Facts draft) */
+  const consistent = (d: ScanDraft) => !problems(d).length && !d.prepared
+  /** one serving as logged, after saving with serving g (or the draft's default) */
+  const logged = (d: ScanDraft, g = d.serving[d.kind]) => {
+    if (!g) return undefined
+    const food = foodFromConfirmed({ barcode: d.barcode, name: d.name, values: d.values, ml: d.ml, kind: d.kind, meal: d.meal, cat: d.cat, g })
+    return buildEntry({ ...food, id: uuid() }, { mode: 'serv', serv: 1 }, 'breakfast', DEFAULT_PROFILE, { custom: true, fat: null, askFat: false }).entry
+  }
+  const hasNote = (d: ScanDraft, msg: string | RegExp, field?: string) => d.notes.some((n) => (typeof msg === 'string' ? n.msg === msg : msg.test(n.msg)) && (!field || n.field === field))
+  const noServing = (d: ScanDraft) => d.serving.eat === undefined && d.serving.cook === undefined
+
+  // Crown Field Instant Oats pot (Lidl UK). Pack: 50 g dry; per pot made up (168 g) 188 kcal, F 2.0, C 33.1, P 7.9;
+  // per 100 g made up 112 kcal. OFF files the made-up column as sold, with a "1 portion (100 g)" serving.
+  const crown = draft('4335619182639')
+  const crownPot = logged(crown, 168)
+  checks.push(
+    ['Crown Field: flagged as made-up figures, with the note (was: no notes)', crown.prepared === true && hasNote(crown, PREPARED_NOTE, 'k')],
+    ['Crown Field: no "One serving is 100 g" (was: 100 g, logging 112 kcal against 188 on the pack); the serving is Needed', noServing(crown) && problems(crown).some((p) => p.field === 'serving' && p.kind === 'missing')],
+    ['Crown Field: never "These numbers are consistent" (was: consistent)', !consistent(crown)],
+    ['Crown Field: salt 0.000225 g flagged (the pack says 0.09 g)', problems(crown).some((p) => p.field === 'salt' && /less than a label prints/.test(p.msg))],
+    ['Crown Field: the made-up pot (168 g) logs the pack\'s per-pot line: 188 kcal, F 2.0, C 33.1, P 7.9', crownPot?.k === 188.2 && Math.round(crownPot.f * 10) / 10 === 2 && Math.round(crownPot.c * 10) / 10 === 33.1 && Math.round(crownPot.p * 10) / 10 === 7.9],
+  )
+
+  // the audit's sample (§3): what each record now does
+  const consistentNow = Object.keys(recs).filter((c) => consistent(draft(c))).sort()
+  checks.push(
+    ['sample: no record defaults to a 100 g/ml serving any more (was 10 of 24)', Object.keys(recs).every((c) => { const d = draft(c); return d.serving.eat !== 100 && d.serving.cook !== 100 })],
+    ['sample: only the three clean records are "consistent" (was 22 of 24): Heinz soup, Weetabix, Shin Cup', consistentNow.join() === ['5000157062673', '5010029000016', '8801043031011'].join()],
+    ['placeholder "100 g" servings dropped: Applied Diet Protein, Muscle Moose, Robinsons squash', ['0634158938702', '5056555203347', '5000147030125'].every((c) => noServing(draft(c)))],
+    ['no serving on OFF: no invented 100 g, the note asks for the pack\'s (porridge pot, Cornflakes)', ['4088600025513', '5059319033501'].every((c) => { const d = draft(c); return noServing(d) && hasNote(d, NO_SERVING_NOTE, 'serving') })],
+    ['made-up figures filed as sold: all flagged (Asda pots, Pot Noodles, cup soups, Smash, Tesco mash)', ['5054781507857', '5054781507871', '5000118203541', '5000118203664', '8722700153276', '5000157074829', '5000175409078', '5000354917431', '5053947691140'].every((c) => draft(c).prepared === true && hasNote(draft(c), PREPARED_NOTE))],
+    ['prepared-only records (as-sold fields empty): flagged, no default serving', ['5052910410306', '5000118203497'].every((c) => { const d = draft(c); return d.prepared === true && noServing(d) })],
+    ['mixed basis: a dry serving is never paired with made-up figures (Asda GS pot 57 g logged 61 kcal; Smash 30 g logged 16)', noServing(draft('5054781507857')) && noServing(draft('5000354917431'))],
+    ['Bisto: a 50 ml serving for figures per 100 g is not used (it logged 198 kcal), with the note', noServing(draft('5000354919527')) && hasNote(draft('5000354919527'), /serving in ml/, 'serving')],
+    ['made-up serving with made-up figures kept, flagged: Bombay Bad Boy 300 g = 402 kcal, King Pot Noodle 385 g', logged(draft('5000118203541'))?.k === 402 && draft('5000118203664').serving.eat === 385 && hasNote(draft('5000118203541'), /bigger than the pack \(90 g\)/, 'serving')],
+    ['made-up weight typed for a dry pack is not flagged live (the serving check is on OFF\'s serving only)', !checkLabel(crown.values, { serving: 168 }).some((p) => p.field === 'serving')],
+    ['bare "36" serving: 36 g (fits the 288 g pack), with a note to check it', draft('5057172484461').serving.cook === 36 && hasNote(draft('5057172484461'), /“36” with no unit/, 'serving')],
+    ['salt: Moma 10.9 g and Bisto 14 g flagged; BOL 0.001 g flagged', ['5060146373074', '5000354919527'].every((c) => problems(draft(c)).some((p) => p.field === 'salt' && /seasonings and stock/.test(p.msg))) && problems(draft('5060430292784')).some((p) => p.field === 'salt' && /less than a label prints/.test(p.msg))],
+    ['salt ≠ 2.5 × sodium: Muscle Moose and King Pot Noodle Beef & Tomato flagged', ['5056555203347', '8722700153276'].every((c) => hasNote(draft(c), /salt is 2\.5 times sodium/, 'salt'))],
+    ['controls: canned soup, Weetabix and a dry noodle cup are not flagged as made up', ['5000157062673', '5010029000016', '8801043031011', '5060146373074'].every((c) => !draft(c).prepared)],
+    ['rehydrated: squash only as a drink (BOL butternut squash soup is not), oat drink is not', isRehydrated({ product_name: 'Orange Squash', categories_tags: ['en:beverages'] }) && !isRehydrated({ product_name: 'Butternut squash & chilli soup', categories_tags: ['en:plant-based-foods-and-beverages', 'en:soups'] }) && !isRehydrated({ product_name: 'Oat drink', categories_tags: ['en:plant-based-milks'] })],
+  )
+
+  // typed by hand (Create a food, or a gap on the confirm view): the same salt checks
+  checks.push(
+    ['salt checks on typed values: 0 is fine, 0.0002 and 12 g are flagged, 1.2 g is fine', !checkLabel({ k: 380, p: 10, c: 60, f: 5, salt: 0 }).some((p) => p.field === 'salt') && checkLabel({ k: 380, p: 10, c: 60, f: 5, salt: 0.0002 }).some((p) => p.field === 'salt') && checkLabel({ k: 200, p: 10, c: 20, f: 5, salt: 12 }).some((p) => p.field === 'salt') && !checkLabel({ k: 380, p: 10, c: 60, f: 5, salt: 1.2 }).some((p) => p.field === 'salt')],
+  )
+
+  // the label photo, read correctly: the made-up column and its footnote say "prepared"
+  const cell = (text = '') => ({ text, confidence: 'high' as const })
+  const row = (a = '', b = '') => ({ per100: cell(a), serving: cell(b), ri: cell() })
+  const crownRead: LabelRead = {
+    readable: true, basis: '100g', serving_text: 'Per pot made up (168g)', ri_basis: 'none', per100_state: 'prepared', serving_state: 'prepared', net_text: '℮ 50g',
+    rows: { kj: row(), kcal: row('112kcal', '188kcal'), fat: row('1.2g', '2.0g'), saturates: row(), carbohydrate: row('19.7g', '33.1g'), sugars: row(), fibre: row(), protein: row('4.7g', '7.9g'), salt: row('0.09g'), alcohol: row() },
+    front: { brand: 'Crown Field', product: 'Instant Oats', variety: 'Original', pack_size: '' },
+  }
+  const ld = draftFromLabel(crownRead, { barcode: '4335619182639', base: crown, taken: [] })
+  const lr = labelIssues({ ...ld.label!.texts, servingG: 168 })
+  const lref = servingRef(lr, parseServing(ld.label!.texts.servingText), 168)
+  const lfood = foodFromConfirmed({ barcode: ld.barcode, name: ld.name, values: ld.values, ml: false, kind: ld.kind, cat: ld.cat, g: 168, source: 'label', ref: lref })
+  const lentry = buildEntry({ ...lfood, id: uuid() }, { mode: 'serv', serv: 1 }, 'breakfast', DEFAULT_PROFILE, { custom: true, fat: null, askFat: false }).entry
+  const mixed = draftFromLabel({ ...crownRead, per100_state: 'as_sold', serving_text: 'Per 30g with 125ml milk' }, { taken: [] })
+  checks.push(
+    ['label read (Crown Field): prepared, its note, serving 168 g made up, pack 50 g from the net weight', ld.prepared === true && hasNote(ld, LABEL_PREPARED_NOTE, 'k') && ld.serving.cook === 168 && ld.pack === 50],
+    ['label read (Crown Field): the columns agree, and one pot logs 188 kcal from the per-pot line', !lr.issues.length && lref?.k === 188 && lentry.k === 188],
+    ['label read: a portion column on the other basis is not paired, the serving is Needed with the note', mixed.serving.cook === undefined && hasNote(mixed, SERVING_OTHER_BASIS, 'serving') && !Object.keys(mixed.label!.texts.serving).length],
+    ['label read: no serving anywhere → no invented 100 g', draftFromLabel({ ...crownRead, per100_state: 'as_sold', serving_state: 'unknown', serving_text: '', rows: { ...crownRead.rows, kcal: row('380kcal'), fat: row('7g'), carbohydrate: row('60g'), protein: row('12g') } }, { taken: [] }).serving.cook === undefined],
+    ['label read: net weight parsed ("℮ 50g", "Net 1.5kg"), not a multipack', packFromNet('℮ 50g') === 50 && packFromNet('Net weight 1.5kg') === 1500 && packFromNet('4 x 22g') === undefined && packFromNet('') === undefined],
+  )
+  for (const [n, ok] of checks) { if (!ok) bad++; console.log(ok ? 'PASS' : 'FAIL', 'off records:', n) }
+}
+
 // Legal texts gated on first-run onboarding (ONBOARDING_ENABLED) and on Mind (WELLBEING_ENABLED),
 // each flag on its own passages. Onboarding on with Mind off: main's text as of 2026-10-09 (the
 // fixture). Onboarding off (what's published today), with Mind off or on: nothing that only
@@ -2172,4 +2264,4 @@ function legalOnboardingGate(): void {
   for (const [n, ok] of checks) { if (!ok) bad++; console.log(ok ? 'PASS' : 'FAIL', 'legal onboarding gate:', n) }
 }
 
-backupRestore().then(importCarryOver).then(accountOwner).then(legacyAndGuest).then(syncResilience).then(barcodeScan).then(labelScan).then(timeouts).then(feedbackForm).then(legalOnboardingGate).then(routinesMissing).then(async () => { bad += await consentSuite(fakeServer) }).then(() => { bad += onboardingSuite() }).then(() => { bad += engineSuite() }).then(async () => { bad += await wizardSuite(fakeServer) }).then(() => { bad += wizardAnswersSuite() }).then(() => { bad += summaryModelSuite() }).then(async () => { bad += await wellbeingSuite(fakeServer) }).then(() => { bad += loopSuite() }).then(() => { bad += planSuite() }).then(async () => { bad += await sharedProductsSuite() }).then(async () => { bad += await duplicatesSuite(fakeServer) }).then(() => { bad += foodModelSuite() }).then(() => process.exit(bad ? 1 : 0), (e) => { console.error(e); process.exit(1) })
+backupRestore().then(importCarryOver).then(accountOwner).then(legacyAndGuest).then(syncResilience).then(barcodeScan).then(labelScan).then(offRecordsAudit).then(timeouts).then(feedbackForm).then(legalOnboardingGate).then(routinesMissing).then(async () => { bad += await consentSuite(fakeServer) }).then(() => { bad += onboardingSuite() }).then(() => { bad += engineSuite() }).then(async () => { bad += await wizardSuite(fakeServer) }).then(() => { bad += wizardAnswersSuite() }).then(() => { bad += summaryModelSuite() }).then(async () => { bad += await wellbeingSuite(fakeServer) }).then(() => { bad += loopSuite() }).then(() => { bad += planSuite() }).then(async () => { bad += await sharedProductsSuite() }).then(async () => { bad += await duplicatesSuite(fakeServer) }).then(() => { bad += foodModelSuite() }).then(() => process.exit(bad ? 1 : 0), (e) => { console.error(e); process.exit(1) })

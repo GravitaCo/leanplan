@@ -13,6 +13,11 @@ export type LabelRowKey = (typeof LABEL_ROWS)[number]
 export const CONFIDENCE = ['high', 'medium', 'low'] as const
 export type Confidence = (typeof CONFIDENCE)[number]
 
+/** Whether a column's figures are for the product as sold, or prepared as the pack instructs (made
+ *  up with water or milk: the "**" column and its footnote, Reg. (EU) 1169/2011 Art. 31(3)). */
+export const STATES = ['as_sold', 'prepared', 'unknown'] as const
+export type ColumnState = (typeof STATES)[number]
+
 export interface ReadCell {
   /** the literal text as printed, '' when not printed or not legible */
   text: string
@@ -36,6 +41,13 @@ export interface LabelRead {
   serving_text: string
   /** which column the RI % refers to */
   ri_basis: 'per100' | 'serving' | 'none'
+  /** the per-100 column: as sold or prepared. Optional on the wire (a reader from before
+   *  30 Nov 2026 doesn't send it); validateLabelRead fills in 'unknown' */
+  per100_state?: ColumnState
+  /** the per-serving column: as sold or prepared */
+  serving_state?: ColumnState
+  /** the pack's net weight or volume as printed anywhere in the photos ("50g", "℮ 500 g"), or '' */
+  net_text?: string
   rows: Record<LabelRowKey, ReadRow>
   /** from the optional front-of-pack photo; '' when not read */
   front: { brand: string; product: string; variety: string; pack_size: string }
@@ -73,6 +85,9 @@ export const LABEL_SCHEMA = {
     basis: { type: 'string', enum: ['100g', '100ml', 'unknown'] },
     serving_text: { type: 'string' },
     ri_basis: { type: 'string', enum: ['per100', 'serving', 'none'] },
+    per100_state: { type: 'string', enum: [...STATES] },
+    serving_state: { type: 'string', enum: [...STATES] },
+    net_text: { type: 'string' },
     rows: {
       type: 'object',
       additionalProperties: false,
@@ -125,5 +140,11 @@ export function validateLabelRead(x: unknown): LabelRead | null {
   const f = x.front
   const front = { brand: text(f.brand, MAX_FRONT), product: text(f.product, MAX_FRONT), variety: text(f.variety, MAX_FRONT), pack_size: text(f.pack_size, MAX_CELL) }
   if (front.brand === null || front.product === null || front.variety === null || front.pack_size === null) return null
-  return { readable: x.readable, basis, serving_text: serving, ri_basis: riBasis, rows, front: front as LabelRead['front'] }
+  // the states and net weight are newer than the reader's first deploy: absent means unknown, but a
+  // value of the wrong shape still fails the read
+  const state = (v: unknown) => (v === undefined ? 'unknown' : oneOf(v, STATES))
+  const per100State = state(x.per100_state), servingState = state(x.serving_state)
+  const net = x.net_text === undefined ? '' : text(x.net_text, MAX_CELL)
+  if (!per100State || !servingState || net === null) return null
+  return { readable: x.readable, basis, serving_text: serving, ri_basis: riBasis, per100_state: per100State, serving_state: servingState, net_text: net, rows, front: front as LabelRead['front'] }
 }
