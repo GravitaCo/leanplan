@@ -24,10 +24,26 @@
     },
     "production": {
       "autoIncrement": true
+    },
+    "testflight": {
+      "distribution": "store",
+      "ios": {
+        "resourceClass": "m-medium"
+      },
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_DIAG": "1"
+      }
     }
   },
   "submit": {
     "production": {
+      "ios": {
+        "ascAppId": "6836313860",
+        "appleTeamId": "M8R77TCYF8"
+      }
+    },
+    "testflight": {
       "ios": {
         "ascAppId": "6836313860",
         "appleTeamId": "M8R77TCYF8"

@@ -26,10 +26,15 @@ a regulatory adviser and a clinician.
 | 4 Nov | **Design change approved: the setup question (B2)** asks about bleeding, not contraception: Periods, usually regular / Irregular or unpredictable periods / Periods changing with age (perimenopause) / My periods often stop or skip, for example with some contraception / I don't have periods / Prefer not to say. B3b lines change to match; the "often stop or skip" answer takes over the contraception answer's job in §5.1. Still needs `compliance` and a clinician on the wording. | Sara |
 | 4 Nov | **Design change approved: the safety prompts (G1/G2)** start from what's usual for the person ("You know what's usual for your periods. If this is different from usual, or getting in the way of things…") and offer "This is usual for me", which stops that prompt unless the pattern changes. "This is usual for me" works on the bleeding-over-a-week, heavy and pain prompts alike (§5.1); "When to get help" and urgent advice are never switched off. Still needs `mental-performance`, and a clinician to define "changes". | Sara |
 | 4 Nov | **Check-in options (C2) stay as drafted:** no extra symptom chips and the same five options. The field label changes from "Bleeding" to "Menstrual flow" (C2, D3, G1). | Sara |
+| 16 Nov | **Cycle is for the native app** ("Note cycle is for native app", relayed by the lead): the UI is built in `apps/native` only, no web screens. The logic stays UI-free in `src/core` (shared and tested); nothing web-facing changes. | Benn |
+| 22 Nov | **Boards approved** (the Cycle v1 page in the master Design canvas, with Sara's 4 Nov redraws and the design agent's fixes), and the **"Cycle" row under Profile › Privacy** is where it stays. | Benn |
+| 22 Nov | **Answers to N14's eight questions** (in the doc "Cycle: questions for Sara", relayed as hers by Benn): (1) the offer stays women-only, but **anyone 18+ with a health yes can switch Cycle on from its settings, unadvertised** (compliance's Equality Act point; changes the 29 Oct rule for the feature, not the offer); (2) **drop "for example with some contraception"**: the B2 option is "My periods often stop or skip"; (3) spotting carries on a period, never starts one, and backdates the start when flow follows within 2 days; (4) a pregnancy or breastfeeding pause hides the check-in row too; (5) the long-gap prompt for Regular, Irregular (after 180 days) and Prefer not to say is fine for the alpha; (6) "Got it…" after "This is usual for me" is the existing toast; (7) **no X** on the G1/G2 cards; (8) G1 keeps "If this is new for you…". | Sara |
 | 4 Nov | **Alpha runs without a clinician** (Benn's call, relayed by Sara): `compliance` and `mental-performance` check instead, and every "clinician to set" value below is a provisional alpha default until a clinician signs it off before beta. Their fixes (B1, B3b, A2, C1, D4, G1, G2) approved and applied the same day. | Sara |
 
-The Sept plan recommended offering Cycle to anyone. The women-only rule means trans men and
+The Sept plan recommended offering Cycle to anyone. The women-only offer means trans men and
 non-binary people who menstruate won't be offered it, and some women who don't menstruate will.
+Since 22 Nov (Sara) anyone 18+ with a health yes can still turn Cycle on from its settings row
+under Privacy, unadvertised, so the offer is women-only but the feature isn't (§3).
 §3 limits the second effect; the first is the accepted cost of the decision. In-app copy never says
 "for women".
 
@@ -89,7 +94,12 @@ the app or on the website.
 
 ## 3. Who sees it
 
-- **The gate is `profile.sexAnswer === 'female'` and a current health consent yes.** Not `sexOf`,
+- **Two gates (Sara, 22 Nov).** The proactive Profile offer (`cycleOffered`) needs
+  `profile.sexAnswer === 'female'`, a current health yes and age 18+. Turning Cycle on, and running
+  it (`cycleSwitchable`), needs only a current health yes and age 18+, through a "Cycle" row under
+  Profile › Privacy, beside "Delete all cycle data", shown to everyone and never advertised (the
+  board to confirm its place). The rest of this bullet is about the offer.
+- **The offer's gate is `profile.sexAnswer === 'female'` and a current health consent yes.** Not `sexOf`,
   and never the legacy `sex` field. "Prefer not to say" is stored in legacy `sex` as `'F'`
   (`legacySex`, `src/core/domain/onboarding.ts`), and a health withdrawal clears `sexAnswer`
   (it is in `HEALTH_FIELDS`, `src/data/consent.ts`) while legacy `sex` stays, so `sexOf` would then
@@ -114,7 +124,7 @@ the app or on the website.
   - Periods, usually regular
   - Irregular or unpredictable periods
   - Periods changing with age (perimenopause)
-  - My periods often stop or skip, for example with some contraception
+  - My periods often stop or skip (Sara, 22 Nov: "for example with some contraception" dropped)
   - I don't have periods
   - Prefer not to say
 - **No contraception question** (Sara, 4 Nov). The only feature it changed was the long-gap prompt
@@ -127,8 +137,9 @@ the app or on the website.
   your period"), since none of them forecasts. Each answer says plainly what Tali will and won't do.
 - **Pregnancy and breastfeeding** (the existing `profile.pregnancy` flag) pause Cycle's prompts;
   data is kept.
-- **If `sexAnswer` changes away from female,** the entry disappears but the data stays until
-  deleted. "Delete all cycle data" lives under Privacy for everyone.
+- **If `sexAnswer` changes away from female,** the Profile offer disappears; Cycle itself stays
+  as the person set it (on or off, with its data), reachable from the Privacy row, since the
+  feature isn't gated on the answer (22 Nov). "Delete all cycle data" lives under Privacy for everyone.
 - **Under-18s: no** (Benn, 29 Oct). Tali already requires 18+ (`MIN_AGE`, `src/core/legal`), so the
   gate needs no extra age check; a test confirms Cycle is never offered below `MIN_AGE`.
 
@@ -400,11 +411,21 @@ in `USER_TABLES`; a purge marker so deletes reach every device; the opaque `data
    v1 has no analytics, the same people measure success afterwards: did they keep training (a
    session or a swap rather than a skip) on symptom days; did the check-in feel like more work;
    how many turned Cycle off; did anyone feel judged by the prompts.
+   **Done 16 Nov 2026 (`marketing-research`, full report in `cycle-checks.md`):** moderate case for
+   an alpha, low that it drives adoption alone; no direct evidence for symptom-first cycle features
+   in a fitness app (unknown). Five interviews before wider testers (cleared by `compliance` first);
+   go if at least 3 of 5 would log here and at most 1 needs phase coaching.
 2. **Clinician review** of the §5.1 thresholds and copy: not for alpha (Benn; Sara, 4 Nov). Alpha
    uses the provisional defaults in §4 and §5.1; a clinician signs them off before beta.
 3. **Regulatory view** on whether the §5.1 rules, especially the one that changes nutrition, fit
    the no-medical-device position (§6). Agreed (Benn, 16 Nov 2026): the `compliance` agent does
    this check; `marketing-research` does the demand research in item 1.
+   **Done 16 Nov 2026 (`compliance`, full report in `cycle-checks.md`):** general wellness, not
+   blocking, on three conditions: prompts only signpost (no condition names, severity or
+   "abnormal"); the deficit hold reads as Tilo pausing its own suggestion, with no promise that
+   eating more brings periods back; the internal usual-start estimate is never surfaced. Draft
+   intended-purpose statement recorded there. Equality Act: low risk; suggested settings route for
+   anyone (a Benn or Sara decision, open).
 4. **Lawyer:** Equality Act 2010 s.29 and a women-only offer gated on a self-declared answer
    (unknown whether the Sch. 3 single-sex exceptions fit); the GB iron claim thresholds. Not now
    (Benn, 16 Nov 2026: "We do not need lawyer at this time").

@@ -10,8 +10,11 @@
  */
 import { useEffect, useState, type ReactNode } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
-import { selectAskCtx, useStore } from '@/store/store'
+import { selectAskCtx, selectCycle, useStore } from '@/store/store'
+import { CYCLE_ENABLED } from '@/data/cycleFlag'
+import { cycleSignal } from '@/core/domain/cycle'
 import { canSaveHealthAnswers, healthDeclined, healthLoggingAllowed, quietNumbers } from '@/data/consent'
+import { hasCheckinContent } from '@/core/domain/checkin'
 import { plannedKeys } from '@/core/domain/plans'
 import { keyTitle, templateFor } from '@/core/domain/routines'
 import { dayMonthOf, fmt, fmtDate, r1, shiftDay, todayStr } from '@/core/domain/date'
@@ -91,6 +94,9 @@ export function Summary() {
 function SummaryPage() {
   const t = useTokens()
   const data = useStore((s) => s.data)
+  // Cycle (E2, native only): pain "A lot" today counts towards the lighter choices, as on Train;
+  // nothing on Summary names the period
+  const cyclePain = useStore((s) => CYCLE_ENABLED && cycleSignal(selectCycle(s), s.cur))
   const cur = useStore((s) => s.cur)
   const toggleSupp = useStore((s) => s.toggleSupp)
   const logEntries = useStore((s) => s.logEntries)
@@ -233,7 +239,7 @@ function SummaryPage() {
   }, [suggestVisible?.level, cur]) // eslint-disable-line react-hooks/exhaustive-deps
   const same = wb && hard && on.food ? sameAsYesterdayRow(data, cur, meal, { gentle }) : null
   const lighterMove = wb && !logged && !isRest &&
-    offerLighter(day.checkin, Object.keys(data.days).filter((d) => d < cur).sort().reverse().map((d) => data.days[d]?.checkin))
+    offerLighter(day.checkin, Object.keys(data.days).filter((d) => d < cur).sort().reverse().map((d) => data.days[d]?.checkin), cyclePain)
 
   const openCheckin = () => (healthDeclined(data) ? openProfile('health') : setSheet({ k: 'checkin' }))
   const pk = (color: string, label: string) => <Text style={[tx(13, 600), GLYPH_ROOM, { color: color }]}>{label}</Text>
@@ -289,9 +295,9 @@ function SummaryPage() {
             {psq(t.mindFill, <Icon name="smile" size={20} color={t.label} />)}
             <View style={{ flex: 1, minWidth: 0 }}>
               {pk(t.mindInk, 'Mind')}
-              <Text style={[tx(17, 500), GLYPH_ROOM, { color: t.label }]}>{day.checkin?.mood ? `Feeling ${MOODS[day.checkin.mood - 1].toLowerCase()}` : day.checkin ? 'Checked in' : isToday ? 'How are you today?' : 'How was this day?'}</Text>
-              <Text style={[tx(13, 400), { color: t.label2 }, { marginTop: 1 }]}>{day.checkin
-                ? day.checkin.hunger ? `Hunger: ${HUNGER[day.checkin.hunger - 1]} · tap to update` : 'Tap to update your check-in'
+              <Text style={[tx(17, 500), GLYPH_ROOM, { color: t.label }]}>{day.checkin?.mood ? `Feeling ${MOODS[day.checkin.mood - 1].toLowerCase()}` : hasCheckinContent(day.checkin) ? 'Checked in' : isToday ? 'How are you today?' : 'How was this day?'}</Text>
+              <Text style={[tx(13, 400), { color: t.label2 }, { marginTop: 1 }]}>{hasCheckinContent(day.checkin)
+                ? day.checkin!.hunger ? `Hunger: ${HUNGER[day.checkin!.hunger - 1]} · tap to update` : 'Tap to update your check-in'
                 : 'Mood, sleep, stress and energy · 20 seconds'}</Text>
             </View>
             <Chevron color={t.label3} />

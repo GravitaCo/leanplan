@@ -57,7 +57,7 @@ import { KEEP_REMINDERS_WITHOUT_PUSH, onForeground } from '@/data/platform'
 import { supabase, setSession, uuid, nowIso, getUid, getToken, ConsentRequiredError } from '@/data/supabase'
 import { isAuthRetryableFetchError, type Session } from '@supabase/supabase-js'
 import { askPushPermission, pushPermission, pushSupported, subscribePush, resubscribePush, unsubscribePush } from '@/data/push'
-import { withoutHealth, withoutMissingWeight, canSaveHealthAnswers, healthWithdrawalBackup, HEALTH_WITHDRAW_PROMPT, type HealthDataSummary, hasConsent as consented, healthLoggingAllowed, healthConsentAnswered, migrateLabelConsent, removeLegacyLabelFlag, recordConsent, withdraw, applyHealthWithdrawal, consentLetsSync, pullConsents, pushConsents, consentLog, resumeAfterYes, pendingCloudClear, needsReupload, markReupload, clearHealthData, grantHealth, pauseHealthSync, settleHealthPause, type ConsentType } from '@/data/consent'
+import { withoutHealth, cycleAllowed, grantCycle, withoutMissingWeight, canSaveHealthAnswers, healthWithdrawalBackup, HEALTH_WITHDRAW_PROMPT, type HealthDataSummary, hasConsent as consented, healthLoggingAllowed, healthConsentAnswered, migrateLabelConsent, removeLegacyLabelFlag, recordConsent, withdraw, applyHealthWithdrawal, applyCycleWithdrawal, consentLetsSync, pullConsents, pushConsents, consentLog, resumeAfterYes, pendingCloudClear, needsReupload, markReupload, clearHealthData, grantHealth, pauseHealthSync, settleHealthPause, type ConsentType } from '@/data/consent'
 import { deleteAccount as deleteAccountData, defaultDeleteDeps, refreshForRetry, savedSessionUid, wipeDevice, reauthWithGoogle, reauthWithPassword, sessionSignedInRecently, tokenMatchesOwner, type DeleteResult, type ReauthResult } from '@/data/account'
 import { exportBackup } from '@/data/backup'
 import { connectionState, type ConnectionState } from '@/core/domain/connection'
@@ -70,6 +70,8 @@ import type { rerunForAnswers as RerunFn } from '@/core/domain/wizard'
 import { answerTargets, planFromAnswers } from '@/core/domain/answerTargets'
 import { isUnderAge, reminderAction, restoreTurnsOff } from '@/core/domain/age'
 import { stampFields, type MergedField } from '@/core/domain/profileMerge'
+import { cycleLog, deleteCycle, saveCycle, setCycleHidden, type CycleContext } from '@/data/deviceOnly'
+import { cleanCycle, emptyCycle, notePause, type CycleStore } from '@/core/domain/cycle'
 import { clearNotifyStore, dismissBackoff as dismissBackoffIn, lowMoodShownOn, markLowMoodShown as markLowMoodShownIn, markMedicalReasked as markMedicalReaskedIn, notifyLog, recordNotifyEvents, setSleepMoreOpen, UNLOAD_MAX_NOTES, type NotesContext, type NotifyEvent } from '@/data/deviceOnly'
 import { MIND_REVIEWED } from '@/data/wellbeingFlag'
 import { canSendOutbox, dropOutbox, queueShare, readOutbox, reconcileOutbox, scheduleSend, sendOutbox, SHARED_PRODUCTS_ENABLED } from '@/data/sharedProducts'
@@ -326,6 +328,18 @@ export interface StoreState {
    *  and, through sync, on the server */
   withdrawConsent: (type: ConsentType) => void
   hasConsent: (type: ConsentType) => boolean
+  /**
+   * Cycle (docs/plans/cycle.md; native UI only, behind CYCLE_ENABLED). Edit the device-only Cycle
+   * log: `edit` gets a copy (an empty log on the first edit) and the result is saved through
+   * deviceOnly.saveCycle, which refuses without a current cycle yes (selectCycleContext). The
+   * pregnancy flag is noted first (notePause). Returns whether it was saved.
+   */
+  editCycle: (edit: (log: CycleStore) => void) => boolean
+  /** "Delete all cycle data": works offline and with no consent; records nothing */
+  deleteCycleData: () => boolean
+  /** "I don't have periods" (A3, B2): hides the offer on this phone, keeps no reason. After a
+   *  cycle yes it also turns Cycle off (a withdrawal record, the log deleted). `false` shows it again. */
+  hideCycleOffer: (hidden: boolean) => void
   /** a yes or "Not now" to sharing new products (sp-1, Profile › Privacy sp-5). A no also drops
    *  the reads waiting to be sent */
   setShareProducts: (on: boolean) => void
@@ -632,6 +646,17 @@ let deleting = false
 let underAgeTried = 0
 /** Set by initAuth: make a Supabase session this device's live session. */
 let applySession: ((s: Session) => void) | null = null
+
+/**
+ * Whenever a session ends (sign-out, a session that expired, a deleted account) or another account's
+ * sign-in starts (the owner question), the next sign-in opens on Summary, not on whichever tab the
+ * last account was using (Benn, build 16: signing out from Profile and back in landed on Profile).
+ * store.tab isn't saved, so this only matters within one run of the app.
+ */
+function toFirstTab(st: { tab: Tab; profileOpen: string | null }): void {
+  st.tab = 'today'
+  st.profileOpen = null
+}
 
 export const useStore = create<StoreState>()(
   immer((set, get) => {
@@ -1640,7 +1665,7 @@ export const useStore = create<StoreState>()(
             // as a signed-in account
             saveMode(null)
             const checking = check === 'verify'
-            set((st) => { st.ownerAsk = { uid, email: s.user.email ?? null, checking }; st.signedIn = false; st.authed = false; st.syncPaused = false; st.email = null })
+            set((st) => { st.ownerAsk = { uid, email: s.user.email ?? null, checking }; st.signedIn = false; st.authed = false; st.syncPaused = false; st.email = null; toFirstTab(st) })
             if (checking) {
               // Data an older version synced without recording whose it was: if it matches this
               // account's rows it's theirs, so carry on without a question (and without marking
@@ -1678,7 +1703,7 @@ export const useStore = create<StoreState>()(
         const toSignIn = (msg?: string) => {
           setSession(null, null)
           saveMode(null)
-          set((st) => { st.signedIn = false; st.authed = false; st.syncPaused = false; st.email = null; st.ownerAsk = null; st.authNotice = msg ?? null })
+          set((st) => { st.signedIn = false; st.authed = false; st.syncPaused = false; st.email = null; st.ownerAsk = null; st.authNotice = msg ?? null; toFirstTab(st) })
         }
 
         // Listen before restoring, so a sign-out the server forces during startup (password
@@ -1791,6 +1816,8 @@ export const useStore = create<StoreState>()(
             const m = ensureMeta(d, false)
             // a withdrawal made on another device: this device's health data is cleared too (once)
             applyHealthWithdrawal(d, m)
+            // a Cycle "no" from another device deletes this device's Cycle log too (cycle.md §6)
+            applyCycleWithdrawal(d)
             // the latest answer is a no that's on the server, and this device hasn't seen its clear
             // done: ask the server to delete the account's copy (it re-checks the latest answer
             // itself, in one transaction, so a yes given on another phone meanwhile is kept)
@@ -1885,6 +1912,7 @@ export const useStore = create<StoreState>()(
           if (!consentLetsSync(d)) { set((st) => { st.sync = 'idle' }); rerun = true; return }
           // a health withdrawal made on another device clears this one's health data too (once)
           if (applyHealthWithdrawal(d, m)) rerun = true
+          applyCycleWithdrawal(d)
           // an answer given on another device ends a "Not now" pause here (a yes uploads what was held)
           if (settleHealthPause(d, m)) rerun = true
           // the plan's week moved on (a new phase) while settings were current: upload the mirror next run
@@ -1944,13 +1972,14 @@ export const useStore = create<StoreState>()(
           applySession(session)
           get().runSync()
         } else {
-          set((st) => { st.signedIn = false; st.authNotice = SIGNED_OUT_MSG })
+          set((st) => { st.signedIn = false; st.authNotice = SIGNED_OUT_MSG; toFirstTab(st) })
         }
       },
 
       grantConsent: (type) => {
-        // a yes to health also uploads what a "Not now" held back on this device
-        set((st) => { if (type === 'health') grantHealth(st.data, meta(st.data)); else recordConsent(st.data, type, true) })
+        // a yes to health also uploads what a "Not now" held back on this device; a cycle yes
+        // needs a current health yes (grantCycle refuses without one)
+        set((st) => { if (type === 'health') grantHealth(st.data, meta(st.data)); else if (type === 'cycle') grantCycle(st.data); else recordConsent(st.data, type, true) })
         saved()
       },
 
@@ -1990,6 +2019,27 @@ export const useStore = create<StoreState>()(
       },
 
       hasConsent: (type) => consented(get().data, type),
+
+      editCycle: (edit) => {
+        const st = get()
+        const ctx = selectCycleContext(st)
+        if (!ctx.cycleYes || !ctx.signedIn || ctx.ownerAsk) return false
+        const log = cleanCycle(structuredClone(cycleLog(st.data, ctx) ?? emptyCycle())) ?? emptyCycle()
+        notePause(log, !!st.data.profile?.pregnancy?.flagged, todayStr())
+        edit(log)
+        let ok = false
+        const stored = deviceWrite((d) => { ok = saveCycle(d, log, ctx) })
+        return ok && stored
+      },
+
+      deleteCycleData: () => deviceWrite((d) => { deleteCycle(d) }),
+
+      hideCycleOffer: (hidden) => {
+        const st = get()
+        // a withdrawal only on this owner's record: never signed out or while the owner question is open
+        if (hidden && consented(st.data, 'cycle') && st.signedIn && !st.ownerAsk) get().withdrawConsent('cycle')
+        deviceWrite((d) => { setCycleHidden(d, hidden) })
+      },
 
       setShareProducts: (on) => {
         if (on) get().grantConsent('shared-products')
@@ -2130,7 +2180,7 @@ export const useStore = create<StoreState>()(
           if (wipe) wipeDevice()
           set((st) => {
             if (wipe) { st.data = freshForDevice(); st.cur = todayStr(); st.kitchen = []; st.underAge = null }
-            st.signedIn = false; st.authed = false; st.syncPaused = false; st.email = null; st.ownerAsk = null; st.sync = 'idle'
+            st.signedIn = false; st.authed = false; st.syncPaused = false; st.email = null; st.ownerAsk = null; st.sync = 'idle'; toFirstTab(st)
           })
         }
         if (step.kind === 'done') clearPendingDeletion()
@@ -2153,7 +2203,7 @@ export const useStore = create<StoreState>()(
           underAgeTried = 0
           set((st) => {
             if (wipe) { st.data = freshForDevice(); st.cur = todayStr(); st.kitchen = []; st.underAge = null }
-            st.signedIn = false; st.authed = false; st.syncPaused = false; st.email = null; st.ownerAsk = null; st.sync = 'idle'
+            st.signedIn = false; st.authed = false; st.syncPaused = false; st.email = null; st.ownerAsk = null; st.sync = 'idle'; toFirstTab(st)
             st.authNotice = UNDER_AGE_SIGN_IN_MSG
           })
         }
@@ -2342,7 +2392,7 @@ export const useStore = create<StoreState>()(
           // in memory too: nothing of the account stays on screen (not saved: the device stays empty)
           set((st) => {
             st.data = freshForDevice(); st.cur = todayStr(); st.kitchen = []; st.underAge = null; st.redoOpen = false; st.setupOpen = false
-            st.signedIn = false; st.authed = false; st.syncPaused = false; st.email = null; st.ownerAsk = null; st.sync = 'idle'
+            st.signedIn = false; st.authed = false; st.syncPaused = false; st.email = null; st.ownerAsk = null; st.sync = 'idle'; toFirstTab(st)
             // the sign-in screen's banner: Apple couldn't be told, so the person can remove Tilo there
             st.authNotice = res.appleKept ? DELETE.appleKept : null
           })
@@ -2381,11 +2431,24 @@ export const useStore = create<StoreState>()(
           saveState(next)
           set((st) => { st.data = next; st.cur = todayStr(); st.underAge = null })
         }
-        set((st) => { st.signedIn = false; st.authed = false; st.syncPaused = false; st.email = null; st.authNotice = null; st.ownerAsk = null })
+        set((st) => { st.signedIn = false; st.authed = false; st.syncPaused = false; st.email = null; st.authNotice = null; st.ownerAsk = null; toFirstTab(st) })
       },
     }
   }),
 )
+
+/**
+ * Who may read and write the Cycle log (deviceOnly.ts CycleContext): as for the notes, plus a
+ * current cycle yes with a current health yes (consent.ts cycleAllowed).
+ */
+export function selectCycleContext(st: Pick<StoreState, 'signedIn' | 'ownerAsk' | 'data'>): CycleContext {
+  return { signedIn: st.signedIn, ownerAsk: !!st.ownerAsk, cycleYes: cycleAllowed(st.data) }
+}
+
+/** The Cycle log for screens (undefined when Cycle is off or may not be read here). Read-only: edit with editCycle. */
+export function selectCycle(st: Pick<StoreState, 'signedIn' | 'ownerAsk' | 'data'>): CycleStore | undefined {
+  return cycleLog(st.data, selectCycleContext(st))
+}
 
 /**
  * Who may read and write Unload notes (deviceOnly.ts NotesContext; security-data): a signed-in
