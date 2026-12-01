@@ -69,7 +69,8 @@ export function trustedKeys(root = '.') {
 }
 
 /** Checks the unsigned manifest and pack in `dir` and returns the signed manifest. Throws on any problem. */
-export function signManifest(dir, secret, root = '.') {
+/** `trusted`: the public keys to check against (default: packKeys.ts); check:pack's self-test passes its throwaway key. */
+export function signManifest(dir, secret, root = '.', trusted = undefined) {
   const unsigned = JSON.parse(readFileSync(join(dir, 'manifest.unsigned.json'), 'utf8'))
   const want = expectedControl(root)
   for (const k of Object.keys(want)) {
@@ -90,7 +91,7 @@ export function signManifest(dir, secret, root = '.') {
   const key = privateKeyFrom(secret)
   const base = { schema: unsigned.schema, seq: unsigned.seq, version: unsigned.version, url: unsigned.url, sha256: unsigned.sha256, bytes: unsigned.bytes, minApp: unsigned.minApp, revoked: unsigned.revoked, disable: unsigned.disable }
   const m = { ...base, sig: sign(null, Buffer.from(manifestMessage(base), 'utf8'), key).toString('hex') }
-  const keys = trustedKeys(root)
+  const keys = trusted ?? trustedKeys(root)
   if (keys.length && !keys.some((pub) => verifyHex(manifestMessage(base), m.sig, pub))) {
     throw new Error(`FOOD_PACK_SIGNING_KEY doesn't match any public key in src/core/data/packKeys.ts (its public key starts ${publicHex(key).slice(0, 8)}): apps would refuse this pack`)
   }
