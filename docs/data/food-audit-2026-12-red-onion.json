@@ -1,0 +1,18 @@
+[
+ {
+  "n": "Red onion",
+  "ref": {
+   "source": "USDA",
+   "code": "790577",
+   "name": "Onions, red, raw",
+   "k": 42.0,
+   "p": 0.94,
+   "c": 9.93,
+   "f": 0.1
+  },
+  "status": "new",
+  "serving_g": 60,
+  "serving_estimate": true,
+  "note": "UK CoFID 2021 has no red onion row (13-499 'Onions, raw' is unspecified onions, kept as 'Onion'), so USDA FoodData Central Foundation Foods 790577 is the documented fallback (6 samples, 2019). k is USDA's Energy (Atwater Specific Factors), 42 kcal, the same convention as the database's SR Legacy USDA fallbacks; its Atwater General Factors figure is 44 kcal. Carbs are by difference and include 2.2 g fibre. Default 60 g matches 'Onion' (cofid:13-499), whose 60 g serving is itself unsourced (docs/data/food-audit-2026-09.json cites none), so it stays an estimate. A whole medium red onion (~150 g) was considered and rejected: no UK source; USDA's only whole-onion measure is 197 g edible, for US onions."
+ }
+]
