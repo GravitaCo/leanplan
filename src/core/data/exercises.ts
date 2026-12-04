@@ -70,7 +70,7 @@ export const EXERCISES: Exercise[] = [
     equipment: ['machine', 'dumbbell', 'bodyweight'], difficulty: 'beginner', defaultRx: '3 × 12–15',
     pattern: 'isolation', primary: 'calves', care: ['ankles'],
     timeCost: { setupSec: 20, setSec: 45 }, skill: 1, impact: 'none', position: 'standing', systemicCost: 'low', homeFriendly: true,
-    increment: ['next-stack', 'next-weight', 'reps'],
+    increment: ['next-stack', 'next-weight', 'reps'], video: DEMOS.calfRaise,
     cue: "Push up onto the balls of your feet as high as you can, pause at the top, lower slowly for a full stretch. Don't bounce.",
   },
   {
@@ -294,7 +294,7 @@ export const EXERCISES: Exercise[] = [
     equipment: ['dumbbell'], difficulty: 'beginner', defaultRx: '2–3 × 10–12',
     pattern: 'isolation', primary: 'biceps', secondary: ['forearms'],
     timeCost: { setupSec: 20, setSec: 40 }, skill: 1, impact: 'none', position: 'standing', systemicCost: 'low', homeFriendly: true,
-    increment: ['next-weight'],
+    increment: ['next-weight'], video: DEMOS.hammerCurl,
     cue: "Stand tall with dumbbells by your sides, palms facing each other. Curl them up with your elbows still, then lower slowly. Don't swing your body or let the elbows drift forward.",
   },
   {
@@ -449,7 +449,7 @@ export const EXERCISES: Exercise[] = [
     pattern: 'squat', primary: 'quads', secondary: ['glutes'],
     progression: { chain: 'squat', step: 2 },
     timeCost: { setupSec: 10, setSec: 45 }, skill: 1, impact: 'none', position: 'standing', systemicCost: 'low', homeFriendly: true,
-    increment: ['reps', 'chain'], ladders: [{ chain: 'squat-home', step: 2 }],
+    increment: ['reps', 'chain'], ladders: [{ chain: 'squat-home', step: 2 }], video: DEMOS.bodyweightSquat,
     cue: "Feet shoulder-width, toes slightly out, arms forward for balance. Sit down between your heels as low as you can keep your heels down and back flat, then stand tall. Keep your knees following your toes, not caving inwards.",
   },
   {
@@ -518,7 +518,7 @@ export const EXERCISES: Exercise[] = [
     pattern: 'vertical-push', primary: 'triceps', secondary: ['chest', 'shoulders'],
     progression: { chain: 'dip', step: 1 }, care: ['shoulders'],
     timeCost: { setupSec: 60, setSec: 30 }, skill: 2, impact: 'none', position: 'hanging', systemicCost: 'medium', homeFriendly: false,
-    increment: ['next-stack', 'next-band', 'chain'], ladders: [{ chain: 'dip', step: 1 }],
+    increment: ['next-stack', 'next-band', 'chain'], ladders: [{ chain: 'dip', step: 1 }], video: DEMOS.assistedDip,
     cue: "Use an assisted dip machine or a band looped across parallel bars, arms straight and shoulders pressed down. Bend your elbows to lower only until your upper arms are about level with the floor, then press back up. Don't sink lower than that or let your shoulders roll forward; stop if the front of the shoulder pinches.",
   },
   {
@@ -527,7 +527,7 @@ export const EXERCISES: Exercise[] = [
     pattern: 'vertical-push', primary: 'triceps', secondary: ['chest', 'shoulders'],
     progression: { chain: 'dip', step: 2 }, care: ['shoulders'], gentler: 'assisted-dip',
     timeCost: { setupSec: 15, setSec: 25 }, skill: 3, impact: 'none', position: 'hanging', systemicCost: 'medium', homeFriendly: false,
-    increment: ['reps', 'chain'], ladders: [{ chain: 'dip', step: 2 }],
+    increment: ['reps', 'chain'], ladders: [{ chain: 'dip', step: 2 }], video: DEMOS.dip,
     cue: "Support yourself on parallel bars with straight arms and shoulders pressed down, body leaning slightly forward. Lower until your upper arms are about level with the floor, then press up. Don't drop lower than that or bounce out of the bottom; stop if the front of the shoulder pinches.",
   },
 
@@ -674,7 +674,7 @@ export const EXERCISES: Exercise[] = [
     equipment: ['dumbbell'], difficulty: 'intermediate', defaultRx: '3 × 8–12',
     pattern: 'horizontal-pull', primary: 'back', secondary: ['biceps', 'hamstrings'], care: ['lower-back'], gentler: 'chest-supported-row',
     timeCost: { setupSec: 20, setSec: 40 }, skill: 2, impact: 'none', position: 'standing', systemicCost: 'medium', homeFriendly: true,
-    increment: ['next-weight'],
+    increment: ['next-weight'], video: DEMOS.dbBentOverRow,
     cue: "Hold a dumbbell in each hand, soften your knees and hinge forward from your hips until your body is at about 45°, back flat and the weights hanging under your shoulders. Row them towards your hips, squeezing your shoulder blades, then lower slowly. Keep your back flat and your body still; if you start standing up to heave the weight, go lighter.",
   },
   {

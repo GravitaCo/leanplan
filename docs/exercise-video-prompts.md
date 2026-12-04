@@ -9,6 +9,12 @@ demo videos".
 **Ready-to-paste lists** (every exercise and warm-up, with the demonstrator blocks) are in
 `docs/video-prompts/`.
 
+**Model: stay on Seedance 2.5** (Benn, 4 Dec 2026). MAGI-2 was tested on 4 Dec 2026 (two reverse
+lunge takes, 900 credits each, about half Seedance's price) and rejected: too much artifacting and
+lost detail. Its second take also copied the person in its reference still as the demonstrator, so
+a look reference for any model should be a still with nobody in it. Don't re-test MAGI-2 without
+Benn's OK.
+
 ## Status: every exercise in the app
 
 54 exercises appear in a workout, Tali plan workout, lighter day or warm-up; **25 have a clip, 29 still need one.** Generated from the app's data on 8 Oct 2026.
@@ -142,7 +148,8 @@ heritage, build, hair and clothing so people see bodies like their own (Benn, 29
 floor position matter (a glute bridge, an incline push-up, a hinge); arm and shoulder moves keep
 a medium shot, because a vertical frame zoomed out that far makes the person too small (Benn).
 **Same background in every clip:** a low black bench and a small dumbbell rack, soft-focus
-against the wall, as in the clips already live (Benn, option 1). 
+against the wall, as in the clips already live (Benn, option 1).
+
 **Every body type, with ordinary bodies as the focus:** prompts ask for ordinary, everyday bodies
 and never for a muscular or fitness-model build. A clip of a more muscular person is still welcome
 when the move is right, because Tali includes all body types (Benn, 26 Oct 2026).

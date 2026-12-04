@@ -622,4 +622,110 @@ export const DEMOS = {
       { at: 14.4, kind: 'squeeze', rep: 1 },
     ],
   },
+  // Seedance 2.5 (Benn's clip), side-on. Two curls with palms facing each other: about 1.5 s up, a squeeze, about 2.4 s
+  // down, a pause. Timed by optical flow.
+  hammerCurl: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/f61a0b3b-0e4f-4d6c-afe3-a9d70f46fb6b/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/f61a0b3b-0e4f-4d6c-afe3-a9d70f46fb6b/thumbnail.jpg',
+    durationSec: 10.04,
+    tempo: [
+      { at: 0, kind: 'ready' },
+      { at: 0.35, kind: 'lift', rep: 1 },
+      { at: 1.9, kind: 'squeeze', rep: 1 },
+      { at: 2.6, kind: 'lower', rep: 1 },
+      { at: 5.0, kind: 'ready', rep: 2 },
+      { at: 6.0, kind: 'lift', rep: 2 },
+      { at: 7.6, kind: 'squeeze', rep: 2 },
+      { at: 8.3, kind: 'lower', rep: 2 },
+      { at: 9.9, kind: 'ready' },
+    ],
+  },
+  // Seedance 2.5 (Benn's clip), side-on, hinged to about 45 degrees. Two rows to the hips: about 1 s up, a squeeze,
+  // about 2 s down. The second lowering runs to the end of the clip. Timed by optical flow.
+  dbBentOverRow: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/f234576f-15fc-457c-a165-70033c589e08/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/f234576f-15fc-457c-a165-70033c589e08/thumbnail.jpg',
+    durationSec: 10.04,
+    tempo: [
+      { at: 0, kind: 'ready' },
+      { at: 1.0, kind: 'pull', rep: 1 },
+      { at: 2.1, kind: 'squeeze', rep: 1 },
+      { at: 2.7, kind: 'return', rep: 1 },
+      { at: 5.0, kind: 'ready', rep: 2 },
+      { at: 6.1, kind: 'pull', rep: 2 },
+      { at: 7.3, kind: 'squeeze', rep: 2 },
+      { at: 8.6, kind: 'return', rep: 2 },
+    ],
+  },
+  // Seedance 2.5 (Benn's clip), side-on on parallel bars. Starts at the top; two dips: about 2 s down, a pause with the
+  // upper arms about level with the floor, about 1.2 s up. Timed by optical flow.
+  dip: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/5fa5c55c-f975-4ce0-9657-7209fdab9e86/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/5fa5c55c-f975-4ce0-9657-7209fdab9e86/thumbnail.jpg',
+    durationSec: 10.04,
+    tempo: [
+      { at: 0, kind: 'ready' },
+      { at: 0.5, kind: 'lower', rep: 1 },
+      { at: 2.5, kind: 'stretch', rep: 1 },
+      { at: 3.6, kind: 'push', rep: 1 },
+      { at: 4.8, kind: 'ready', rep: 2 },
+      { at: 5.9, kind: 'lower', rep: 2 },
+      { at: 7.7, kind: 'stretch', rep: 2 },
+      { at: 8.4, kind: 'push', rep: 2 },
+      { at: 9.6, kind: 'ready' },
+    ],
+  },
+  // Seedance 2.5 (Benn's clip), kneeling on an assisted dip machine, filmed from behind at an angle. Two dips: about 2 s
+  // down, a pause at the bottom, about 1.2 s up. Timed by optical flow.
+  assistedDip: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/0aba3c71-4f3a-4fac-938f-2e58466d01f0/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/0aba3c71-4f3a-4fac-938f-2e58466d01f0/thumbnail.jpg',
+    durationSec: 10.04,
+    tempo: [
+      { at: 0, kind: 'ready' },
+      { at: 0.5, kind: 'lower', rep: 1 },
+      { at: 2.5, kind: 'stretch', rep: 1 },
+      { at: 3.4, kind: 'push', rep: 1 },
+      { at: 4.7, kind: 'ready', rep: 2 },
+      { at: 5.8, kind: 'lower', rep: 2 },
+      { at: 7.5, kind: 'stretch', rep: 2 },
+      { at: 8.2, kind: 'push', rep: 2 },
+      { at: 9.4, kind: 'ready' },
+    ],
+  },
+  // Seedance 2.5 (batch 10), standing on a low box with one hand on the wall, side-on. Two raises: about 2 s up, a
+  // pause at the top, about 2.3 s down, a pause. Timed by tracking her upper body.
+  calfRaise: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/cf4a1757-a34a-4ecb-a5d3-f940c9ff574f/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/cf4a1757-a34a-4ecb-a5d3-f940c9ff574f/thumbnail.jpg',
+    durationSec: 15.04,
+    tempo: [
+      { at: 0, kind: 'ready' },
+      { at: 0.2, kind: 'lift', rep: 1 },
+      { at: 2.2, kind: 'squeeze', rep: 1 },
+      { at: 3.7, kind: 'lower', rep: 1 },
+      { at: 6.0, kind: 'ready', rep: 2 },
+      { at: 8.5, kind: 'lift', rep: 2 },
+      { at: 10.5, kind: 'squeeze', rep: 2 },
+      { at: 11.7, kind: 'lower', rep: 2 },
+      { at: 13.9, kind: 'ready' },
+    ],
+  },
+  // Seedance 2.5 (batch 10), front view, arms forward. Two squats to about parallel: about 3 s down, a pause, about
+  // 2.5 s up. Timed by optical flow.
+  bodyweightSquat: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/b080db62-b21d-4c6c-8aee-63a1d4dcddbe/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/b080db62-b21d-4c6c-8aee-63a1d4dcddbe/thumbnail.jpg',
+    durationSec: 15.04,
+    tempo: [
+      { at: 0, kind: 'ready' },
+      { at: 0.3, kind: 'lower', rep: 1 },
+      { at: 3.5, kind: 'stretch', rep: 1 },
+      { at: 4.75, kind: 'lift', rep: 1 },
+      { at: 7.2, kind: 'ready', rep: 2 },
+      { at: 8.5, kind: 'lower', rep: 2 },
+      { at: 11.2, kind: 'stretch', rep: 2 },
+      { at: 12.4, kind: 'lift', rep: 2 },
+    ],
+  },
 } satisfies Record<string, ExerciseMedia>
