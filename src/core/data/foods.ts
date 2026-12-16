@@ -2237,6 +2237,18 @@ const BASE: Food[] = [
     "src": "cofid:13-499"
   },
   {
+    "n": "Red onion",
+    "aka": ["red onions", "purple onion"],
+    "k": 42,
+    "p": 0.9,
+    "c": 9.9,
+    "f": 0.1,
+    "g": 60,
+    "cat": "veg",
+    "cook": true,
+    "src": "usda:790577"
+  },
+  {
     "n": "Spring onion",
     "k": 23,
     "p": 2.0,

@@ -6,13 +6,13 @@
  * `npm run check:pack` fails until it has been run. Don't edit the three numbers by hand: after
  * changing foods, REVOKED_PACK_VERSIONS or PACKS_DISABLED, run `npm run food:record`.
  */
-export const FOOD_PACK_VERSION = 7
-export const FOOD_PACK_CREATED = '2026-11-30'
+export const FOOD_PACK_VERSION = 8
+export const FOOD_PACK_CREATED = '2026-12-02'
 
 /** The manifest's sequence number: goes up with every published manifest that differs from the last
  *  (new data, a revoke, the kill switch). Phones ignore a manifest below the highest they've seen, so
  *  an old one can't be replayed. `npm run food:record` bumps it; check:pack fails until it has. */
-export const PACK_MANIFEST_SEQ = 7
+export const PACK_MANIFEST_SEQ = 8
 
 /** Pack versions no app may use (a bad publish). Published in the signed manifest; an app holding
  *  one of these drops it and goes back to its previous or bundled copy. Never remove an entry. */

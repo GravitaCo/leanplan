@@ -60,7 +60,8 @@ export function foodModelSuite(): number {
     ['stuffing', 'Stuffing, sage and onion (from a mix)'], ['twix', 'Caramel biscuit fingers, chocolate-covered'], ['salad cream', 'Salad cream'],
     ['hot cross bun', 'Hot cross bun, homemade'], ['fried bacon', 'Bacon, back, dry-fried'], ['gammon', 'Gammon joint, boiled'], ['mince pie', 'Mince pie'], ['steak', 'Sirloin steak, grilled'], ['latte', 'Latte or cappuccino'],
     ['cheese', 'Cheddar cheese'], ['rice', 'White rice, cooked'], ['sausage', 'Pork sausage, cooked (1 ~50g)'],
-    ['chocolate', 'Milk chocolate (small bar ~45g)'], ['chicken curry', 'Chicken curry, Indian (takeaway)']] as const)
+    ['chocolate', 'Milk chocolate (small bar ~45g)'], ['chicken curry', 'Chicken curry, Indian (takeaway)'],
+    ['red onion', 'Red onion'], ['red onions', 'Red onion'], ['onion', 'Onion']] as const)
     check(`search: "${q}" finds ${n} first`, searchFoods(st(), all, q).foods[0]?.f.n === n)
   check('search: "bread" finds a slice of white bread first', searchFoods(st(), all, 'bread').foods[0]?.f.n === 'White bread (slice ~36g)')
   check('search: "potato" keeps boiled, jacket and mashed in the top four', ['Potato, boiled', 'Jacket potato, baked', 'Mashed potato'].every((n) => searchFoods(st(), all, 'potato').foods.slice(0, 4).some((o) => o.f.n === n)))
