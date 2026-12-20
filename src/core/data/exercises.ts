@@ -831,7 +831,7 @@ export const EXERCISES: Exercise[] = [
     equipment: [], difficulty: 'beginner', defaultRx: '3 × 20–30', cardioVariation: 'hiit',
     pattern: 'cardio',
     timeCost: { setupSec: 10, setSec: 40 }, skill: 1, impact: 'low', position: 'standing', systemicCost: 'medium', homeFriendly: true,
-    increment: ['reps', 'chain'], ladders: [{ chain: 'conditioning-home', step: 1 }],
+    increment: ['reps', 'chain'], ladders: [{ chain: 'conditioning-home', step: 1 }], video: DEMOS.stepJacks,
     cue: "Stand tall with arms by your sides. Step one foot out to the side as you raise your arms overhead, then step back in and switch sides. Keep a steady rhythm you can breathe through, and land softly rather than stamping.",
   },
   {
@@ -887,7 +887,7 @@ export const EXERCISES: Exercise[] = [
     care: ['knees'],
     pattern: 'mobility',
     timeCost: { setupSec: 10, setSec: 45 }, skill: 1, impact: 'none', position: 'floor', systemicCost: 'low', homeFriendly: true,
-    increment: ['time'],
+    increment: ['time'], video: DEMOS.childsPose,
     cue: "Kneel with big toes together and knees apart, then sit back towards your heels and fold forward, arms reaching ahead or resting by your sides. Rest your forehead on the mat or a cushion and breathe into your back. If your knees or hips complain, put a cushion between your bottom and heels.",
   },
   {
@@ -1022,7 +1022,7 @@ export const EXERCISES: Exercise[] = [
     equipment: [], difficulty: 'beginner', defaultRx: '3–5 rounds', targets: ['spine', 'hamstrings', 'breath'],
     pattern: 'mobility',
     timeCost: { setupSec: 5, setSec: 30 }, skill: 1, impact: 'none', position: 'standing', systemicCost: 'low', homeFriendly: true,
-    increment: ['reps', 'chain'], ladders: [{ chain: 'sun-salutation', step: 1 }],
+    increment: ['reps', 'chain'], ladders: [{ chain: 'sun-salutation', step: 1 }], video: DEMOS.halfSunSalutation,
     cue: "Stand tall, breathe in and reach your arms up, breathe out and fold forward with knees bent. Breathe in to lift halfway with a long back and hands on your shins, breathe out to fold, then breathe in to rise back up. Move with your breath and don't lock your knees in the fold.",
   },
   {
@@ -1249,7 +1249,7 @@ export const EXERCISES: Exercise[] = [
     equipment: [], difficulty: 'beginner', defaultRx: '30–45 sec each side', targets: ['calves', 'ankles'],
     pattern: 'mobility',
     timeCost: { setupSec: 5, setSec: 80 }, skill: 1, impact: 'none', position: 'standing', unilateral: true, systemicCost: 'low', homeFriendly: true,
-    increment: ['time'], props: ['wall'],
+    increment: ['time'], props: ['wall'], video: DEMOS.wallCalfStretch,
     cue: "Stand facing a wall with hands on it and one foot stepped back. Keep the back leg straight and heel down, toes pointing forward, and lean in until you feel a stretch in the calf. Don't let the back heel lift or the foot turn out.",
   },
   {
@@ -1267,7 +1267,7 @@ export const EXERCISES: Exercise[] = [
     care: ['shoulders'],
     pattern: 'mobility',
     timeCost: { setupSec: 5, setSec: 40 }, skill: 1, impact: 'none', position: 'standing', systemicCost: 'low', homeFriendly: true,
-    increment: ['time'], props: ['doorway'],
+    increment: ['time'], props: ['doorway'], video: DEMOS.doorwayChestStretch,
     cue: "Stand in a doorway with forearms on the frame, elbows at or just below shoulder height. Step one foot through gently until you feel a stretch across your chest. Keep it mild and your shoulders down; don't lean so far that the front of the shoulder aches.",
   },
   {
@@ -1275,7 +1275,7 @@ export const EXERCISES: Exercise[] = [
     equipment: [], difficulty: 'beginner', defaultRx: '30 sec each side', targets: ['shoulders'],
     pattern: 'mobility',
     timeCost: { setupSec: 5, setSec: 65 }, skill: 1, impact: 'none', position: 'standing', unilateral: true, systemicCost: 'low', homeFriendly: true,
-    increment: ['time'],
+    increment: ['time'], video: DEMOS.crossBodyShoulder,
     cue: "Stand or sit tall and bring one arm across your chest. Hold it above the elbow with the other hand and draw it gently towards you. Keep the stretching shoulder down away from your ear rather than hunching.",
   },
   {
@@ -1351,7 +1351,7 @@ export const EXERCISES: Exercise[] = [
     care: ['shoulders'],
     pattern: 'mobility',
     timeCost: { setupSec: 5, setSec: 40 }, skill: 1, impact: 'none', position: 'standing', systemicCost: 'low', homeFriendly: true,
-    increment: ['reps'], props: ['wall'],
+    increment: ['reps'], props: ['wall'], video: DEMOS.wallSlide,
     cue: "Stand with your back against a wall, feet a small step forward, and your arms bent in a goalpost shape against the wall. Slide your arms up as far as is comfortable, then back down, gently drawing your shoulder blades down. Keep your ribs down and don't arch your back away from the wall to reach higher.",
   },
 
@@ -1403,7 +1403,7 @@ export const EXERCISES: Exercise[] = [
     equipment: ['cardio-machine'], difficulty: 'beginner', defaultRx: '20–30 min', cardioVariation: 'cycling', cardioKey: 'Stationary bike',
     pattern: 'cardio',
     timeCost: { setupSec: 30, setSec: 60 }, skill: 1, impact: 'none', position: 'seated', systemicCost: 'medium', homeFriendly: false,
-    increment: ['time'],
+    increment: ['time'], video: DEMOS.stationaryBike,
     cue: "Set the saddle at about hip height so your knee stays slightly bent at the bottom of each stroke. Pedal smoothly at a pace you can talk at, sitting tall with relaxed shoulders. If you're bouncing in the saddle, add a little resistance; if you're grinding, take some off.",
   },
   {

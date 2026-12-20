@@ -394,7 +394,6 @@ export const DEMOS = {
     tempo: [
       { at: 0, kind: 'ready' },
       { at: 1.9, kind: 'pull', rep: 1 },
-      { at: 3.5, kind: 'squeeze', rep: 1 },
       { at: 5.4, kind: 'return', rep: 1 },
       { at: 8.8, kind: 'stretch', rep: 1 },
       { at: 9.9, kind: 'pull', rep: 2 },
@@ -705,7 +704,6 @@ export const DEMOS = {
       { at: 3.7, kind: 'lower', rep: 1 },
       { at: 6.0, kind: 'ready', rep: 2 },
       { at: 8.5, kind: 'lift', rep: 2 },
-      { at: 10.5, kind: 'squeeze', rep: 2 },
       { at: 11.7, kind: 'lower', rep: 2 },
       { at: 13.9, kind: 'ready' },
     ],
@@ -744,6 +742,99 @@ export const DEMOS = {
       { at: 10.9, kind: 'stretch', rep: 2 },
       { at: 11.5, kind: 'lift', rep: 2 },
       { at: 12.8, kind: 'ready' },
+    ],
+  },
+  // Muse Video 2 (batch 1, 20 Dec 2026), demonstrator W4, near side-on. Left foot back: about 3 s to lean in,
+  // a still hold to about 11 s, then back to upright. A hold, so one phase.
+  wallCalfStretch: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/b48091f0-ccf0-487f-a8e6-628a5232c741/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/b48091f0-ccf0-487f-a8e6-628a5232c741/thumbnail.jpg',
+    durationSec: 15,
+    hold: 'stretch',
+    tempo: [{ at: 0, kind: 'stretch' }],
+  },
+  // Muse Video 2 (batch 1, 20 Dec 2026), demonstrator W1, front. Left arm across: about 2 s in, a still hold to
+  // about 12.5 s, then arms back down. A hold, so one phase.
+  crossBodyShoulder: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/f1425675-d30d-4201-bf9f-42c53aa1e042/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/f1425675-d30d-4201-bf9f-42c53aa1e042/thumbnail.jpg',
+    durationSec: 15,
+    hold: 'stretch',
+    tempo: [{ at: 0, kind: 'stretch' }],
+  },
+  // Muse Video 2 (batch 1, 20 Dec 2026), demonstrator W5, rear three-quarter. Palms on the frame, elbows at
+  // shoulder height; steps the left foot through, holds, steps back. A hold, so one phase.
+  doorwayChestStretch: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/b07626cb-69ce-4edb-a3db-3b293898f3a6/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/b07626cb-69ce-4edb-a3db-3b293898f3a6/thumbnail.jpg',
+    durationSec: 15,
+    hold: 'stretch',
+    tempo: [{ at: 0, kind: 'stretch' }],
+  },
+  // Muse Video 2 (batch 1, 20 Dec 2026), demonstrator W1, three-quarter, low. From sitting on her heels: about
+  // 4 s to fold, a still hold to about 11 s, then back up. Knees together, a variation the cue allows. A hold, so one phase.
+  childsPose: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/e5a76a14-e017-4a9a-8db2-0644a93212b2/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/e5a76a14-e017-4a9a-8db2-0644a93212b2/thumbnail.jpg',
+    durationSec: 15,
+    hold: 'stretch',
+    tempo: [{ at: 0, kind: 'stretch' }],
+  },
+  // Muse Video 2 (batch 1, 20 Dec 2026), demonstrator W3, three-quarter. One round, about 2 s a move, starting
+  // and ending standing, so the loop is seamless. Played as a move with no counter.
+  halfSunSalutation: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/e785c701-2db5-48ec-85fd-6c71cad9c548/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/e785c701-2db5-48ec-85fd-6c71cad9c548/thumbnail.jpg',
+    durationSec: 15,
+    hold: 'move',
+    tempo: [{ at: 0, kind: 'ready' }],
+  },
+  // Muse Video 2 (batch 1, 20 Dec 2026), demonstrator W9, three-quarter. Steady pedalling throughout; the camera
+  // drifts slowly, so the loop jumps slightly. A move done for time.
+  stationaryBike: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/46087ade-74aa-45ce-8e71-35d7ecbce83a/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/46087ade-74aa-45ce-8e71-35d7ecbce83a/thumbnail.jpg',
+    durationSec: 15,
+    hold: 'move',
+    tempo: [{ at: 0, kind: 'ready' }],
+  },
+  // Muse Video 2 (batch 1, 20 Dec 2026), demonstrator W10, three-quarter. Two reps: about 2.5 s up, a pause at
+  // the top, about 1.7 s down, a pause in the goalpost. Measured by how far each frame differs from the start, 8 fps.
+  wallSlide: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/ee5bc9bc-c2b2-47ed-b09f-2fb0c9c80bc3/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/ee5bc9bc-c2b2-47ed-b09f-2fb0c9c80bc3/thumbnail.jpg',
+    durationSec: 15,
+    tempo: [
+      { at: 0, kind: 'ready' },
+      { at: 1.1, kind: 'lift', rep: 1 },
+      { at: 5.4, kind: 'lower', rep: 1 },
+      { at: 7.1, kind: 'ready', rep: 2 },
+      { at: 9.0, kind: 'lift', rep: 2 },
+      { at: 12.3, kind: 'lower', rep: 2 },
+      { at: 13.9, kind: 'ready' },
+    ],
+  },
+  // Muse Video 2 (batch 1, 20 Dec 2026), demonstrator W6, front. Six steps, alternating sides: about 0.8 s out
+  // with the arms rising, a pause, about 0.8 s back in. Measured by how far each frame differs from the start, 8 fps.
+  stepJacks: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/06a15f60-0f08-444e-aeab-1c8ce0b81abd/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/06a15f60-0f08-444e-aeab-1c8ce0b81abd/thumbnail.jpg',
+    durationSec: 15,
+    tempo: [
+      { at: 0, kind: 'ready' },
+      { at: 0.8, kind: 'lift', rep: 1 },
+      { at: 2.5, kind: 'lower', rep: 1 },
+      { at: 3.3, kind: 'lift', rep: 2 },
+      { at: 4.8, kind: 'lower', rep: 2 },
+      { at: 5.6, kind: 'lift', rep: 3 },
+      { at: 7.0, kind: 'lower', rep: 3 },
+      { at: 7.6, kind: 'lift', rep: 4 },
+      { at: 9.0, kind: 'lower', rep: 4 },
+      { at: 9.7, kind: 'lift', rep: 5 },
+      { at: 11.1, kind: 'lower', rep: 5 },
+      { at: 11.8, kind: 'lift', rep: 6 },
+      { at: 13.1, kind: 'lower', rep: 6 },
+      { at: 13.9, kind: 'ready' },
     ],
   },
 } satisfies Record<string, ExerciseMedia>
