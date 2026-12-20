@@ -477,7 +477,7 @@ export const EXERCISES: Exercise[] = [
     equipment: [], difficulty: 'beginner', defaultRx: '3 × 8–10 each side',
     pattern: 'lunge', primary: 'quads', secondary: ['glutes'], care: ['knees'], gentler: 'split-squat',
     timeCost: { setupSec: 10, setSec: 60 }, skill: 2, impact: 'none', position: 'standing', unilateral: true, systemicCost: 'low', homeFriendly: true,
-    increment: ['reps', 'chain'], ladders: [{ chain: 'lunge-home', step: 2 }],
+    increment: ['reps', 'chain'], ladders: [{ chain: 'lunge-home', step: 2 }], video: DEMOS.reverseLunge,
     cue: "Stand tall, holding a support if you like. Step one foot back and lower until the back knee nears the floor, then push through the front foot to step back in. Keep your body upright and don't let the front knee cave in.",
   },
 

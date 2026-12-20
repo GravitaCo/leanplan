@@ -727,4 +727,23 @@ export const DEMOS = {
       { at: 12.4, kind: 'lift', rep: 2 },
     ],
   },
+  // Muse Video 2 (Benn's text-to-video test, 20 Dec 2026), front three-quarter. Two reverse lunges stepping the right
+  // foot back: about 3 s down, a pause with the back knee just above the floor, about 1.3 s up, a pause standing.
+  // Timed by tracking her head.
+  reverseLunge: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/b07241c7-e2ad-4853-a4cd-28f78b490b3e/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/b07241c7-e2ad-4853-a4cd-28f78b490b3e/thumbnail.jpg',
+    durationSec: 15,
+    tempo: [
+      { at: 0, kind: 'ready' },
+      { at: 1.2, kind: 'lower', rep: 1 },
+      { at: 4.2, kind: 'stretch', rep: 1 },
+      { at: 5.0, kind: 'lift', rep: 1 },
+      { at: 6.3, kind: 'ready', rep: 2 },
+      { at: 8.3, kind: 'lower', rep: 2 },
+      { at: 10.9, kind: 'stretch', rep: 2 },
+      { at: 11.5, kind: 'lift', rep: 2 },
+      { at: 12.8, kind: 'ready' },
+    ],
+  },
 } satisfies Record<string, ExerciseMedia>
