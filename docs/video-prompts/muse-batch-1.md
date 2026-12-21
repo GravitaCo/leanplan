@@ -207,3 +207,27 @@ Sound
 
 No music, no dialogue, no sound effects. Silent.
 ```
+
+## Retake: 1. Leg curl, lying machine (`leg-curl`, rep, W8)
+
+The first take failed (`fitness-workouts`, 21 Dec 2026): Muse built a leg extension, with the roller across the
+front of her shins. This version switches to a lying leg curl, from Benn's reference photo (21 Dec 2026): one
+roller on the backs of the ankles is harder to get wrong, and the cue already allows "the seat or bench". The
+photo is not used as a reference (models copy the person in it); the machine is described in words instead.
+Same settings as above.
+
+```text
+Scene
+
+People: a woman in her 40s of Latin American heritage with a larger, fuller build: a soft rounded belly, full thighs and soft upper arms. She is an ordinary woman, not athletic: not muscular, no defined or toned muscles, no visible abs or veins, not slim, not a fitness model. Realistic skin with natural texture, hair in a low ponytail. She wears dark joggers and a loose plain grey T-shirt, no logos or text, and flat grey training shoes. Calm, focused expression.
+
+Place: a plain minimalist studio with seamless warm off-white walls and floor and soft diffused daylight. In soft focus in the background, against the far wall, a low black bench and a small rack of black dumbbells, nothing else. In the middle of the floor stands a single lying leg curl machine, clean and modern, matte black frame with a dark grey padded bench, no branding, logos, labels or screens. The bench is long and slightly angled, higher at the hip end, with two handles under the front end. At the foot end, a padded roller on a lever arm sits across the backs of the user's ankles, and the lever arm pivots beside the knees, connected to a weight stack at the end of the machine. Natural colour grade, 35mm lens, shallow depth of field, no text.
+
+Action: a lying leg curl. She lies face down on the bench, her hips and thighs flat on the pad, her knees just past the end of the pad in line with the machine's pivot, and the roller resting on the backs of her lower legs just above her heels. Her chest rests on the front of the bench, her forehead or chin rests on the pad with her neck relaxed, and she holds the handles under the front of the bench. She starts with her legs almost straight. She bends her knees to curl the roller up towards her bottom in a smooth arc until her knees are bent to about a right angle, pauses briefly, then lowers the roller slowly and under control until her legs are almost straight again, with the weights still lifted off the stack. Only her knees bend: her hips stay pressed flat into the pad, her lower back stays long and still, and her feet stay together under the roller. Two slow, controlled repetitions: each is a 1.5-second curl, a 1-second pause, a 3-second lowering and a 1-second pause with legs almost straight. She starts and ends in the same position. Real-time speed, realistic weight and physics.
+
+Camera: three-quarter wide shot from her right side, level with her knees and a little behind them towards the foot end, raised slightly above bench height and looking gently down, vertical 9:16 framing. Her whole body and the whole machine are in frame, so the roller on the backs of her ankles, the bend of her knees and her hips resting flat on the pad are all clearly visible. Locked-off static camera on a tripod, fixed framing throughout.
+
+Sound
+
+No music, no dialogue, no sound effects. Silent.
+```
