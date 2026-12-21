@@ -61,3 +61,46 @@ Sound
 
 No music, no dialogue, no sound effects. Silent.
 ```
+
+## Younger demonstrators, W11 to W16 (Benn, 21 Dec 2026)
+
+Added because the clips so far read as mostly over 35. Use them from batch 3 on, with the mix rule in
+`docs/exercise-video-prompts.md`. Each is the People line of a Muse prompt; for a floor move, swap the
+shoes for bare feet and change the top colour if the same woman appears twice in a batch.
+
+### W11: early 20s, East African heritage, tall and lean
+
+```text
+People: a woman in her early 20s of East African heritage, tall and lean with long arms and legs and a slim, narrow frame. She is an ordinary woman, not a fitness model: no defined or bulging muscles, no visible abs or veins. Realistic skin with natural texture, short natural hair. She wears full-length black leggings and a fitted plain T-shirt in muted sage, no logos or text, and flat grey training shoes. Calm, focused expression.
+```
+
+### W12: mid 20s, White British, plus-size
+
+```text
+People: a woman in her mid 20s of White British heritage with a plus-size build: larger all over, a full belly, wide hips, full thighs and full upper arms. She is an ordinary woman, not a fitness model: no defined or bulging muscles, no visible abs or veins. Realistic skin with natural texture, not slim, shoulder-length auburn hair in a low ponytail. She wears full-length charcoal leggings and a loose plain long-sleeve top in muted blue, no logos or text, and flat grey training shoes. Calm, focused expression.
+```
+
+### W13: late 20s, Southeast Asian, petite
+
+```text
+People: a woman in her late 20s of Southeast Asian heritage with a petite build: short, about 150 cm tall, small-framed with a soft waist. She is an ordinary woman, not a fitness model: no defined or bulging muscles, no visible abs or veins. Realistic skin with natural texture, straight dark hair in a low bun. She wears dark joggers and a fitted plain T-shirt in muted coral, no logos or text, and flat grey training shoes. Calm, focused expression.
+```
+
+### W14: early 20s, Latin American, sporty and strong
+
+```text
+People: a woman in her early 20s of Latin American heritage with a sporty, strong build: broad shoulders, strong thighs and some visible natural muscle in her legs and shoulders, like someone who plays team sport, not a bodybuilder and not a fitness model, no visible abs or veins. Realistic skin with natural texture, curly dark hair tied back. She wears dark navy leggings and a fitted plain T-shirt in muted mustard, no logos or text, and flat grey training shoes. Calm, focused expression.
+```
+
+### W15: early 30s, South Asian, curvy and fuller, sports hijab
+
+```text
+People: a woman in her early 30s of South Asian heritage with a curvy, fuller-figured build: full hips and thighs, a soft rounded belly and full upper arms. She is an ordinary woman, not a fitness model: no defined or bulging muscles, no visible abs or veins. Realistic skin with natural texture, not slim, wearing a fitted plain sports hijab. She wears full-length loose-fit dark leggings and a fitted plain long-sleeve top in muted plum that covers her hips, no logos or text, and flat grey training shoes. Calm, focused expression.
+```
+
+### W16: mid 20s, mixed heritage, average and stocky
+
+```text
+People: a woman in her mid 20s of mixed Black and White heritage with an average, stocky build: a broad frame, a thick waist, sturdy legs and solid arms. She is an ordinary woman, not a fitness model: no defined or bulging muscles, no visible abs or veins. Realistic skin with natural texture, natural curly hair in a puff. She wears dark joggers and a fitted plain T-shirt in muted grey-green, no logos or text, and flat grey training shoes. Calm, focused expression.
+```
+
