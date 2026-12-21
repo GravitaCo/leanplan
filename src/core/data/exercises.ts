@@ -888,7 +888,7 @@ export const EXERCISES: Exercise[] = [
     pattern: 'mobility',
     timeCost: { setupSec: 10, setSec: 45 }, skill: 1, impact: 'none', position: 'floor', systemicCost: 'low', homeFriendly: true,
     increment: ['time'], video: DEMOS.childsPose,
-    cue: "Kneel with big toes together and knees apart, then sit back towards your heels and fold forward, arms reaching ahead or resting by your sides. Rest your forehead on the mat or a cushion and breathe into your back. If your knees or hips complain, put a cushion between your bottom and heels.",
+    cue: "Kneel with big toes together and knees together or apart, whichever is comfier, then sit back towards your heels and fold forward, arms reaching ahead or resting by your sides. Rest your forehead on the mat or a cushion and breathe into your back. If your knees or hips complain, put a cushion between your bottom and heels.",
   },
   {
     id: 'cat-cow', n: 'Cat–cow', modality: 'yoga', also: ['mobility'], log: 'rounds',
@@ -1023,7 +1023,7 @@ export const EXERCISES: Exercise[] = [
     pattern: 'mobility',
     timeCost: { setupSec: 5, setSec: 30 }, skill: 1, impact: 'none', position: 'standing', systemicCost: 'low', homeFriendly: true,
     increment: ['reps', 'chain'], ladders: [{ chain: 'sun-salutation', step: 1 }], video: DEMOS.halfSunSalutation,
-    cue: "Stand tall, breathe in and reach your arms up, breathe out and fold forward with knees bent. Breathe in to lift halfway with a long back and hands on your shins, breathe out to fold, then breathe in to rise back up. Move with your breath and don't lock your knees in the fold.",
+    cue: "Stand tall, breathe in and reach your arms up, breathe out and fold forward with knees bent. Breathe in to lift halfway with a long back, neck long and hands on your thighs or shins, breathe out to fold, then breathe in to rise back up. Move with your breath and don't lock your knees in the fold.",
   },
   {
     id: 'sun-salutation-a', n: 'Sun salutation A', modality: 'yoga', log: 'rounds',
@@ -1268,7 +1268,7 @@ export const EXERCISES: Exercise[] = [
     pattern: 'mobility',
     timeCost: { setupSec: 5, setSec: 40 }, skill: 1, impact: 'none', position: 'standing', systemicCost: 'low', homeFriendly: true,
     increment: ['time'], props: ['doorway'], video: DEMOS.doorwayChestStretch,
-    cue: "Stand in a doorway with forearms on the frame, elbows at or just below shoulder height. Step one foot through gently until you feel a stretch across your chest. Keep it mild and your shoulders down; don't lean so far that the front of the shoulder aches.",
+    cue: "Stand in a doorway with forearms or palms on the frame, elbows at or just below shoulder height. Step one foot through gently until you feel a stretch across your chest. Keep it mild and your shoulders down; don't lean so far that the front of the shoulder aches.",
   },
   {
     id: 'cross-body-shoulder', n: 'Cross-body shoulder stretch', modality: 'mobility', log: 'hold', perSide: true,
@@ -1352,7 +1352,7 @@ export const EXERCISES: Exercise[] = [
     pattern: 'mobility',
     timeCost: { setupSec: 5, setSec: 40 }, skill: 1, impact: 'none', position: 'standing', systemicCost: 'low', homeFriendly: true,
     increment: ['reps'], props: ['wall'], video: DEMOS.wallSlide,
-    cue: "Stand with your back against a wall, feet a small step forward, and your arms bent in a goalpost shape against the wall. Slide your arms up as far as is comfortable, then back down, gently drawing your shoulder blades down. Keep your ribs down and don't arch your back away from the wall to reach higher.",
+    cue: "Stand with your back against a wall, feet a small step forward and knees softly bent, and your arms bent in a goalpost shape against the wall. Slide your arms up as far as is comfortable, keeping them on the wall, then back down, gently drawing your shoulder blades down. Keep your ribs down and don't arch your back away from the wall to reach higher.",
   },
 
   // ─── Cardio ─────────────────────────────────────────────────────────────────────────────────

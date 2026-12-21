@@ -185,3 +185,25 @@ Sound
 
 No music, no dialogue, no sound effects. Silent.
 ```
+
+## Retake: 7. Hip circles (`hip-circles`, rep, W2)
+
+The first take failed (`fitness-workouts`, 21 Dec 2026): it read as a whole-body side-to-side sway, her
+shoulders moving as much as her hips, with no clear change of direction. This version pins the upper
+body, gives the circle a size, and shows the feet as a fixed reference. Same settings as above.
+
+```text
+Scene
+
+People: a woman in her 50s of Black Caribbean heritage with a larger, fuller build: a soft rounded belly, wide hips, full thighs and soft upper arms. She is an ordinary woman, not athletic: not muscular, no defined or toned muscles, no visible abs or veins, not slim, not a fitness model. Realistic skin with natural texture, natural afro tied back. She wears full-length charcoal leggings and a fitted plain plum long-sleeve top that shows the shape of her body, no logos or text, and flat grey training shoes. Calm, focused expression.
+
+Place: a plain minimalist studio with seamless warm off-white walls and floor and soft diffused daylight. In soft focus in the background, against the far wall, a low black bench and a small rack of black dumbbells, nothing else. Natural colour grade, 35mm lens, shallow depth of field, no text.
+
+Action: hip circles. She stands tall with her feet hip-width apart, knees soft and hands resting on her hips. Only her pelvis moves: her head, shoulders and ribcage stay level and fixed in place directly above her feet the whole time, upright and still, like a statue from the waist up. Her hips trace a clear, round circle underneath her still upper body: about a hand's width out to her left, a hand's width forward, a hand's width out to her right and a hand's width back. Her knees stay softly bent and stay over her feet, and her feet stay flat and never move. She draws two slow circles in one direction (out to her left, forward, out to her right, back), then two slow circles the other way (out to her right, forward, out to her left, back). It is a gentle, controlled mobility move, not a dance move: her torso stays upright and her head stays at the same height throughout. The circles are smooth, even and comfortable. Four circles in about 13 seconds, roughly 3 seconds each, starting and ending standing still with her hips centred. Real-time speed, realistic weight and physics.
+
+Camera: front three-quarter wide shot from her right side, at hip height, vertical 9:16 framing. Her whole body is in frame from head to feet, so her still shoulders, her moving hips and her planted feet are all clearly visible. Static camera: no zoom, push-in or pan.
+
+Sound
+
+No music, no dialogue, no sound effects. Silent.
+```
