@@ -853,4 +853,81 @@ export const DEMOS = {
     hold: 'move',
     tempo: [{ at: 0, kind: 'ready' }],
   },
+  // Muse Video 2 (batch 2, 21 Dec 2026), demonstrator W9, three-quarter. Right leg: hands behind the thigh, the leg
+  // straightens towards vertical and holds from about 4 to 11 s, then comes down. A hold, so one phase.
+  supineHamstringStretch: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/0ffa7438-852c-4b63-b151-9bc00ec6957e/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/0ffa7438-852c-4b63-b151-9bc00ec6957e/thumbnail.jpg',
+    durationSec: 15,
+    hold: 'stretch',
+    tempo: [{ at: 0, kind: 'stretch' }],
+  },
+  // Muse Video 2 (batch 2, 21 Dec 2026), demonstrator W2, from beyond her feet. One roll each way, knees together, shoulders
+  // down: about 3.5 s down to one side, about 2.8 s back, then the other side. Tracked by frame difference from the start.
+  lyingKneeRolls: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/3aa8ce25-be10-4bb0-9a87-ee5b05a45706/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/3aa8ce25-be10-4bb0-9a87-ee5b05a45706/thumbnail.jpg',
+    durationSec: 15,
+    tempo: [
+      { at: 0, kind: 'ready' },
+      { at: 0.8, kind: 'lower', rep: 1 },
+      { at: 4.4, kind: 'return', rep: 1 },
+      { at: 7.2, kind: 'ready', rep: 2 },
+      { at: 8.6, kind: 'lower', rep: 2 },
+      { at: 11.9, kind: 'return', rep: 2 },
+      { at: 14.4, kind: 'ready' },
+    ],
+  },
+  // Muse Video 2 (batch 2, 21 Dec 2026), demonstrator W3, high front angle. Lying on her left side, knees stacked; two reps
+  // with the top arm: about 2.4 s opening, a short hold, about 3.5 s back. Tracked by motion with opencv.
+  openBook: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/2a401647-490a-4bd1-a7da-262b767a03dd/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/2a401647-490a-4bd1-a7da-262b767a03dd/thumbnail.jpg',
+    durationSec: 15,
+    tempo: [
+      { at: 0, kind: 'ready' },
+      { at: 0.5, kind: 'lift', rep: 1 },
+      { at: 2.9, kind: 'stretch', rep: 1 },
+      { at: 4.6, kind: 'return', rep: 1 },
+      { at: 8.1, kind: 'ready', rep: 2 },
+      { at: 8.5, kind: 'lift', rep: 2 },
+      { at: 10.9, kind: 'stretch', rep: 2 },
+      { at: 12.1, kind: 'return', rep: 2 },
+      { at: 14.8, kind: 'ready' },
+    ],
+  },
+  // Muse Video 2 (batch 2, 21 Dec 2026), demonstrator W1, front three-quarter, low. Right arm threads under; in the stretch
+  // from about 3.5 to 11 s, back on all fours by 13 s. A hold, so one phase.
+  threadTheNeedle: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/f4a7127a-db09-4567-92c7-0e4dccd0d278/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/f4a7127a-db09-4567-92c7-0e4dccd0d278/thumbnail.jpg',
+    durationSec: 15,
+    hold: 'stretch',
+    tempo: [{ at: 0, kind: 'stretch' }],
+  },
+  // Muse Video 2 (batch 2, 21 Dec 2026), demonstrator W5, side three-quarter. In the pose, still, for the whole clip.
+  legsUpTheWall: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/a7987837-5982-4992-aef0-bde4c43d8752/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/a7987837-5982-4992-aef0-bde4c43d8752/thumbnail.jpg',
+    durationSec: 15,
+    hold: 'stretch',
+    tempo: [{ at: 0, kind: 'stretch' }],
+  },
+  // Muse Video 2 (batch 2, 21 Dec 2026), demonstrator W10, three-quarter. Lying still, palms up, for the whole clip.
+  restPose: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/475bb3ed-12c2-4593-ba53-87e908ddfb70/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/475bb3ed-12c2-4593-ba53-87e908ddfb70/thumbnail.jpg',
+    durationSec: 15,
+    hold: 'position',
+    tempo: [{ at: 0, kind: 'squeeze' }],
+  },
+  // Muse Video 2 (batch 2, 21 Dec 2026), demonstrator W8, front three-quarter. A steady, conversational walk on a flat
+  // treadmill, hands off the rails, centred on the belt throughout, so the loop is seamless. Shared by Brisk walk and Easy walk.
+  treadmillWalk: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/a7773cb8-8f12-4a95-9e1c-695fc273f177/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/a7773cb8-8f12-4a95-9e1c-695fc273f177/thumbnail.jpg',
+    durationSec: 15,
+    hold: 'move',
+    tempo: [{ at: 0, kind: 'ready' }],
+  },
 } satisfies Record<string, ExerciseMedia>

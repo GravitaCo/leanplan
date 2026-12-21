@@ -1004,7 +1004,7 @@ export const EXERCISES: Exercise[] = [
     equipment: [], difficulty: 'beginner', defaultRx: '3–5 min', targets: ['breath', 'hamstrings'],
     pattern: 'mobility',
     timeCost: { setupSec: 20, setSec: 240 }, skill: 1, impact: 'none', position: 'floor', systemicCost: 'low', homeFriendly: true,
-    increment: ['time'], props: ['wall'],
+    increment: ['time'], props: ['wall'], video: DEMOS.legsUpTheWall,
     cue: "Sit side-on to a wall, then lie back as you swing your legs up it, bottom close to the wall or a little away. Let your arms rest and breathe slowly. If your hamstrings pull or your feet tingle, shuffle further from the wall or bend your knees.",
   },
   {
@@ -1012,7 +1012,7 @@ export const EXERCISES: Exercise[] = [
     equipment: ['mat'], difficulty: 'beginner', defaultRx: '3–5 min', targets: ['breath'],
     pattern: 'mobility',
     timeCost: { setupSec: 10, setSec: 240 }, skill: 1, impact: 'none', position: 'floor', systemicCost: 'low', homeFriendly: true,
-    increment: ['time'],
+    increment: ['time'], video: DEMOS.restPose,
     cue: "Lie on your back with legs long and arms a little away from your sides, palms up. Let your body feel heavy and your breathing slow down on its own. A cushion under your knees helps if your lower back feels tight; there's nothing to get right here.",
   },
 
@@ -1197,7 +1197,7 @@ export const EXERCISES: Exercise[] = [
     equipment: [], difficulty: 'beginner', defaultRx: '8 each side', targets: ['spine', 'hips'],
     pattern: 'mobility',
     timeCost: { setupSec: 10, setSec: 50 }, skill: 1, impact: 'none', position: 'floor', systemicCost: 'low', homeFriendly: true,
-    increment: ['reps'],
+    increment: ['reps'], video: DEMOS.lyingKneeRolls,
     cue: "Lie on your back with knees bent, feet flat and arms out wide. Let both knees lower slowly to one side, then bring them back through the middle to the other. Keep both shoulders on the mat and only go as far as feels easy. Move slowly, don't let the knees drop.",
   },
   {
@@ -1223,7 +1223,7 @@ export const EXERCISES: Exercise[] = [
     equipment: [], difficulty: 'beginner', defaultRx: '1 × 6–8 each side', targets: ['spine', 'chest'],
     pattern: 'mobility',
     timeCost: { setupSec: 10, setSec: 55 }, skill: 1, impact: 'none', position: 'floor', unilateral: true, systemicCost: 'low', homeFriendly: true,
-    increment: ['reps'],
+    increment: ['reps'], video: DEMOS.openBook,
     cue: "Lie on your side with knees bent and stacked, arms straight out in front, palms together. Open the top arm up and over to the other side, following it with your eyes, then close again. Keep your knees together so the turn comes from your upper back.",
   },
   {
@@ -1241,7 +1241,7 @@ export const EXERCISES: Exercise[] = [
     equipment: [], difficulty: 'beginner', defaultRx: '45 sec each side', targets: ['hamstrings'],
     pattern: 'mobility',
     timeCost: { setupSec: 10, setSec: 95 }, skill: 1, impact: 'none', position: 'floor', unilateral: true, systemicCost: 'low', homeFriendly: true,
-    increment: ['time'],
+    increment: ['time'], video: DEMOS.supineHamstringStretch,
     cue: "Lie on your back with both knees bent. Lift one leg and hold behind the thigh, then straighten the knee until you feel a gentle stretch along the back of the leg. Keep your head and lower back on the mat. Don't pull hard or yank the leg towards you.",
   },
   {
@@ -1283,7 +1283,7 @@ export const EXERCISES: Exercise[] = [
     equipment: [], difficulty: 'beginner', defaultRx: '5 slow breaths each side', targets: ['spine', 'shoulders'],
     pattern: 'mobility',
     timeCost: { setupSec: 10, setSec: 65 }, skill: 1, impact: 'none', position: 'floor', unilateral: true, systemicCost: 'low', homeFriendly: true,
-    increment: ['time'],
+    increment: ['time'], video: DEMOS.threadTheNeedle,
     cue: "On hands and knees, slide one arm underneath your body, palm up, until that shoulder and the side of your head rest on the mat. Stay for a few breaths, then press back up and switch. Keep your hips over your knees and don't let your weight fall onto your neck.",
   },
   {
@@ -1361,7 +1361,7 @@ export const EXERCISES: Exercise[] = [
     equipment: [], difficulty: 'beginner', defaultRx: '20–30 min', cardioVariation: 'walking', cardioKey: 'Brisk walk',
     pattern: 'cardio',
     timeCost: { setupSec: 30, setSec: 60 }, skill: 1, impact: 'low', position: 'standing', systemicCost: 'low', homeFriendly: false,
-    increment: ['time'],
+    increment: ['time'], video: DEMOS.treadmillWalk,
     cue: "Conversational pace. You can talk but not sing. Build up the minutes before the speed.",
   },
   {
@@ -1369,7 +1369,7 @@ export const EXERCISES: Exercise[] = [
     equipment: [], difficulty: 'beginner', defaultRx: '10–20 min', cardioVariation: 'walking', cardioKey: 'Easy walk',
     pattern: 'cardio',
     timeCost: { setupSec: 30, setSec: 60 }, skill: 1, impact: 'low', position: 'standing', systemicCost: 'low', homeFriendly: false,
-    increment: ['time'],
+    increment: ['time'], video: DEMOS.treadmillWalk,
     cue: "Walk at a relaxed, conversational pace, one where you could chat in full sentences. Outside, indoors or on a flat treadmill all count. No need to speed up to make it 'worth it'. Easy is the point. Stop whenever you've had enough.",
   },
   {

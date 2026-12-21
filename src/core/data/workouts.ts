@@ -123,7 +123,8 @@ export const WORKOUTS: Record<string, WorkoutTemplate> = {
       {
         "id": "cardio-walk", "n": "Brisk walk / incline treadmill / bike",
         "t": "20–30 min",
-        "cue": "Conversational pace. You can talk but not sing. Build up the minutes before the speed."
+        "cue": "Conversational pace. You can talk but not sing. Build up the minutes before the speed.",
+        "video": DEMOS.treadmillWalk
       }
     ]
   }
@@ -180,7 +181,8 @@ export const SWAPS: Record<SwapId, WorkoutTemplate & { mins: string; cardioType:
     "cardioType": "Easy walk",
     "ex": [
       { "id": "cardio-easy-walk", "n": "Easy walk", "t": "10–20 min",
-        "cue": "Walk at a relaxed, conversational pace, one where you could chat in full sentences. Outside, indoors or on a flat treadmill all count. No need to speed up to make it 'worth it'. Easy is the point. Stop whenever you've had enough." }
+        "cue": "Walk at a relaxed, conversational pace, one where you could chat in full sentences. Outside, indoors or on a flat treadmill all count. No need to speed up to make it 'worth it'. Easy is the point. Stop whenever you've had enough.",
+        "video": DEMOS.treadmillWalk }
     ]
   },
   "mobility-lower": {
