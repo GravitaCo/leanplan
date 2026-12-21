@@ -235,8 +235,8 @@ export const EXERCISES: Exercise[] = [
     id: 'leg-curl', n: 'Leg curl (machine)', modality: 'strength', log: 'weight-reps',
     equipment: ['machine'], difficulty: 'beginner', defaultRx: '2–3 × 10–12',
     pattern: 'isolation', primary: 'hamstrings',
-    timeCost: { setupSec: 45, setSec: 40 }, skill: 1, impact: 'none', position: 'seated', systemicCost: 'low', homeFriendly: false,
-    increment: ['next-stack'],
+    timeCost: { setupSec: 45, setSec: 40 }, skill: 1, impact: 'none', position: 'bench', systemicCost: 'low', homeFriendly: false,
+    increment: ['next-stack'], video: DEMOS.legCurl,
     cue: "Line your knees up with the machine's pivot and set the pad just above your heels. Curl smoothly, pause, then lower slowly. Keep your hips down on the seat or bench rather than lifting them to help.",
   },
   {

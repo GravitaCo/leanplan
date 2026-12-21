@@ -825,4 +825,22 @@ export const DEMOS = {
     hold: 'move',
     tempo: [{ at: 0, kind: 'ready' }],
   },
+  // Muse Video 2 (21 Dec 2026, from Benn's lying leg curl photo), demonstrator W8, three-quarter. Two curls: about
+  // 1.9 s up, a 1 s pause at the top, about 3.8 s down. Tracked by the roller's end cap at 24 fps.
+  legCurl: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/1046b1bf-cbc1-489f-81ed-84ef293fa0d3/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/1046b1bf-cbc1-489f-81ed-84ef293fa0d3/thumbnail.jpg',
+    durationSec: 15,
+    tempo: [
+      { at: 0, kind: 'ready' },
+      { at: 0.85, kind: 'lift', rep: 1 },
+      { at: 2.75, kind: 'squeeze', rep: 1 },
+      { at: 3.8, kind: 'lower', rep: 1 },
+      { at: 7.6, kind: 'ready', rep: 2 },
+      { at: 8.05, kind: 'lift', rep: 2 },
+      { at: 9.9, kind: 'squeeze', rep: 2 },
+      { at: 10.75, kind: 'lower', rep: 2 },
+      { at: 14.5, kind: 'ready' },
+    ],
+  },
 } satisfies Record<string, ExerciseMedia>
