@@ -185,3 +185,24 @@ Sound
 
 No music, no dialogue, no sound effects. Silent.
 ```
+
+## Retake: 1. Dead bug (`dead-bug`, rep, W6)
+
+The first take failed (Benn, 21 Dec 2026): she used the same arm and leg on both repetitions instead of swapping
+sides. This version names each repetition's arm and leg, and ties left and right to the camera (near and far side).
+
+```text
+Scene
+
+People: a woman in her 30s of Black African heritage with a curvy build: full hips and thighs and a soft waist. She is an ordinary woman, not athletic: not muscular, no defined or toned muscles, no visible abs or veins, not a fitness model. Realistic skin with natural texture, braids tied back. She wears charcoal leggings and a fitted plain T-shirt in muted terracotta, no logos or text, and bare feet. Calm, focused expression.
+
+Place: a plain minimalist studio with seamless warm off-white walls and floor and soft diffused daylight. In soft focus in the background, against the far wall, a low black bench and a small rack of black dumbbells, nothing else. A thin grey exercise mat lies on the floor. Natural colour grade, 35mm lens, shallow depth of field, no text.
+
+Action: a dead bug, two repetitions that swap sides. She lies on her back on the thin grey mat, her head resting on the mat. The camera is on her left, so her left arm and left leg are the ones nearest the camera, and her right arm and right leg are on the far side. Start position: both arms reach straight up towards the ceiling above her shoulders, and both knees are bent to a right angle, lifted directly above her hips with her shins parallel to the floor. Her lower back rests flat on the mat the whole time. First repetition: breathing out, she slowly lowers her far arm, her right arm, back past her head until her right hand hovers just above the mat beyond her head, and at the same time straightens her near leg, her left leg, out long and low until her left heel hovers about a hand's height above the mat; her near arm and far leg stay still in the start position. She brings them both back to the start. Second repetition, the mirror image: she slowly lowers her near arm, her left arm, back past her head, and at the same time straightens her far leg, her right leg, out long and low; her far arm and near leg stay still. She brings them both back to the start. In each repetition the arm and the leg that move are on opposite sides of her body, and the second repetition uses the other arm and the other leg from the first. Each lowering takes about 2.5 seconds, with a brief pause, then about 2.5 seconds back, and a short pause in the start position between repetitions. Her head and shoulders stay relaxed on the mat. She starts and ends in the start position. Real-time speed, realistic weight and physics.
+
+Camera: Low three-quarter wide shot from her left side, level with her waist and just above mat height, vertical 9:16 framing. Her whole body and the mat are in frame, so her arms, her legs and her lower back resting flat on the mat are all clearly visible. Static camera: no zoom, push-in or pan.
+
+Sound
+
+No music, no dialogue, no sound effects. Silent.
+```
