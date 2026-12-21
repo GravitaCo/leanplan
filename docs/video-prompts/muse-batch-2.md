@@ -65,7 +65,7 @@ No music, no dialogue, no sound effects. Silent.
 ```text
 Scene
 
-People: a woman in her 50s of Black Caribbean heritage with a larger, fuller build: a soft rounded belly, wide hips, full thighs and soft upper arms. She is an ordinary woman, not athletic: not muscular, no defined or toned muscles, no visible abs or veins, not a fitness model. Realistic skin with natural texture. Natural afro tied back. She wears full-length charcoal leggings and a fitted plain long-sleeve top in muted rust, no logos or text, and bare feet. Calm, focused expression.
+People: a woman in her 50s of Black Caribbean heritage with a larger, fuller build: a soft rounded belly, wide hips, full thighs and soft upper arms. She is an ordinary woman, not athletic: not muscular, no defined or toned muscles, no visible abs or veins, not slim, not a fitness model. Realistic skin with natural texture, natural afro tied back. She wears full-length charcoal leggings and a fitted plain long-sleeve top in muted rust, no logos or text, and bare feet. Calm, focused expression.
 
 Place: a plain minimalist studio with seamless warm off-white walls and floor and soft diffused daylight. In soft focus in the background, against the far wall, a low black bench and a small rack of black dumbbells, nothing else. A thin grey exercise mat lies on the floor. Natural colour grade, 35mm lens, shallow depth of field, no text.
 
@@ -137,7 +137,7 @@ No music, no dialogue, no sound effects. Silent.
 ```text
 Scene
 
-People: a woman in her late 30s of White European heritage with an apple-shaped build: she carries her weight around her middle, with a rounded belly and slimmer legs. She is an ordinary woman, not athletic: not muscular, no defined or toned muscles, no visible abs or veins, not a fitness model. Realistic skin with natural texture, shoulder-length hair tied back. She wears full-length dark leggings and a loose-fitting plain long-sleeve top in muted sand, no logos or text, and bare feet. Calm, focused expression.
+People: a woman in her late 30s of White European heritage with an apple-shaped build: she carries her weight around her middle, with a rounded belly and slimmer legs. She is an ordinary woman, not athletic: not muscular, no defined or toned muscles, no visible abs or veins, not slim, not a fitness model. Realistic skin with natural texture, shoulder-length hair tied back. She wears full-length dark leggings and a loose-fitting plain long-sleeve top in muted sand, no logos or text, and bare feet. Calm, focused expression.
 
 Place: a plain minimalist studio with seamless warm off-white walls and floor and soft diffused daylight. In soft focus in the background, against the far wall, a low black bench and a small rack of black dumbbells, nothing else. A thin grey exercise mat lies on the floor. Natural colour grade, 35mm lens, shallow depth of field, no text.
 
@@ -155,7 +155,7 @@ No music, no dialogue, no sound effects. Silent.
 ```text
 Scene
 
-People: a woman in her 40s of Latin American heritage with a larger, fuller build: a soft rounded belly, full thighs and soft upper arms. She is an ordinary woman, not athletic: not muscular, no defined or toned muscles, no visible abs or veins, not a fitness model. Realistic skin with natural texture. Hair in a low ponytail. She wears dark joggers and a loose plain grey T-shirt, no logos or text, and flat grey training shoes. Calm, focused expression.
+People: a woman in her 40s of Latin American heritage with a larger, fuller build: a soft rounded belly, full thighs and soft upper arms. She is an ordinary woman, not athletic: not muscular, no defined or toned muscles, no visible abs or veins, not slim, not a fitness model. Realistic skin with natural texture, hair in a low ponytail. She wears dark joggers and a loose plain grey T-shirt, no logos or text, and flat grey training shoes. Calm, focused expression.
 
 Place: a plain minimalist studio with seamless warm off-white walls and floor and soft diffused daylight. In soft focus in the background, against the far wall, a low black bench and a small rack of black dumbbells, nothing else. In the middle of the floor stands a single matte black treadmill, clean and modern, with no branding, logos or text, its console screen dark. Natural colour grade, 35mm lens, shallow depth of field, no text.
 
