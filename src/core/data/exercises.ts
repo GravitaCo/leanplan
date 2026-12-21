@@ -1333,7 +1333,7 @@ export const EXERCISES: Exercise[] = [
     equipment: [], difficulty: 'beginner', defaultRx: '8 each way', targets: ['hips', 'spine'],
     pattern: 'mobility',
     timeCost: { setupSec: 5, setSec: 40 }, skill: 1, impact: 'none', position: 'standing', systemicCost: 'low', homeFriendly: true,
-    increment: ['reps'],
+    increment: ['reps'], video: DEMOS.hipCircles,
     cue: "Stand with feet hip-width apart, knees soft and hands on your hips. Draw slow circles with your hips, one way and then the other, keeping your upper body tall. Keep the circles smooth and comfortable rather than pushing to the edge of the range.",
   },
   {

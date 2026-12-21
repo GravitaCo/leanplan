@@ -843,4 +843,14 @@ export const DEMOS = {
       { at: 14.5, kind: 'ready' },
     ],
   },
+  // Muse Video 2 (retake, 21 Dec 2026), demonstrator W2, front three-quarter. About four slow hip circles, roughly
+  // 3.3 s each; her upper body sways a little with her hips (accepted by Benn, 21 Dec 2026). No clear start or end
+  // to each circle, so it plays as a move with no counter.
+  hipCircles: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/3542fb9f-ba07-419a-a3ec-52197fc84264/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/3542fb9f-ba07-419a-a3ec-52197fc84264/thumbnail.jpg',
+    durationSec: 15,
+    hold: 'move',
+    tempo: [{ at: 0, kind: 'ready' }],
+  },
 } satisfies Record<string, ExerciseMedia>
