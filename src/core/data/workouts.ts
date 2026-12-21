@@ -123,8 +123,7 @@ export const WORKOUTS: Record<string, WorkoutTemplate> = {
       {
         "id": "cardio-walk", "n": "Brisk walk / incline treadmill / bike",
         "t": "20–30 min",
-        "cue": "Conversational pace. You can talk but not sing. Build up the minutes before the speed.",
-        "video": DEMOS.treadmillWalk
+        "cue": "Conversational pace. You can talk but not sing. Build up the minutes before the speed."
       }
     ]
   }
