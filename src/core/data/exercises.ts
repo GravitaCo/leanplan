@@ -498,7 +498,7 @@ export const EXERCISES: Exercise[] = [
     pattern: 'hinge', primary: 'glutes', secondary: ['hamstrings'],
     progression: { chain: 'bridge', step: 2 },
     timeCost: { setupSec: 15, setSec: 60 }, skill: 1, impact: 'none', position: 'floor', unilateral: true, systemicCost: 'low', homeFriendly: true,
-    increment: ['reps', 'chain'], ladders: [{ chain: 'bridge-home', step: 2 }],
+    increment: ['reps', 'chain'], ladders: [{ chain: 'bridge-home', step: 2 }], video: DEMOS.singleLegGluteBridge,
     cue: "Lie on your back with knees bent, then lift one foot and straighten or hug that leg. Press through the other heel to lift your hips level, pause, and lower slowly. Keep your hips square; don't let one side drop.",
   },
   {
@@ -963,7 +963,7 @@ export const EXERCISES: Exercise[] = [
     care: ['lower-back'], gentler: 'sphinx',
     pattern: 'mobility',
     timeCost: { setupSec: 10, setSec: 20 }, skill: 1, impact: 'none', position: 'floor', systemicCost: 'low', homeFriendly: true,
-    increment: ['time'],
+    increment: ['time'], video: DEMOS.lowCobra,
     cue: "Lie on your front with hands under your shoulders and elbows close to your sides. Lift your chest a little using your back muscles, with only light pressure through your hands and elbows still bent. Don't push up onto straight arms and squeeze into the lower back.",
   },
   {
@@ -1152,7 +1152,7 @@ export const EXERCISES: Exercise[] = [
     equipment: ['mat', 'band'], difficulty: 'beginner', defaultRx: '2 × 12–15 each side', targets: ['hips'],
     pattern: 'mobility',
     timeCost: { setupSec: 15, setSec: 70 }, skill: 1, impact: 'none', position: 'floor', unilateral: true, systemicCost: 'low', homeFriendly: true,
-    increment: ['next-band', 'reps'],
+    increment: ['next-band', 'reps'], video: DEMOS.clam,
     cue: "Lie on your side with knees bent and feet together, a band round your thighs if you like. Keep your feet touching and open the top knee like a clam, then close it slowly. Don't let your top hip roll back to open wider.",
   },
   {
@@ -1215,7 +1215,7 @@ export const EXERCISES: Exercise[] = [
     care: ['knees', 'hips'],
     pattern: 'mobility',
     timeCost: { setupSec: 10, setSec: 45 }, skill: 1, impact: 'none', position: 'floor', systemicCost: 'low', homeFriendly: true,
-    increment: ['reps'],
+    increment: ['reps'], video: DEMOS.hip9090,
     cue: "Sit with both knees bent to one side, front shin across your body and back shin out to the side, hands behind you for support. Lift your knees and rotate them over to the other side, then back. Move within a comfortable range and don't force either knee towards the floor.",
   },
   {
@@ -1342,7 +1342,7 @@ export const EXERCISES: Exercise[] = [
     care: ['wrists'],
     pattern: 'mobility',
     timeCost: { setupSec: 5, setSec: 50 }, skill: 1, impact: 'none', position: 'standing', systemicCost: 'low', homeFriendly: true,
-    increment: ['reps'],
+    increment: ['reps'], video: DEMOS.inchworm,
     cue: "Stand tall, bend your knees and place your hands on the floor in front of your feet. Walk your hands out only as far as is comfortable, then walk them back towards your feet and roll up to standing. Bend your knees as much as you need, and don't let your hips sag when your hands are out.",
   },
   {
