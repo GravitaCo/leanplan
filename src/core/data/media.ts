@@ -1004,4 +1004,63 @@ export const DEMOS = {
       { at: 14.1, kind: 'ready' },
     ],
   },
+  sphinx: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/f3207f75-c3ec-444c-bbb1-ac9f919291a2/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/f3207f75-c3ec-444c-bbb1-ac9f919291a2/thumbnail.jpg',
+    durationSec: 15,
+    hold: 'stretch',
+    tempo: [
+      { at: 0, kind: 'stretch' },
+    ],
+  },
+  warrior2: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/01de947d-ce59-4374-bf70-fc1c86a10aea/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/01de947d-ce59-4374-bf70-fc1c86a10aea/thumbnail.jpg',
+    durationSec: 15,
+    hold: 'position',
+    tempo: [
+      { at: 0, kind: 'squeeze' },
+    ],
+  },
+  mountainPose: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/39d7bd7a-95ab-49f9-a7d5-e36f05d454b5/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/39d7bd7a-95ab-49f9-a7d5-e36f05d454b5/thumbnail.jpg',
+    durationSec: 15,
+    hold: 'position',
+    tempo: [
+      { at: 0, kind: 'squeeze' },
+    ],
+  },
+  pelvicCurl: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/ece53c93-49e8-45e0-8013-249e3eefd636/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/ece53c93-49e8-45e0-8013-249e3eefd636/thumbnail.jpg',
+    durationSec: 15,
+    tempo: [
+      { at: 0, kind: 'ready' },
+      { at: 1.0, kind: 'lift', rep: 1 },
+      { at: 3.2, kind: 'squeeze', rep: 1 },
+      { at: 4.4, kind: 'lower', rep: 1 },
+      { at: 7.2, kind: 'ready', rep: 2 },
+      { at: 8.7, kind: 'lift', rep: 2 },
+      { at: 10.8, kind: 'squeeze', rep: 2 },
+      { at: 11.6, kind: 'lower', rep: 2 },
+      { at: 13.9, kind: 'ready' },
+    ],
+  },
+  goodMorning: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/eec25019-6ade-47eb-bcf3-923601b71592/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/eec25019-6ade-47eb-bcf3-923601b71592/thumbnail.jpg',
+    durationSec: 15,
+    tempo: [
+      { at: 0, kind: 'ready' },
+      { at: 1.2, kind: 'lower', rep: 1 },
+      { at: 4.1, kind: 'stretch', rep: 1 },
+      { at: 5.2, kind: 'lift', rep: 1 },
+      { at: 7.6, kind: 'ready', rep: 2 },
+      { at: 8.8, kind: 'lower', rep: 2 },
+      { at: 11.5, kind: 'stretch', rep: 2 },
+      { at: 12.4, kind: 'lift', rep: 2 },
+      { at: 14.6, kind: 'ready' },
+    ],
+  },
 } satisfies Record<string, ExerciseMedia>

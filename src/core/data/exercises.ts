@@ -756,7 +756,7 @@ export const EXERCISES: Exercise[] = [
     equipment: [], difficulty: 'beginner', defaultRx: '3 × 10–12',
     pattern: 'hinge', primary: 'hamstrings', secondary: ['glutes'],
     timeCost: { setupSec: 10, setSec: 40 }, skill: 1, impact: 'none', position: 'standing', systemicCost: 'low', homeFriendly: true,
-    increment: ['reps', 'chain'], ladders: [{ chain: 'hinge-home', step: 1 }],
+    increment: ['reps', 'chain'], ladders: [{ chain: 'hinge-home', step: 1 }], video: DEMOS.goodMorning,
     cue: "Stand with feet hip-width, knees soft and hands on your hips. Push your hips back and let your chest tip forward with a long, flat back until you feel a stretch in your hamstrings, then stand up by squeezing your glutes. The movement comes from the hips; don't round your back or bend your knees into a squat.",
   },
   {
@@ -860,7 +860,7 @@ export const EXERCISES: Exercise[] = [
     equipment: [], difficulty: 'beginner', defaultRx: '5 slow breaths', targets: ['balance', 'breath'],
     pattern: 'mobility',
     timeCost: { setupSec: 5, setSec: 30 }, skill: 1, impact: 'none', position: 'standing', systemicCost: 'low', homeFriendly: true,
-    increment: ['time'],
+    increment: ['time'], video: DEMOS.mountainPose,
     cue: "Stand with feet hip-width, weight spread evenly through both feet, arms relaxed by your sides. Lengthen up through the top of your head, soften your shoulders and breathe slowly. Don't lock your knees or push your chest forward.",
   },
   {
@@ -912,7 +912,7 @@ export const EXERCISES: Exercise[] = [
     equipment: [], difficulty: 'beginner', defaultRx: '5 slow breaths each side', targets: ['hips', 'balance'],
     pattern: 'mobility',
     timeCost: { setupSec: 5, setSec: 65 }, skill: 1, impact: 'none', position: 'standing', unilateral: true, systemicCost: 'low', homeFriendly: true,
-    increment: ['time'],
+    increment: ['time'], video: DEMOS.warrior2,
     cue: "Stand with feet wide, front toes pointing forward and back foot turned slightly in. Bend the front knee over the ankle and reach your arms out at shoulder height, looking over the front hand. Keep the front knee in line with your middle toes, not falling inwards.",
   },
   {
@@ -954,7 +954,7 @@ export const EXERCISES: Exercise[] = [
     equipment: ['mat'], difficulty: 'beginner', defaultRx: '5–8 slow breaths', targets: ['spine'],
     pattern: 'mobility',
     timeCost: { setupSec: 10, setSec: 40 }, skill: 1, impact: 'none', position: 'floor', systemicCost: 'low', homeFriendly: true,
-    increment: ['time'],
+    increment: ['time'], video: DEMOS.sphinx,
     cue: "Lie on your front and prop yourself up on your forearms, elbows under your shoulders. Let your chest lift gently while your hips and legs stay heavy on the mat. Keep it easy; if your lower back pinches, lower down or slide your elbows forward.",
   },
   {
@@ -1050,7 +1050,7 @@ export const EXERCISES: Exercise[] = [
     equipment: ['mat'], difficulty: 'beginner', defaultRx: '1 × 8–10', targets: ['spine', 'hips'],
     pattern: 'mobility',
     timeCost: { setupSec: 15, setSec: 45 }, skill: 1, impact: 'none', position: 'floor', systemicCost: 'low', homeFriendly: true,
-    increment: ['reps'],
+    increment: ['reps'], video: DEMOS.pelvicCurl,
     cue: "Lie on your back with knees bent and feet hip-width. Breathe out and tilt your pelvis, then peel your spine off the mat bone by bone until your hips are level with your knees. Roll back down from the top of your back, and don't push up into an arch.",
   },
   {
