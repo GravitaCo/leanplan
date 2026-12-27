@@ -96,7 +96,7 @@ export const EXERCISES: Exercise[] = [
     equipment: ['machine', 'dumbbell'], difficulty: 'beginner', defaultRx: '3 × 10–12',
     pattern: 'horizontal-push', primary: 'chest', secondary: ['triceps', 'shoulders'],
     timeCost: { setupSec: 45, setSec: 40 }, skill: 1, impact: 'none', position: 'seated', systemicCost: 'medium', homeFriendly: true,
-    increment: ['next-stack', 'next-weight'], ladders: [{ chain: 'h-push-gym', step: 1 }],
+    increment: ['next-stack', 'next-weight'], ladders: [{ chain: 'h-push-gym', step: 1 }], video: DEMOS.chestPress,
     cue: "Handles level with mid-chest. Press smoothly, stop just short of locking the elbows. Lower under control for ~2 seconds.",
   },
   {
@@ -286,7 +286,7 @@ export const EXERCISES: Exercise[] = [
     equipment: ['dumbbell', 'cable'], difficulty: 'beginner', defaultRx: '2–3 × 10–12',
     pattern: 'isolation', primary: 'triceps', care: ['elbows', 'shoulders'], gentler: 'triceps-pushdown',
     timeCost: { setupSec: 20, setSec: 40 }, skill: 1, impact: 'none', position: 'standing', systemicCost: 'low', homeFriendly: true,
-    increment: ['next-weight', 'next-stack'],
+    increment: ['next-weight', 'next-stack'], video: DEMOS.overheadTricepsExtension,
     cue: "Sit or stand tall, holding one dumbbell in both hands above your head. Bend the elbows to lower it behind your head, then straighten your arms. Keep elbows pointing forward and ribs down, and don't arch your back to lift more.",
   },
   {
@@ -320,7 +320,7 @@ export const EXERCISES: Exercise[] = [
     pattern: 'hinge', primary: 'glutes', secondary: ['hamstrings', 'core'],
     care: ['lower-back'], gentler: 'hip-thrust',
     timeCost: { setupSec: 30, setSec: 30 }, skill: 3, impact: 'none', position: 'standing', systemicCost: 'high', homeFriendly: false,
-    increment: ['next-weight'], ladders: [{ chain: 'hinge-loaded', step: 4 }],
+    increment: ['next-weight'], ladders: [{ chain: 'hinge-loaded', step: 4 }], video: DEMOS.kbSwing,
     cue: "Clear space around you. Stand with feet a little wider than hips, kettlebell a step in front. Hinge at your hips with a flat back and hike it back between your thighs, keeping it above knee height. Stand up quickly by squeezing your glutes so it floats to chest height; your arms just hold on, they don't lift. Let it fall back into the next hinge rather than squatting to meet it, and don't lean back at the top. To finish, let it swing back once more and set it down in front of you with a flat back.",
   },
   {
@@ -367,7 +367,7 @@ export const EXERCISES: Exercise[] = [
     pattern: 'horizontal-push', primary: 'chest', secondary: ['shoulders', 'triceps', 'core'],
     progression: { chain: 'push-up', step: 4 }, care: ['wrists', 'shoulders'], gentler: 'push-up',
     timeCost: { setupSec: 15, setSec: 30 }, skill: 2, impact: 'none', position: 'floor', systemicCost: 'medium', homeFriendly: true,
-    increment: ['reps', 'chain'], props: ['step'], ladders: [{ chain: 'h-push-home', step: 4 }],
+    increment: ['reps', 'chain'], props: ['step'], ladders: [{ chain: 'h-push-home', step: 4 }], video: DEMOS.declinePushUp,
     cue: "Feet on a low step or bench, hands on the floor a little wider than your shoulders. Lower your chest towards the floor under control, then push back up. Keep your body straight; don't let your hips sag or your head lead.",
   },
 
@@ -469,7 +469,7 @@ export const EXERCISES: Exercise[] = [
     pattern: 'lunge', primary: 'quads', secondary: ['glutes'],
     progression: { chain: 'squat', step: 4 }, care: ['knees'], gentler: 'split-squat',
     timeCost: { setupSec: 20, setSec: 60 }, skill: 2, impact: 'none', position: 'standing', unilateral: true, systemicCost: 'medium', homeFriendly: true,
-    increment: ['reps', 'chain'], props: ['chair', 'sofa'], ladders: [{ chain: 'lunge-home', step: 3 }],
+    increment: ['reps', 'chain'], props: ['chair', 'sofa'], ladders: [{ chain: 'lunge-home', step: 3 }], video: DEMOS.bulgarianSplitSquat,
     cue: "Rest the top of your back foot on a bench, holding a wall or support if you like, and step the front foot far enough forward that you can lower without the heel lifting. Sink straight down, then push up through the front foot. Don't bounce at the bottom or let the front knee drift inwards.",
   },
   {
@@ -618,7 +618,7 @@ export const EXERCISES: Exercise[] = [
     equipment: ['dumbbell'], difficulty: 'intermediate', defaultRx: '3 × 8–10',
     pattern: 'vertical-push', primary: 'shoulders', secondary: ['triceps', 'core'], care: ['shoulders', 'lower-back'], gentler: 'db-shoulder-press',
     timeCost: { setupSec: 20, setSec: 35 }, skill: 2, impact: 'none', position: 'standing', systemicCost: 'medium', homeFriendly: true,
-    increment: ['next-weight'], ladders: [{ chain: 'v-push-gym', step: 3 }],
+    increment: ['next-weight'], ladders: [{ chain: 'v-push-gym', step: 3 }], video: DEMOS.standingDbPress,
     cue: "Stand with feet hip-width and the dumbbells at your shoulders, palms facing forward or towards each other. Brace your stomach and squeeze your glutes, then press the weights up until your arms are straight, and lower slowly to your shoulders. Keep your ribs down; if you have to lean back to finish a rep, the weight is too heavy.",
   },
   {
