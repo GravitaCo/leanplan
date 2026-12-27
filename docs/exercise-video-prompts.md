@@ -139,6 +139,11 @@ counter; they are there to show posture and set-up.
   different body shapes. A sporty or toned build is fine as one shape among many, so not every demonstrator
   reads "soft". Tali is for every age, so the clips should look it, with no lean towards older or younger people.
   The younger demonstrators W11 to W16 are in `docs/video-prompts/muse-video-2.md`.
+- **Balance heritage and body type across the library** (Benn, 27 Dec 2026, when the clips leaned on Black
+  women, slim builds and women in a hijab; all stay, none should dominate). In every ten clips: at least six different
+  heritages, no more than two Black women, no more than one woman in a hijab, no more than two slim or lean builds,
+  at least one larger or plus-size woman, and no demonstrator more than twice. Prefer W1 to W24 who have appeared
+  least. W17 to W24 are in `docs/video-prompts/muse-video-2.md`.
 - **Prefer rewording the cue over a retake.** If a clip shows a safe, standard version of the
   move that differs from the cue (for example a row braced on one hand instead of hand and knee),
   widen the cue to cover it rather than spend credits on a retake.
