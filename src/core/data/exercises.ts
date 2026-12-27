@@ -339,7 +339,7 @@ export const EXERCISES: Exercise[] = [
     pattern: 'horizontal-push', primary: 'chest', secondary: ['triceps', 'shoulders'],
     progression: { chain: 'push-up', step: 1 },
     timeCost: { setupSec: 10, setSec: 40 }, skill: 1, impact: 'none', position: 'standing', systemicCost: 'low', homeFriendly: true,
-    increment: ['reps', 'chain'], props: ['wall'], ladders: [{ chain: 'h-push-home', step: 1 }],
+    increment: ['reps', 'chain'], props: ['wall'], ladders: [{ chain: 'h-push-home', step: 1 }], video: DEMOS.wallPushUp,
     cue: "Stand an arm's length from a wall with hands flat at chest height, a little wider than your shoulders. Bend your elbows to bring your chest towards the wall, then push back. Keep your body in one straight line rather than poking your head forward.",
   },
   {
@@ -576,7 +576,7 @@ export const EXERCISES: Exercise[] = [
     pattern: 'core', primary: 'core', secondary: ['forearms'],
     care: ['shoulders'],
     timeCost: { setupSec: 15, setSec: 35 }, skill: 2, impact: 'none', position: 'hanging', systemicCost: 'low', homeFriendly: true,
-    increment: ['reps', 'chain'], ladders: [{ chain: 'core-anti-extension', step: 4 }],
+    increment: ['reps', 'chain'], ladders: [{ chain: 'core-anti-extension', step: 4 }], video: DEMOS.hangingKneeRaise,
     cue: "Hang from a bar with straight arms and shoulders gently pulled down. Lift your knees towards your chest, curling your hips up slightly, then lower slowly. Don't swing or use momentum; pause at the bottom to settle between reps.",
   },
 
@@ -773,7 +773,7 @@ export const EXERCISES: Exercise[] = [
     equipment: ['dumbbell'], difficulty: 'intermediate', defaultRx: '3 × 8–10 each side',
     pattern: 'hinge', primary: 'hamstrings', secondary: ['glutes', 'core'], care: ['lower-back'], gentler: 'sl-rdl-bw',
     timeCost: { setupSec: 20, setSec: 60 }, skill: 2, impact: 'none', position: 'standing', unilateral: true, systemicCost: 'medium', homeFriendly: true,
-    increment: ['next-weight'], ladders: [{ chain: 'hinge-loaded', step: 3 }],
+    increment: ['next-weight'], ladders: [{ chain: 'hinge-loaded', step: 3 }], video: DEMOS.dbSlRdl,
     cue: "Hold a dumbbell in the hand opposite your standing leg, knee soft, with a wall or chair nearby for balance. Hinge at your hips, reaching the free leg back and letting the weight travel down close to your standing leg, then stand up by squeezing the glute. Keep your back flat and hips square, and lower only as far as you can without twisting.",
   },
   {
@@ -904,7 +904,7 @@ export const EXERCISES: Exercise[] = [
     care: ['knees'],
     pattern: 'mobility',
     timeCost: { setupSec: 10, setSec: 65 }, skill: 1, impact: 'none', position: 'floor', unilateral: true, systemicCost: 'low', homeFriendly: true,
-    increment: ['time'],
+    increment: ['time'], video: DEMOS.lowLunge,
     cue: "Step one foot forward between your hands and lower the back knee onto a folded mat. Keep the front knee over the ankle and let your hips sink gently forward, hands on the front thigh or blocks. Don't let the lower back arch to go deeper.",
   },
   {
@@ -1206,7 +1206,7 @@ export const EXERCISES: Exercise[] = [
     care: ['knees'],
     pattern: 'mobility',
     timeCost: { setupSec: 10, setSec: 55 }, skill: 1, impact: 'none', position: 'floor', unilateral: true, systemicCost: 'low', homeFriendly: true,
-    increment: ['reps'],
+    increment: ['reps'], video: DEMOS.worldsGreatestStretch,
     cue: "Step into a long lunge with the back knee down on a mat or lifted, and place both hands inside the front foot. Reach the inside arm up to the ceiling, turning your chest, then bring it back down. Move slowly and turn from your upper back rather than twisting the lower back.",
   },
   {
@@ -1292,7 +1292,7 @@ export const EXERCISES: Exercise[] = [
     care: ['neck'],
     pattern: 'mobility',
     timeCost: { setupSec: 5, setSec: 55 }, skill: 1, impact: 'none', position: 'seated', unilateral: true, systemicCost: 'low', homeFriendly: true,
-    increment: ['time'],
+    increment: ['time'], video: DEMOS.neckSideStretch,
     cue: "Sit tall with your shoulders relaxed. Slowly tip one ear towards the same shoulder until you feel a gentle stretch along the side of your neck, then bring your head back up. Keep it gentle: don't pull your head with your hand, roll it in circles or push into any pain.",
   },
   {

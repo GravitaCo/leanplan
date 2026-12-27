@@ -1150,4 +1150,92 @@ export const DEMOS = {
       { at: 12.15, kind: 'squeeze', rep: 3 },
     ],
   },
+  // Side three-quarter from her right, slightly behind; feet well back, body in one line.
+  wallPushUp: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/4d44c0b3-dd0a-431f-82e2-e5793390a586/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/4d44c0b3-dd0a-431f-82e2-e5793390a586/thumbnail.jpg',
+    durationSec: 15,
+    tempo: [
+      { at: 0, kind: 'ready' },
+      { at: 0.5, kind: 'lower', rep: 1 },
+      { at: 3.4, kind: 'stretch', rep: 1 },
+      { at: 4.25, kind: 'lift', rep: 1 },
+      { at: 6.1, kind: 'squeeze', rep: 1 },
+      { at: 8.1, kind: 'lower', rep: 2 },
+      { at: 10.5, kind: 'stretch', rep: 2 },
+      { at: 11.15, kind: 'lift', rep: 2 },
+      { at: 13.1, kind: 'squeeze', rep: 2 },
+    ],
+  },
+  // Right side shown: front knee and raised arm nearest the camera, chest opening to it.
+  worldsGreatestStretch: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/77032c9a-6fae-4752-b482-a8631f30220e/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/77032c9a-6fae-4752-b482-a8631f30220e/thumbnail.jpg',
+    durationSec: 15,
+    tempo: [
+      { at: 0, kind: 'ready' },
+      { at: 0.6, kind: 'lift', rep: 1 },
+      { at: 2.5, kind: 'stretch', rep: 1 },
+      { at: 4.6, kind: 'return', rep: 1 },
+      { at: 6.8, kind: 'ready', rep: 2 },
+      { at: 8.55, kind: 'lift', rep: 2 },
+      { at: 10.2, kind: 'stretch', rep: 2 },
+      { at: 12.0, kind: 'return', rep: 2 },
+      { at: 14.0, kind: 'ready' },
+    ],
+  },
+  // Held low lunge, right foot forward; trimmed to 12.4 s so the gentle hip rock loops.
+  lowLunge: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/5ec99977-927a-42ab-83ce-69c4362f8f70/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/5ec99977-927a-42ab-83ce-69c4362f8f70/thumbnail.jpg',
+    durationSec: 12.4,
+    hold: 'stretch',
+    tempo: [
+      { at: 0, kind: 'stretch' },
+    ],
+  },
+  // Seated on a bench, facing the camera; right ear towards right shoulder, held.
+  neckSideStretch: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/6f5b9087-cd32-479a-ae0c-b728c885f440/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/6f5b9087-cd32-479a-ae0c-b728c885f440/thumbnail.jpg',
+    durationSec: 15,
+    hold: 'stretch',
+    tempo: [
+      { at: 0, kind: 'stretch' },
+    ],
+  },
+  // Side three-quarter from her right; still between reps.
+  hangingKneeRaise: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/6adb3da5-0154-4558-9316-0b7478d7d21b/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/6adb3da5-0154-4558-9316-0b7478d7d21b/thumbnail.jpg',
+    durationSec: 15,
+    tempo: [
+      { at: 0, kind: 'ready' },
+      { at: 1.65, kind: 'lift', rep: 1 },
+      { at: 3.5, kind: 'squeeze', rep: 1 },
+      { at: 4.1, kind: 'lower', rep: 1 },
+      { at: 7.4, kind: 'ready', rep: 2 },
+      { at: 9.15, kind: 'lift', rep: 2 },
+      { at: 10.9, kind: 'squeeze', rep: 2 },
+      { at: 11.3, kind: 'lower', rep: 2 },
+      { at: 14.1, kind: 'ready' },
+    ],
+  },
+  // Stands on her left leg, dumbbell in the opposite (right) hand; one side shown.
+  dbSlRdl: {
+    src: 'https://vz-36841ffb-54c.b-cdn.net/8f3c0e0c-dd9a-420c-852f-37122bc89802/play_720p.mp4',
+    poster: 'https://vz-36841ffb-54c.b-cdn.net/8f3c0e0c-dd9a-420c-852f-37122bc89802/thumbnail.jpg',
+    durationSec: 15,
+    tempo: [
+      { at: 0, kind: 'ready' },
+      { at: 0.4, kind: 'lower', rep: 1 },
+      { at: 3.4, kind: 'stretch', rep: 1 },
+      { at: 4.1, kind: 'lift', rep: 1 },
+      { at: 6.2, kind: 'squeeze', rep: 1 },
+      { at: 7.4, kind: 'lower', rep: 2 },
+      { at: 10.6, kind: 'stretch', rep: 2 },
+      { at: 11.3, kind: 'lift', rep: 2 },
+      { at: 13.5, kind: 'squeeze', rep: 2 },
+    ],
+  },
 } satisfies Record<string, ExerciseMedia>
