@@ -1184,16 +1184,6 @@ export const DEMOS = {
       { at: 14.0, kind: 'ready' },
     ],
   },
-  // Held low lunge, right foot forward; trimmed to 12.4 s so the gentle hip rock loops.
-  lowLunge: {
-    src: 'https://vz-36841ffb-54c.b-cdn.net/5ec99977-927a-42ab-83ce-69c4362f8f70/play_720p.mp4',
-    poster: 'https://vz-36841ffb-54c.b-cdn.net/5ec99977-927a-42ab-83ce-69c4362f8f70/thumbnail.jpg',
-    durationSec: 12.4,
-    hold: 'stretch',
-    tempo: [
-      { at: 0, kind: 'stretch' },
-    ],
-  },
   // Seated on a bench, facing the camera; right ear towards right shoulder, held.
   neckSideStretch: {
     src: 'https://vz-36841ffb-54c.b-cdn.net/6f5b9087-cd32-479a-ae0c-b728c885f440/play_720p.mp4',

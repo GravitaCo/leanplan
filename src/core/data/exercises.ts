@@ -904,7 +904,7 @@ export const EXERCISES: Exercise[] = [
     care: ['knees'],
     pattern: 'mobility',
     timeCost: { setupSec: 10, setSec: 65 }, skill: 1, impact: 'none', position: 'floor', unilateral: true, systemicCost: 'low', homeFriendly: true,
-    increment: ['time'], video: DEMOS.lowLunge,
+    increment: ['time'],
     cue: "Step one foot forward between your hands and lower the back knee onto a folded mat. Keep the front knee over the ankle and let your hips sink gently forward, hands on the front thigh or blocks. Don't let the lower back arch to go deeper.",
   },
   {
