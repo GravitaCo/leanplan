@@ -96,7 +96,7 @@ export const EXERCISES: Exercise[] = [
     equipment: ['machine', 'dumbbell'], difficulty: 'beginner', defaultRx: '3 × 10–12',
     pattern: 'horizontal-push', primary: 'chest', secondary: ['triceps', 'shoulders'],
     timeCost: { setupSec: 45, setSec: 40 }, skill: 1, impact: 'none', position: 'seated', systemicCost: 'medium', homeFriendly: true,
-    increment: ['next-stack', 'next-weight'], ladders: [{ chain: 'h-push-gym', step: 1 }], video: DEMOS.chestPress,
+    increment: ['next-stack', 'next-weight'], ladders: [{ chain: 'h-push-gym', step: 1 }],
     cue: "Handles level with mid-chest. Press smoothly, stop just short of locking the elbows. Lower under control for ~2 seconds.",
   },
   {

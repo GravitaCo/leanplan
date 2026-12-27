@@ -1063,23 +1063,6 @@ export const DEMOS = {
       { at: 14.6, kind: 'ready' },
     ],
   },
-  // Dumbbell press on a flat bench, three-quarter view from her left; starts and ends pressed up.
-  chestPress: {
-    src: 'https://vz-36841ffb-54c.b-cdn.net/c385d5c0-92e8-4375-b574-1466b321c62b/play_720p.mp4',
-    poster: 'https://vz-36841ffb-54c.b-cdn.net/c385d5c0-92e8-4375-b574-1466b321c62b/thumbnail.jpg',
-    durationSec: 15,
-    tempo: [
-      { at: 0, kind: 'ready' },
-      { at: 1.8, kind: 'lower', rep: 1 },
-      { at: 3.85, kind: 'stretch', rep: 1 },
-      { at: 4.5, kind: 'lift', rep: 1 },
-      { at: 6.1, kind: 'squeeze', rep: 1 },
-      { at: 8.2, kind: 'lower', rep: 2 },
-      { at: 10.3, kind: 'stretch', rep: 2 },
-      { at: 10.9, kind: 'lift', rep: 2 },
-      { at: 12.5, kind: 'squeeze', rep: 2 },
-    ],
-  },
   // Standing dumbbell press, front three-quarter view; starts and ends at the shoulders.
   standingDbPress: {
     src: 'https://vz-36841ffb-54c.b-cdn.net/c66ffdb3-7f6f-4edc-9423-4ce710348d92/play_720p.mp4',
